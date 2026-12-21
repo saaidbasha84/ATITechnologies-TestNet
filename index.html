@@ -35,20 +35,28 @@ box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35)}
 .logo.ati-logo{background:none;box-shadow:none;padding:0;overflow:visible}
 .logo.ati-logo svg{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 24px rgba(0,0,0,.28))}
 .logo.sm.ati-logo svg{filter:drop-shadow(0 3px 8px rgba(0,0,0,.22))}
-.co-card{background:#102326;border:1px solid #1d3a3d;border-radius:var(--r);padding:12px;box-shadow:0 8px 22px rgba(0,0,0,.28);margin-bottom:12px}
-.co-card.elec{--c:#c9761a;--cbg:rgba(201,118,26,.16);--cline:rgba(201,118,26,.35)}
-.co-card.water{--c:#2563c9;--cbg:rgba(37,99,201,.16);--cline:rgba(37,99,201,.35)}
-.co-card.gas{--c:#7c3aed;--cbg:rgba(124,58,237,.16);--cline:rgba(124,58,237,.35)}
-.co-card.san{--c:#0f8d80;--cbg:rgba(15,141,128,.16);--cline:rgba(15,141,128,.35)}
-.co-card .well{background:var(--cbg);color:var(--c)}
-.cat-t.elec{color:#f0b45f}.cat-t.water{color:#8ab6ff}.cat-t.gas{color:#c0a3fb}.cat-t.san{color:#6fd3c7}
-.cat-t.elec .ci{background:rgba(240,180,95,.14);color:#f0b45f}.cat-t.water .ci{background:rgba(138,182,255,.14);color:#8ab6ff}
-.cat-t.gas .ci{background:rgba(192,163,251,.14);color:#c0a3fb}.cat-t.san .ci{background:rgba(111,211,199,.14);color:#6fd3c7}
+.co-card{background:#0e2225;border:1px solid #1b3437;border-radius:var(--r);padding:12px;box-shadow:0 8px 20px rgba(0,0,0,.24);margin-bottom:11px}
+.co-card .well{background:rgba(255,255,255,.045);color:#a9c6c2}
+.cat-t.elec,.cat-t.water,.cat-t.gas,.cat-t.san{color:#c2d8d3;letter-spacing:.4px}
+.cat-t.elec .ci,.cat-t.water .ci,.cat-t.gas .ci,.cat-t.san .ci{background:rgba(255,255,255,.05);color:#a9c6c2}
 .co-acts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
 .co-acts.one{grid-template-columns:1fr}
 .co-head{display:flex;align-items:center;gap:10px}
 .co-head .well{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}
 .co-name{flex:1;min-width:0}
+.co-name b{font-size:13.5px;display:block}
+.co-name small{font-size:10.5px;color:var(--muted);direction:ltr;display:block}
+.co-more{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.05);color:#a9c6c2;display:grid;place-items:center;flex:none}
+.dbtn{display:flex;flex-direction:column;gap:3px;align-items:flex-start;border-radius:12px;padding:10px 11px;
+background:rgba(255,255,255,.04);border:1px solid #22403f;color:#e8f6f4}
+.dbtn:active{transform:scale(.985);background:rgba(255,255,255,.07)}
+.dbtn b{font-size:13px;font-weight:800;line-height:1.35}
+.dbtn small{font-size:10px;color:#8fb3ae;direction:ltr;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dbtn .di{color:#9fbdb8;opacity:.9}
+.dbtn.prim{background:rgba(23,163,152,.10);border-color:rgba(23,163,152,.30)}
+.dbtn.prim b{color:#dff6f2}.dbtn.prim .di{color:#7fd3ca;opacity:1}
+.dbtn.prim small{color:#7fb9b1}
+.co-name b{font-size:15.5px;color:#f0fbf9}
 .co-name b{font-size:13.5px;display:block}
 .co-name small{font-size:10.5px;color:var(--muted);direction:ltr;display:block}
 .co-more{width:30px;height:30px;border-radius:9px;background:var(--teal-50);color:var(--teal-700);display:grid;place-items:center;flex:none}
@@ -202,6 +210,40 @@ border-radius:var(--r);padding:13px;box-shadow:var(--sh);margin-bottom:10px}
 </style>
 <!-- Pi Network SDK: لازم يتحمّل قبل أي Pi.init. التطبيق بيشتغل من غيره كمان. -->
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style id="darkTheme">
+:root{--ink:#e8f6f4;--muted:#8fb3ae;--bg:#08171a;--card:#0f2427;--line:#1d3a3d;
+--sh:0 6px 20px rgba(0,0,0,.34);--sh2:0 14px 34px rgba(0,0,0,.45)}
+body{background:radial-gradient(120% 60% at 50% 0%,#0a2b2b 0%,#08171a 55%,#061214 100%);color:var(--ink)}
+#home .hd,.hd{background:linear-gradient(160deg,#0b5751,#074741)}
+.hero p{color:#a9d6cf}
+.tool{background:linear-gradient(165deg,#123033,#0f2427);border-color:#1d3a3d}
+.tool b{color:#eafaf7}.tool small{color:#9dbdb8}
+.tool .tag{background:rgba(23,163,152,.10);color:#7fd3ca;border:1px solid rgba(23,163,152,.26)}
+.tool .tag.soon,.tool .tag.soon{background:rgba(255,255,255,.04);color:#8fb3ae;border:1px solid rgba(255,255,255,.10)}
+.w-a,.w-b,.w-c,.w-d,.w-e{background:rgba(255,255,255,.05);color:#a9c6c2}
+.section-t,.foot,.cat-t{color:#8fb3ae}.foot b{color:#7fd3ca}
+.cat-t .ci{background:rgba(23,163,152,.16);color:#7fd3ca}
+.act,.link-card{background:linear-gradient(165deg,#123033,#0f2427);border-color:#1d3a3d;color:#eafaf7}
+.act small,.link-card small{color:#9dbdb8}.act .go{color:#7fd3ca}
+.card{background:#0f2427;border-color:#1d3a3d;color:#e8f6f4;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.card h3{color:#dff3ef}
+.field{background:#0a1f22;border-color:#1d3a3d;color:#e8f6f4}
+.field::placeholder{color:#6f8e8a}
+.chip{background:#0a1f22;border-color:#1d3a3d;color:#a9c6c2}
+.chip.on{background:#12857b;border-color:#12857b;color:#fff}
+.stat,.pray{border-color:#1d3a3d;color:#d7eae7}
+.preview{background:#0a1f22;border-color:#1d3a3d}
+.out{background:#0a1f22;border-color:#1d3a3d;color:#e8f6f4}
+.msg.err{background:rgba(248,113,113,.13);color:#fca5a5}
+.msg.warn{background:rgba(240,180,95,.13);color:#f3c98b}
+#accMenu{background:rgba(2,10,10,.66)}
+#accMenu .sheet{background:#0f2427;color:#e8f6f4}
+#accMenu .act{background:#123033}
+.btn-primary{background:linear-gradient(160deg,#1fbfb0,#17a398);color:#04231f;box-shadow:0 10px 26px rgba(23,163,152,.32)}
+.btn-line{background:rgba(255,255,255,.07);color:#d6f1ee;border:1.5px solid rgba(127,211,202,.45)}
+.btn-teal{background:var(--teal-700);color:#fff}
+select.field,option{background:#0a1f22;color:#e8f6f4}
+</style>
 </head>
 <body>
 
@@ -816,7 +858,8 @@ function ic(name,size){return '<svg width="'+(size||18)+'" height="'+(size||18)+
 function cname(c){return state.lang==='ar'?c.ar:c.en;}
 function actBtn(a,wide){
   const icon=a.k==='aReading'?'read':a.k==='aBill'?'bill':a.k==='aApp'?'app':a.k==='aCall'?'call':a.k==='aBranch'?'branch':a.k==='aService'?'service':'site';
-  return '<a class="dbtn'+(wide?' wide':'')+'" href="'+a.u+'" target="_blank" rel="noopener">'+
+  const prim=(a.k==='aReading')?' prim':'';
+  return '<a class="dbtn'+prim+(wide?' wide':'')+'" href="'+a.u+'" target="_blank" rel="noopener">'+
     '<span class="di">'+ic(icon,17)+'</span><b>'+t(a.k)+'</b><small>'+a.d+'</small></a>';
 }
 function renderBills(){
