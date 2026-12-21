@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d6b63">
 <title>ATI Technologies</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2212%22%20fill%3D%22%23f2fffd%22%2F%3E%3Crect%20x%3D%229%22%20y%3D%229%22%20width%3D%2212.5%22%20height%3D%2212.5%22%20rx%3D%223.6%22%20fill%3D%22%230d6b63%22%2F%3E%3Crect%20x%3D%2226.5%22%20y%3D%229%22%20width%3D%2212.5%22%20height%3D%2212.5%22%20rx%3D%223.6%22%20fill%3D%22%2317a398%22%2F%3E%3Crect%20x%3D%229%22%20y%3D%2226.5%22%20width%3D%2212.5%22%20height%3D%2212.5%22%20rx%3D%223.6%22%20fill%3D%22%2317a398%22%2F%3E%3Crect%20x%3D%2226.5%22%20y%3D%2226.5%22%20width%3D%2212.5%22%20height%3D%2212.5%22%20rx%3D%223.6%22%20fill%3D%22%237fd3ca%22%2F%3E%3C%2Fsvg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2212%22%20fill%3D%22%23f2fffd%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%2210%22%20width%3D%2228%22%20height%3D%227.5%22%20rx%3D%223.4%22%20fill%3D%22%230d6b63%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%2220.5%22%20width%3D%2228%22%20height%3D%227.5%22%20rx%3D%223.4%22%20fill%3D%22%2317a398%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%2231%22%20width%3D%2228%22%20height%3D%227.5%22%20rx%3D%223.4%22%20fill%3D%22%237fd3ca%22%2F%3E%3C%2Fsvg%3E">
 <style>
 :root{
 --teal-900:#05302d;--teal-800:#074741;--teal-700:#0d6b63;--teal-600:#12857b;
@@ -35,7 +35,17 @@ box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35)}
 .logo.ati-logo{background:none;box-shadow:none;padding:0;overflow:visible}
 .logo.ati-logo svg{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 24px rgba(0,0,0,.28))}
 .logo.sm.ati-logo svg{filter:drop-shadow(0 3px 8px rgba(0,0,0,.22))}
-.co-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;box-shadow:var(--sh);margin-bottom:10px}
+.co-card{background:#102326;border:1px solid #1d3a3d;border-radius:var(--r);padding:12px;box-shadow:0 8px 22px rgba(0,0,0,.28);margin-bottom:12px}
+.co-card.elec{--c:#c9761a;--cbg:rgba(201,118,26,.16);--cline:rgba(201,118,26,.35)}
+.co-card.water{--c:#2563c9;--cbg:rgba(37,99,201,.16);--cline:rgba(37,99,201,.35)}
+.co-card.gas{--c:#7c3aed;--cbg:rgba(124,58,237,.16);--cline:rgba(124,58,237,.35)}
+.co-card.san{--c:#0f8d80;--cbg:rgba(15,141,128,.16);--cline:rgba(15,141,128,.35)}
+.co-card .well{background:var(--cbg);color:var(--c)}
+.cat-t.elec{color:#f0b45f}.cat-t.water{color:#8ab6ff}.cat-t.gas{color:#c0a3fb}.cat-t.san{color:#6fd3c7}
+.cat-t.elec .ci{background:rgba(240,180,95,.14);color:#f0b45f}.cat-t.water .ci{background:rgba(138,182,255,.14);color:#8ab6ff}
+.cat-t.gas .ci{background:rgba(192,163,251,.14);color:#c0a3fb}.cat-t.san .ci{background:rgba(111,211,199,.14);color:#6fd3c7}
+.co-acts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+.co-acts.one{grid-template-columns:1fr}
 .co-head{display:flex;align-items:center;gap:10px}
 .co-head .well{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}
 .co-name{flex:1;min-width:0}
@@ -43,13 +53,14 @@ box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35)}
 .co-name small{font-size:10.5px;color:var(--muted);direction:ltr;display:block}
 .co-more{width:30px;height:30px;border-radius:9px;background:var(--teal-50);color:var(--teal-700);display:grid;place-items:center;flex:none}
 .co-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.dbtn{display:flex;flex-direction:column;gap:2px;align-items:flex-start;border-radius:11px;padding:8px 10px;border:1.5px solid var(--teal-100);background:var(--teal-50);color:var(--teal-800)}
-.dbtn.on:active{transform:scale(.985)}
-.dbtn b{font-size:11.5px;font-weight:800;line-height:1.3}
-.dbtn small{font-size:9.5px;color:var(--muted);direction:ltr;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dbtn .di{color:var(--teal-700)}
-.dbtn.off{background:#f4f6f6;border-color:#e6ebea;color:#9aa8a6}
-.dbtn.off .di{color:#b3bfbd}
+.dbtn{display:flex;flex-direction:column;gap:3px;align-items:flex-start;border-radius:12px;padding:10px 11px;
+background:var(--c);color:#fff;box-shadow:0 6px 14px rgba(7,71,65,.10)}
+.dbtn:active{transform:scale(.985);filter:brightness(.96)}
+.dbtn b{font-size:13px;font-weight:800;line-height:1.35}
+.dbtn small{font-size:10px;color:rgba(255,255,255,.82);direction:ltr;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dbtn .di{opacity:.95}
+.co-name b{font-size:15.5px;color:#f0fbf9}
+.co-name small{font-size:11.5px;color:#8fb3ae;direction:ltr;display:block}
 .cat-t{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:var(--muted);margin:16px 2px 8px}
 .cat-t .ci{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--teal-50);color:var(--teal-700)}
 .act{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--line);border-radius:14px;
@@ -115,7 +126,7 @@ display:flex;flex-direction:column;gap:10px;box-shadow:var(--sh);text-align:star
 .foot b{color:var(--teal-700)}
 
 /* ---------- tool screens ---------- */
-#toolScreen{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;
+#toolScreen{position:fixed;inset:0;z-index:40;background:#08171a;display:flex;flex-direction:column;
 transform:translateX(-100%);transition:transform .22s ease;overflow:hidden}
 html[dir="ltr"] #toolScreen:not(.open){transform:translateX(100%)}
 #toolScreen.open{transform:translateX(0)}
@@ -125,7 +136,27 @@ padding:calc(12px + env(safe-area-inset-top)) 14px 13px;display:flex;align-items
 .ts-head h2{font-size:15px;font-weight:800}
 .ts-head .lang{flex:none}
 .ts-head p{font-size:11px;color:#a9d8d1}
-.ts-body{flex:1;overflow-y:auto;padding:16px 16px calc(28px + env(safe-area-inset-bottom))}
+.ts-body{flex:1;overflow-y:auto;padding:16px 16px calc(28px + env(safe-area-inset-bottom));color:#e6f4f2}
+.ts-body .card{background:#102326;border-color:#1d3a3d;color:#e6f4f2}
+.ts-body .card h3{color:#dff3ef}
+.ts-body .lbl{color:#8fb3ae}
+.ts-body .field{background:#0c1e21;border-color:#26484d;color:#eaf6f4}
+.ts-body .field:focus{border-color:#2fd0c2;box-shadow:0 0 0 3px rgba(47,208,194,.14)}
+.ts-body .out{background:#0c1e21;border-color:#26484d;color:#eaf6f4}
+.ts-body .hint{color:#7fa3a0}
+.ts-body .pick{background:#0c1e21;border-color:#2a5459;color:#bfe6e1}
+.ts-body .msg.ok{background:rgba(47,208,194,.12);color:#9be8de}
+.ts-body .msg.warn{background:rgba(240,180,95,.12);color:#f3c98b}
+.ts-body .msg.err{background:rgba(248,113,113,.12);color:#fca5a5}
+.ts-body .stat{color:#cfe8e4}
+.ts-body .chip{background:#0c1e21;border-color:#26484d;color:#a9cfca}
+.ts-body .chip.on{background:#0d6b63;border-color:#0d6b63;color:#fff}
+.ts-body .btn-line{background:transparent;color:#8ff3e6;border-color:#2fd0c2}
+.ts-body .pray{color:#e6f4f2;border-color:#1d3a3d}
+.ts-body .pray.now{color:#5ee0cf}
+.ts-body .count{color:#5ee0cf}
+.ts-body .act{background:#102326;border-color:#1d3a3d;color:#e6f4f2}
+.ts-body .act small{color:#8fb3ae}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px;box-shadow:var(--sh);margin-bottom:12px}
 .card h3{font-size:13.5px;font-weight:800;margin-bottom:10px}
 .lbl{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:0 2px 6px}
@@ -747,34 +778,27 @@ const MOEE='http://www.moee.gov.eg/test_new/serv2.aspx';
 const DSP='https://dsp.hcww.com.eg/';
 const COMPANIES=[
 {id:'aedc',cat:'elec',ar:'كهرباء الإسكندرية',en:'Alexandria Electricity',domain:'aedc.gov.eg',
- bill:{u:'https://alex.ahram.org.eg/Home/InvoiceDetails',d:'alex.ahram.org.eg'},read:null,
- more:[{k:'aSite',u:'https://aedc.gov.eg/'}]},
+ acts:[{k:'aBill',u:'https://alex.ahram.org.eg/Home/InvoiceDetails',d:'alex.ahram.org.eg'},{k:'aSite',u:'https://aedc.gov.eg/',d:'aedc.gov.eg'}]},
 {id:'sdedc',cat:'elec',ar:'كهرباء جنوب الدلتا',en:'South Delta Electricity',domain:'sdedc.gov.eg',
- bill:{u:'https://sdedc.gov.eg/ar/FatoraSmart',d:'sdedc.gov.eg'},read:null,
- more:[{k:'aSite',u:'https://sdedc.gov.eg/'}]},
+ acts:[{k:'aReading',u:'https://sdedc.gov.eg/ar/SendReading',d:'sdedc.gov.eg'},{k:'aBill',u:'https://sdedc.gov.eg/ar/ElectricBill',d:'sdedc.gov.eg'}]},
 {id:'eehc',cat:'elec',ar:'كهرباء مصر القابضة',en:'Egypt Electricity Holding',domain:'eehc.gov.eg',
- bill:{u:MOEE,d:'moee.gov.eg'},read:null,
- more:[{k:'aSite',u:'https://www.eehc.gov.eg/'}]},
+ acts:[{k:'aBill',u:'http://www.moee.gov.eg/test_new/serv2.aspx',d:'moee.gov.eg'},{k:'aSite',u:'https://www.eehc.gov.eg/',d:'eehc.gov.eg'}]},
 {id:'alexwater',cat:'water',ar:'مياه الإسكندرية',en:'Alexandria Water',domain:'alexwater.com.eg',
- bill:{u:DSP,d:'dsp.hcww.com.eg'},read:{u:DSP,d:'dsp.hcww.com.eg'},
- more:[{k:'aBranch',u:'https://alexwater.com.eg/awco_booking/'},{k:'aService',u:'https://alexwater.com.eg/delivery/'},{k:'aSite',u:'https://alexwater.com.eg/'}]},
+ acts:[{k:'aReading',u:'https://dsp.hcww.com.eg/reading',d:'dsp.hcww.com.eg'},{k:'aBill',u:'https://dsp.hcww.com.eg/bills',d:'dsp.hcww.com.eg'}]},
 {id:'hcww',cat:'water',ar:'منصة المياه القومية',en:'National Water Platform',domain:'dsp.hcww.com.eg',
- bill:{u:DSP,d:'dsp.hcww.com.eg'},read:{u:DSP,d:'dsp.hcww.com.eg'},more:[]},
-{id:'egyptgas',cat:'gas',ar:'غاز مصر',en:'Egypt Gas',domain:'egyptgas.com.eg',
- bill:null,read:null,
- more:[{k:'aBranch',u:'https://www.egyptgas.com.eg/Branches.aspx?BranchCity=Alexandria'},{k:'aSite',u:'https://www.egyptgas.com.eg/'}]},
+ acts:[{k:'aReading',u:'https://dsp.hcww.com.eg/reading',d:'dsp.hcww.com.eg'},{k:'aBill',u:'https://dsp.hcww.com.eg/bills',d:'dsp.hcww.com.eg'}]},
 {id:'petrotrade',cat:'gas',ar:'بتروتريد',en:'PetroTrade',domain:'petrotrade.com.eg',
- bill:{u:'https://www.petrotrade.com.eg/billing/billq.aspx',d:'petrotrade.com.eg'},read:null,
- more:[{k:'aCall',u:'tel:17169'}]},
-{id:'natgas',cat:'gas',ar:'ناتجاس',en:'NatGas',domain:'Google Play',
- bill:{u:'https://play.google.com/store/apps/details?id=com.natgas.natgascustomerapp',d:'Google Play'},
- read:{u:'https://play.google.com/store/apps/details?id=com.natgas.natgascustomerapp',d:'Google Play'},more:[]},
+ acts:[{k:'aBill',u:'https://www.petrotrade.com.eg/billing/billq.aspx',d:'petrotrade.com.eg'}]},
+{id:'natgas',cat:'gas',ar:'ناتجاس',en:'NatGas',domain:'play.google.com',
+ acts:[{k:'aApp',u:'https://play.google.com/store/apps/details?id=com.natgas.natgascustomerapp',d:'Google Play'}]},
+{id:'egyptgas',cat:'gas',ar:'غاز مصر',en:'Egypt Gas',domain:'egyptgas.com.eg',
+ acts:[{k:'aSite',u:'https://www.egyptgas.com.eg/',d:'egyptgas.com.eg'}]},
 {id:'towngas',cat:'gas',ar:'تاون جاس',en:'Town Gas',domain:'towngas.com.eg',
- bill:null,read:null,more:[{k:'aSite',u:'https://towngas.com.eg/'}]},
+ acts:[{k:'aSite',u:'https://towngas.com.eg/',d:'towngas.com.eg'}]},
 {id:'moderngas',cat:'gas',ar:'مودرن جاس',en:'Modern Gas',domain:'moderngas.com.eg',
- bill:null,read:null,more:[{k:'aSite',u:'https://moderngas.com.eg/'}]},
+ acts:[{k:'aSite',u:'https://moderngas.com.eg/',d:'moderngas.com.eg'}]},
 {id:'asdco',cat:'san',ar:'الصرف الصحي بالإسكندرية',en:'Alexandria Sanitation',domain:'asdcoeg.com',
- bill:null,read:null,more:[{k:'aSite',u:'https://asdcoeg.com/'}]}];
+ acts:[{k:'aSite',u:'https://asdcoeg.com/',d:'asdcoeg.com'}]}];
 const ICONS={
  bill:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
  read:'<path d="M4 18V9M9 18V5M14 18v-6M19 18v-9"/><path d="M3 21h18"/>',
@@ -790,25 +814,22 @@ const ICONS={
  more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'};
 function ic(name,size){return '<svg width="'+(size||18)+'" height="'+(size||18)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[name]||ICONS.site)+'</svg>';}
 function cname(c){return state.lang==='ar'?c.ar:c.en;}
-function bigBtn(kind,u,d){
-  const on=!!u;
-  const label=t(kind==='read'?'aReading':'aBill');
-  const icon=kind==='read'?'read':'bill';
-  const tag=on?'<a class="dbtn on" href="'+u+'" target="_blank" rel="noopener">':'<span class="dbtn off">';
-  const close=on?'</a>':'</span>';
-  return tag+'<span class="di">'+ic(icon,16)+'</span><b>'+label+'</b><small>'+(on?d:t('na'))+'</small>'+close;
+function actBtn(a,wide){
+  const icon=a.k==='aReading'?'read':a.k==='aBill'?'bill':a.k==='aApp'?'app':a.k==='aCall'?'call':a.k==='aBranch'?'branch':a.k==='aService'?'service':'site';
+  return '<a class="dbtn'+(wide?' wide':'')+'" href="'+a.u+'" target="_blank" rel="noopener">'+
+    '<span class="di">'+ic(icon,17)+'</span><b>'+t(a.k)+'</b><small>'+a.d+'</small></a>';
 }
 function renderBills(){
   const box=document.getElementById('billList');if(!box)return;
   let html='';
   ['elec','water','gas','san'].forEach(cat=>{
-    html+='<div class="cat-t"><span class="ci">'+ic(cat,14)+'</span>'+t(CATS[cat].k)+'</div>';
+    html+='<div class="cat-t '+cat+'"><span class="ci">'+ic(cat,15)+'</span>'+t(CATS[cat].k)+'</div>';
     COMPANIES.filter(c=>c.cat===cat).forEach(c=>{
-      html+='<div class="co-card">'+
-        '<div class="co-head"><div class="well '+CATS[cat].c+'">'+ic(cat,19)+'</div>'+
-        '<div class="co-name"><b>'+cname(c)+'</b><small>'+c.domain+'</small></div>'+
-        (c.more&&c.more.length?'<button class="co-more" onclick="openCompany(\''+c.id+'\')" aria-label="more">'+ic('more',18)+'</button>':'')+
-        '</div><div class="co-acts">'+bigBtn('read',c.read&&c.read.u,c.read&&c.read.d)+bigBtn('bill',c.bill&&c.bill.u,c.bill&&c.bill.d)+'</div></div>';
+      const wide=c.acts.length===1;
+      html+='<div class="co-card '+cat+'">'+
+        '<div class="co-head"><div class="well">'+ic(cat,20)+'</div>'+
+        '<div class="co-name"><b>'+cname(c)+'</b><small>'+c.domain+'</small></div></div>'+
+        '<div class="co-acts'+(wide?' one':'')+'">'+c.acts.map(a=>actBtn(a,wide)).join('')+'</div></div>';
     });
   });
   box.innerHTML=html;
@@ -849,10 +870,9 @@ function renderRoute(){
 window.addEventListener('hashchange',renderRoute);
 
 /* ================= logo ================= */
-const MARK='<rect x="9" y="9" width="12.5" height="12.5" rx="3.6" fill="#0d6b63"/>'+
-'<rect x="26.5" y="9" width="12.5" height="12.5" rx="3.6" fill="#17a398"/>'+
-'<rect x="9" y="26.5" width="12.5" height="12.5" rx="3.6" fill="#17a398"/>'+
-'<rect x="26.5" y="26.5" width="12.5" height="12.5" rx="3.6" fill="#7fd3ca"/>';
+const MARK='<rect x="10" y="10" width="28" height="7.5" rx="3.4" fill="#0d6b63"/>'+
+'<rect x="10" y="20.5" width="28" height="7.5" rx="3.4" fill="#17a398"/>'+
+'<rect x="10" y="31" width="28" height="7.5" rx="3.4" fill="#7fd3ca"/>';
 const LOGO_SVG='<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'+
 '<rect x="1.5" y="1.5" width="45" height="45" rx="13" fill="#f2fffd"/>'+
 '<rect x="1.5" y="1.5" width="45" height="45" rx="13" fill="none" stroke="rgba(13,107,99,.18)"/>'+MARK+'</svg>';
