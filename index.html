@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d6b63">
 <title>ATI Technologies</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%221.5%22%20y%3D%221.5%22%20width%3D%2245%22%20height%3D%2245%22%20rx%3D%2213%22%20fill%3D%22%230f7d72%22%2F%3E%3Cpath%20d%3D%22M14.5%2034.5%2024%2013.5%2033.5%2034.5%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M19.6%2027.4h8.8%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2213.5%22%20r%3D%223%22%20fill%3D%22%238ff3e6%22%2F%3E%3C%2Fsvg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2212%22%20fill%3D%22%23f2fffd%22%2F%3E%3Crect%20x%3D%229%22%20y%3D%229%22%20width%3D%2212.5%22%20height%3D%2212.5%22%20rx%3D%223.6%22%20fill%3D%22%230d6b63%22%2F%3E%3Crect%20x%3D%2226.5%22%20y%3D%229%22%20width%3D%2212.5%22%20height%3D%2212.5%22%20rx%3D%223.6%22%20fill%3D%22%2317a398%22%2F%3E%3Crect%20x%3D%229%22%20y%3D%2226.5%22%20width%3D%2212.5%22%20height%3D%2212.5%22%20rx%3D%223.6%22%20fill%3D%22%2317a398%22%2F%3E%3Crect%20x%3D%2226.5%22%20y%3D%2226.5%22%20width%3D%2212.5%22%20height%3D%2212.5%22%20rx%3D%223.6%22%20fill%3D%22%237fd3ca%22%2F%3E%3C%2Fsvg%3E">
 <style>
 :root{
 --teal-900:#05302d;--teal-800:#074741;--teal-700:#0d6b63;--teal-600:#12857b;
@@ -35,6 +35,21 @@ box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35)}
 .logo.ati-logo{background:none;box-shadow:none;padding:0;overflow:visible}
 .logo.ati-logo svg{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 24px rgba(0,0,0,.28))}
 .logo.sm.ati-logo svg{filter:drop-shadow(0 3px 8px rgba(0,0,0,.22))}
+.co-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;box-shadow:var(--sh);margin-bottom:10px}
+.co-head{display:flex;align-items:center;gap:10px}
+.co-head .well{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}
+.co-name{flex:1;min-width:0}
+.co-name b{font-size:13.5px;display:block}
+.co-name small{font-size:10.5px;color:var(--muted);direction:ltr;display:block}
+.co-more{width:30px;height:30px;border-radius:9px;background:var(--teal-50);color:var(--teal-700);display:grid;place-items:center;flex:none}
+.co-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.dbtn{display:flex;flex-direction:column;gap:2px;align-items:flex-start;border-radius:11px;padding:8px 10px;border:1.5px solid var(--teal-100);background:var(--teal-50);color:var(--teal-800)}
+.dbtn.on:active{transform:scale(.985)}
+.dbtn b{font-size:11.5px;font-weight:800;line-height:1.3}
+.dbtn small{font-size:9.5px;color:var(--muted);direction:ltr;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dbtn .di{color:var(--teal-700)}
+.dbtn.off{background:#f4f6f6;border-color:#e6ebea;color:#9aa8a6}
+.dbtn.off .di{color:#b3bfbd}
 .cat-t{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:var(--muted);margin:16px 2px 8px}
 .cat-t .ci{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--teal-50);color:var(--teal-700)}
 .act{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--line);border-radius:14px;
@@ -102,12 +117,13 @@ display:flex;flex-direction:column;gap:10px;box-shadow:var(--sh);text-align:star
 /* ---------- tool screens ---------- */
 #toolScreen{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;
 transform:translateX(-100%);transition:transform .22s ease;overflow:hidden}
-html[dir="ltr"] #toolScreen{transform:translateX(100%)}
+html[dir="ltr"] #toolScreen:not(.open){transform:translateX(100%)}
 #toolScreen.open{transform:translateX(0)}
 .ts-head{background:linear-gradient(160deg,#0d6b63,#074741);color:#eafaf7;
 padding:calc(12px + env(safe-area-inset-top)) 14px 13px;display:flex;align-items:center;gap:10px}
 .back{width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,.14);display:grid;place-items:center;flex:none}
 .ts-head h2{font-size:15px;font-weight:800}
+.ts-head .lang{flex:none}
 .ts-head p{font-size:11px;color:#a9d8d1}
 .ts-body{flex:1;overflow-y:auto;padding:16px 16px calc(28px + env(safe-area-inset-bottom))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px;box-shadow:var(--sh);margin-bottom:12px}
@@ -257,7 +273,8 @@ border-radius:var(--r);padding:13px;box-shadow:var(--sh);margin-bottom:10px}
     <button class="back" onclick="closeTool()" aria-label="back">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
     </button>
-    <div><h2 id="tsTitle">—</h2><p id="tsSub"></p></div>
+    <div style="flex:1"><h2 id="tsTitle">—</h2><p id="tsSub"></p></div>
+    <button class="lang" onclick="toggleLang()">EN</button>
   </div>
   <div class="ts-body">
 
@@ -378,7 +395,7 @@ copied:"اتنسخ",nextPrayer:"الصلاة الجاية",remaining:"فاضل",
 billElec:"كهرباء الإسكندرية",billWater:"مياه الإسكندرية",billGas:"غاز مصر",billSewage:"الصرف الصحي بالإسكندرية",
 catElec:"الكهرباء",catWater:"المياه",catGas:"الغاز",catSan:"الصرف الصحي",
 aBill:"الاستعلام عن الفاتورة",aReading:"تسجيل قراءة العداد",aBranch:"حجز دور في الفرع",aService:"طلب خدمة",aSite:"الموقع الرسمي",aApp:"تطبيق الشركة",aCall:"الخط الساخن",
-noLink:"مفيش لينك رسمي متأكد منه لحد الآن.",companySub:"اختار اللي محتاجه",
+noLink:"مفيش لينك رسمي متأكد منه لحد الآن.",companySub:"اختار اللي محتاجه",na:"مش متاح",
 accTitle:"حسابك",logout:"تسجيل الخروج",accCancel:"إلغاء",
 fajr:"الفجر",sunrise:"الشروق",dhuhr:"الظهر",asr:"العصر",maghrib:"المغرب",isha:"العشاء"},
 en:{gateSub:"A digital toolbox: your files, photos, converter and prayer times, in one place, with nothing uploaded to any server.",
@@ -416,7 +433,7 @@ copied:"Copied",nextPrayer:"Next prayer",remaining:"in",
 billElec:"Alexandria Electricity",billWater:"Alexandria Water",billGas:"Egypt Gas",billSewage:"Alexandria Sanitation",
 catElec:"Electricity",catWater:"Water",catGas:"Gas",catSan:"Sanitation",
 aBill:"Check the bill",aReading:"Submit a meter reading",aBranch:"Book a branch slot",aService:"Request a service",aSite:"Official site",aApp:"Company app",aCall:"Hotline",
-noLink:"No verified official link yet.",companySub:"Pick what you need",
+noLink:"No verified official link yet.",companySub:"Pick what you need",na:"Not available",
 accTitle:"Your account",logout:"Log out",accCancel:"Cancel",
 fajr:"Fajr",sunrise:"Sunrise",dhuhr:"Dhuhr",asr:"Asr",maghrib:"Maghrib",isha:"Isha"}};
 const state={lang:'ar',mode:'f2a',file:null};
@@ -432,7 +449,7 @@ function applyLang(){
   document.getElementById('pdfText').placeholder=ar?'اكتب أو الصق النص هنا…':'Type or paste your text here…';
   document.getElementById('convIn').placeholder=ar?'ana 3ayez aro7 el beit':'اكتب النص هنا';
   if(!document.getElementById('shell').classList.contains('hide')) document.getElementById('userName').textContent=state.guest?t('guestName'):(state.user||t('guestName'));
-  if(state.tool==='company'&&state.company){openCompany(state.company,true);}else if(document.getElementById('toolScreen').classList.contains('open')){openTool(state.tool,true);}
+  renderRoute();
   renderBills(); renderPrayer();
 }
 function toggleLang(){state.lang=state.lang==='ar'?'en':'ar';applyLang();}
@@ -464,17 +481,19 @@ function enter(name,guest){
 /* ================= navigation ================= */
 const SCREENS={compress:['scr-compress','ttlCompress','subCompress'],pdf:['scr-pdf','ttlPdf','subPdf'],
 conv:['scr-conv','ttlConv','subConv'],pray:['scr-pray','ttlPray','subPray'],bills:['scr-bills','ttlBills','subBills']};
-function openTool(name,silent){
+function showTool(name){
   const cfg=SCREENS[name]; if(!cfg) return;
   state.tool=name;
   Object.values(SCREENS).forEach(c=>document.getElementById(c[0]).classList.add('hide'));
+  document.getElementById('scr-company').classList.add('hide');
   document.getElementById(cfg[0]).classList.remove('hide');
   document.getElementById('tsTitle').textContent=t(cfg[1]);
   document.getElementById('tsSub').textContent=t(cfg[2]);
-  if(!silent) document.getElementById('toolScreen').classList.add('open');
+  document.getElementById('toolScreen').classList.add('open');
   document.getElementById('toolScreen').querySelector('.ts-body').scrollTop=0;
 }
-function closeTool(){document.getElementById('toolScreen').classList.remove('open');}
+function openTool(name){ if(location.hash==='#tool/'+name){renderRoute();} else {location.hash='tool/'+name;} }
+function closeTool(){ if(location.hash&&location.hash!=='#'){history.back();} else {renderRoute();} }
 
 /* ================= image compression ================= */
 function setKb(v){document.getElementById('kbTarget').value=v;}
@@ -724,97 +743,121 @@ function renderPrayer(){
 
 /* ================= bills ================= */
 const CATS={elec:{k:'catElec',c:'w-d'},water:{k:'catWater',c:'w-a'},gas:{k:'catGas',c:'w-c'},san:{k:'catSan',c:'w-b'}};
+const MOEE='http://www.moee.gov.eg/test_new/serv2.aspx';
+const DSP='https://dsp.hcww.com.eg/';
 const COMPANIES=[
-{id:'aedc',cat:'elec',ar:'كهرباء الإسكندرية',en:'Alexandria Electricity',domain:'aedc.gov.eg',acts:[
- {k:'aSite',u:'https://aedc.gov.eg/'}]},
-{id:'sdedc',cat:'elec',ar:'كهرباء جنوب الدلتا',en:'South Delta Electricity',domain:'sdedc.gov.eg',acts:[
- {k:'aBill',u:'https://sdedc.gov.eg/ar/FatoraSmart'},{k:'aSite',u:'https://sdedc.gov.eg/'}]},
-{id:'eehc',cat:'elec',ar:'الشركة القابضة لكهرباء مصر',en:'Egypt Electricity Holding',domain:'eehc.gov.eg',acts:[
- {k:'aSite',u:'https://www.eehc.gov.eg/'}]},
-{id:'alexwater',cat:'water',ar:'مياه الإسكندرية',en:'Alexandria Water',domain:'alexwater.com.eg',acts:[
- {k:'aBill',u:'https://dsp.hcww.com.eg/'},{k:'aBranch',u:'https://alexwater.com.eg/awco_booking/'},{k:'aService',u:'https://alexwater.com.eg/delivery/'},{k:'aSite',u:'https://alexwater.com.eg/'}]},
-{id:'hcww',cat:'water',ar:'منصة المياه القومية',en:'National Water Platform',domain:'dsp.hcww.com.eg',acts:[
- {k:'aBill',u:'https://dsp.hcww.com.eg/'}]},
-{id:'egyptgas',cat:'gas',ar:'غاز مصر',en:'Egypt Gas',domain:'egyptgas.com.eg',acts:[
- {k:'aBranch',u:'https://www.egyptgas.com.eg/Branches.aspx?BranchCity=Alexandria'},{k:'aSite',u:'https://www.egyptgas.com.eg/'}]},
-{id:'towngas',cat:'gas',ar:'تاون جاس',en:'Town Gas',domain:'towngas.com.eg',acts:[
- {k:'aSite',u:'https://towngas.com.eg/'}]},
-{id:'moderngas',cat:'gas',ar:'مودرن جاس',en:'Modern Gas',domain:'moderngas.com.eg',acts:[
- {k:'aSite',u:'https://moderngas.com.eg/'}]},
-{id:'petrotrade',cat:'gas',ar:'بتروتريد',en:'PetroTrade',domain:'petrotrade.com.eg',acts:[{k:'aBill',u:'https://www.petrotrade.com.eg/billing/billq.aspx'},{k:'aCall',u:'tel:17169'}]},
-{id:'natgas',cat:'gas',ar:'ناتجاس',en:'NatGas',domain:'Google Play',acts:[{k:'aApp',u:'https://play.google.com/store/apps/details?id=com.natgas.natgascustomerapp'}]},
-{id:'asdco',cat:'san',ar:'الصرف الصحي بالإسكندرية',en:'Alexandria Sanitation',domain:'asdcoeg.com',acts:[
- {k:'aSite',u:'https://asdcoeg.com/'}]}];
+{id:'aedc',cat:'elec',ar:'كهرباء الإسكندرية',en:'Alexandria Electricity',domain:'aedc.gov.eg',
+ bill:{u:'https://alex.ahram.org.eg/Home/InvoiceDetails',d:'alex.ahram.org.eg'},read:null,
+ more:[{k:'aSite',u:'https://aedc.gov.eg/'}]},
+{id:'sdedc',cat:'elec',ar:'كهرباء جنوب الدلتا',en:'South Delta Electricity',domain:'sdedc.gov.eg',
+ bill:{u:'https://sdedc.gov.eg/ar/FatoraSmart',d:'sdedc.gov.eg'},read:null,
+ more:[{k:'aSite',u:'https://sdedc.gov.eg/'}]},
+{id:'eehc',cat:'elec',ar:'كهرباء مصر القابضة',en:'Egypt Electricity Holding',domain:'eehc.gov.eg',
+ bill:{u:MOEE,d:'moee.gov.eg'},read:null,
+ more:[{k:'aSite',u:'https://www.eehc.gov.eg/'}]},
+{id:'alexwater',cat:'water',ar:'مياه الإسكندرية',en:'Alexandria Water',domain:'alexwater.com.eg',
+ bill:{u:DSP,d:'dsp.hcww.com.eg'},read:{u:DSP,d:'dsp.hcww.com.eg'},
+ more:[{k:'aBranch',u:'https://alexwater.com.eg/awco_booking/'},{k:'aService',u:'https://alexwater.com.eg/delivery/'},{k:'aSite',u:'https://alexwater.com.eg/'}]},
+{id:'hcww',cat:'water',ar:'منصة المياه القومية',en:'National Water Platform',domain:'dsp.hcww.com.eg',
+ bill:{u:DSP,d:'dsp.hcww.com.eg'},read:{u:DSP,d:'dsp.hcww.com.eg'},more:[]},
+{id:'egyptgas',cat:'gas',ar:'غاز مصر',en:'Egypt Gas',domain:'egyptgas.com.eg',
+ bill:null,read:null,
+ more:[{k:'aBranch',u:'https://www.egyptgas.com.eg/Branches.aspx?BranchCity=Alexandria'},{k:'aSite',u:'https://www.egyptgas.com.eg/'}]},
+{id:'petrotrade',cat:'gas',ar:'بتروتريد',en:'PetroTrade',domain:'petrotrade.com.eg',
+ bill:{u:'https://www.petrotrade.com.eg/billing/billq.aspx',d:'petrotrade.com.eg'},read:null,
+ more:[{k:'aCall',u:'tel:17169'}]},
+{id:'natgas',cat:'gas',ar:'ناتجاس',en:'NatGas',domain:'Google Play',
+ bill:{u:'https://play.google.com/store/apps/details?id=com.natgas.natgascustomerapp',d:'Google Play'},
+ read:{u:'https://play.google.com/store/apps/details?id=com.natgas.natgascustomerapp',d:'Google Play'},more:[]},
+{id:'towngas',cat:'gas',ar:'تاون جاس',en:'Town Gas',domain:'towngas.com.eg',
+ bill:null,read:null,more:[{k:'aSite',u:'https://towngas.com.eg/'}]},
+{id:'moderngas',cat:'gas',ar:'مودرن جاس',en:'Modern Gas',domain:'moderngas.com.eg',
+ bill:null,read:null,more:[{k:'aSite',u:'https://moderngas.com.eg/'}]},
+{id:'asdco',cat:'san',ar:'الصرف الصحي بالإسكندرية',en:'Alexandria Sanitation',domain:'asdcoeg.com',
+ bill:null,read:null,more:[{k:'aSite',u:'https://asdcoeg.com/'}]}];
 const ICONS={
  bill:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+ read:'<path d="M4 18V9M9 18V5M14 18v-6M19 18v-9"/><path d="M3 21h18"/>',
  branch:'<path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/>',
  service:'<path d="M14 7a4 4 0 1 0 5 5l-8 8-3-3z"/><path d="M5 19l2 2"/>',
- call:'<path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
- app:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 19h2"/>',
  site:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
  elec:'<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>',
  water:'<path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/>',
  gas:'<path d="M7 21h10V7l-5-4-5 4z"/><path d="M10 21v-5h4v5"/>',
  san:'<path d="M4 12h16"/><path d="M7 12V6h10v6"/><path d="M9 21v-5M15 21v-5"/>',
  person:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
- arrow:'<path d="M9 18l6-6-6-6"/>'};
+ arrow:'<path d="M9 18l6-6-6-6"/>',
+ more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'};
 function ic(name,size){return '<svg width="'+(size||18)+'" height="'+(size||18)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[name]||ICONS.site)+'</svg>';}
 function cname(c){return state.lang==='ar'?c.ar:c.en;}
+function bigBtn(kind,u,d){
+  const on=!!u;
+  const label=t(kind==='read'?'aReading':'aBill');
+  const icon=kind==='read'?'read':'bill';
+  const tag=on?'<a class="dbtn on" href="'+u+'" target="_blank" rel="noopener">':'<span class="dbtn off">';
+  const close=on?'</a>':'</span>';
+  return tag+'<span class="di">'+ic(icon,16)+'</span><b>'+label+'</b><small>'+(on?d:t('na'))+'</small>'+close;
+}
 function renderBills(){
   const box=document.getElementById('billList');if(!box)return;
   let html='';
   ['elec','water','gas','san'].forEach(cat=>{
-    const list=COMPANIES.filter(c=>c.cat===cat);
     html+='<div class="cat-t"><span class="ci">'+ic(cat,14)+'</span>'+t(CATS[cat].k)+'</div>';
-    list.forEach(c=>{
-      const off=c.acts.length===0;
-      html+='<button class="link-card'+(off?' off':'')+'" '+(off?'':'onclick="openCompany(\''+c.id+'\')"')+'>'+
-        '<div class="well '+CATS[cat].c+'">'+ic(cat,19)+'</div>'+
-        '<div><b>'+cname(c)+'</b><small>'+(c.domain||t('noLink'))+'</small></div>'+
-        '<div class="go">'+(off?'':ic('arrow',18))+'</div></button>';
+    COMPANIES.filter(c=>c.cat===cat).forEach(c=>{
+      html+='<div class="co-card">'+
+        '<div class="co-head"><div class="well '+CATS[cat].c+'">'+ic(cat,19)+'</div>'+
+        '<div class="co-name"><b>'+cname(c)+'</b><small>'+c.domain+'</small></div>'+
+        (c.more&&c.more.length?'<button class="co-more" onclick="openCompany(\''+c.id+'\')" aria-label="more">'+ic('more',18)+'</button>':'')+
+        '</div><div class="co-acts">'+bigBtn('read',c.read&&c.read.u,c.read&&c.read.d)+bigBtn('bill',c.bill&&c.bill.u,c.bill&&c.bill.d)+'</div></div>';
     });
   });
   box.innerHTML=html;
 }
-function openCompany(id,silent){
+function openCompany(id){location.hash='company/'+id;}
+function showCompany(id){
   const c=COMPANIES.find(x=>x.id===id);if(!c)return;
   state.tool='company';state.company=id;
   Object.values(SCREENS).forEach(x=>document.getElementById(x[0]).classList.add('hide'));
   document.getElementById('scr-company').classList.remove('hide');
   document.getElementById('tsTitle').textContent=cname(c);
-  document.getElementById('tsSub').textContent=c.domain||t('noLink');
+  document.getElementById('tsSub').textContent=c.domain;
   const body=document.getElementById('companyBody');
-  if(!c.acts.length){
-    body.innerHTML='<div class="card"><h3>'+cname(c)+'</h3><div class="msg warn">'+t('noLink')+'</div></div>';
-  }else{
-    body.innerHTML='<div class="card"><h3>'+t('companySub')+'</h3>'+
-      c.acts.map(a=>'<a class="act" href="'+a.u+'" target="_blank" rel="noopener">'+
-        '<div class="well '+CATS[c.cat].c+'">'+ic(a.k==='aBill'?'bill':a.k==='aBranch'?'branch':a.k==='aService'?'service':a.k==='aCall'?'call':a.k==='aApp'?'app':'site',18)+'</div>'+
-        '<div><b>'+t(a.k)+'</b><small>'+a.u.replace(/^https?:\/\//,'').replace(/^tel:/,'').replace(/\/$/,'').slice(0,44)+'</small></div>'+
-        '<div class="go">'+ic('arrow',18)+'</div></a>').join('')+
-      '</div>';
-  }
-  if(!silent){document.getElementById('toolScreen').classList.add('open');document.getElementById('toolScreen').querySelector('.ts-body').scrollTop=0;}
+  const rows=[];
+  if(c.read&&c.read.u) rows.push({k:'aReading',u:c.read.u,i:'read'});
+  if(c.bill&&c.bill.u) rows.push({k:'aBill',u:c.bill.u,i:'bill'});
+  (c.more||[]).forEach(m=>rows.push({k:m.k,u:m.u,i:m.k==='aBranch'?'branch':m.k==='aService'?'service':m.k==='aCall'?'call':'site'}));
+  body.innerHTML=rows.length?('<div class="card"><h3>'+t('companySub')+'</h3>'+
+    rows.map(a=>'<a class="act" href="'+a.u+'" target="_blank" rel="noopener">'+
+      '<div class="well '+CATS[c.cat].c+'">'+ic(a.i,18)+'</div>'+
+      '<div><b>'+t(a.k)+'</b><small>'+a.u.replace(/^https?:\/\//,'').replace(/^tel:/,'').replace(/\/$/,'').slice(0,44)+'</small></div>'+
+      '<div class="go">'+ic('arrow',18)+'</div></a>').join('')+'</div>')
+    :'<div class="card"><div class="msg warn">'+t('noLink')+'</div></div>';
+  document.getElementById('toolScreen').classList.add('open');
+  document.getElementById('toolScreen').querySelector('.ts-body').scrollTop=0;
 }
 
-/* ================= logo ================= */
-const LOGO_SVG='<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'+
-'<defs><linearGradient id="atig" x1="0" y1="0" x2="1" y2="1">'+
-'<stop offset="0" stop-color="#2fd0c2"/><stop offset="1" stop-color="#0a5d55"/></linearGradient></defs>'+
-'<rect x="1.5" y="1.5" width="45" height="45" rx="13" fill="url(#atig)"/>'+
-'<rect x="1.5" y="1.5" width="45" height="45" rx="13" fill="none" stroke="rgba(255,255,255,.28)"/>'+
-'<path d="M14.5 34.5 24 13.5 33.5 34.5" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'+
-'<path d="M19.6 27.4h8.8" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>'+
-'<circle cx="24" cy="13.5" r="3" fill="#8ff3e6"/></svg>';
-const LOGO_SVG_LIGHT='<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'+
-'<rect x="1.5" y="1.5" width="45" height="45" rx="13" fill="#eafaf7"/>'+
-'<path d="M14.5 34.5 24 13.5 33.5 34.5" stroke="#0d6b63" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'+
-'<path d="M19.6 27.4h8.8" stroke="#0d6b63" stroke-width="3.6" stroke-linecap="round"/>'+
-'<circle cx="24" cy="13.5" r="3" fill="#17a398"/></svg>';
-function paintLogos(){
-  const g=document.getElementById('gateLogo'); if(g&&!g.dataset.done){g.innerHTML=LOGO_SVG_LIGHT;g.dataset.done='1';}
-  const h=document.getElementById('headLogo'); if(h&&!h.dataset.done){h.innerHTML=LOGO_SVG_LIGHT;h.dataset.done='1';}
+/* ================= routing (history) ================= */
+function currentRoute(){const h=decodeURIComponent(location.hash.replace(/^#\/?/,''));if(!h)return{k:'home'};const p=h.split('/');return{k:p[0],id:p[1]};}
+function renderRoute(){
+  const r=currentRoute();
+  if(r.k==='tool'&&SCREENS[r.id]){showTool(r.id);return;}
+  if(r.k==='company'&&COMPANIES.find(c=>c.id===r.id)){showCompany(r.id);return;}
+  Object.values(SCREENS).forEach(c=>document.getElementById(c[0]).classList.add('hide'));
+  document.getElementById('scr-company').classList.add('hide');
+  document.getElementById('toolScreen').classList.remove('open');
 }
+window.addEventListener('hashchange',renderRoute);
+
+/* ================= logo ================= */
+const MARK='<rect x="9" y="9" width="12.5" height="12.5" rx="3.6" fill="#0d6b63"/>'+
+'<rect x="26.5" y="9" width="12.5" height="12.5" rx="3.6" fill="#17a398"/>'+
+'<rect x="9" y="26.5" width="12.5" height="12.5" rx="3.6" fill="#17a398"/>'+
+'<rect x="26.5" y="26.5" width="12.5" height="12.5" rx="3.6" fill="#7fd3ca"/>';
+const LOGO_SVG='<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'+
+'<rect x="1.5" y="1.5" width="45" height="45" rx="13" fill="#f2fffd"/>'+
+'<rect x="1.5" y="1.5" width="45" height="45" rx="13" fill="none" stroke="rgba(13,107,99,.18)"/>'+MARK+'</svg>';
+const LOGO_SVG_LIGHT=LOGO_SVG;
+function paintLogos(){document.querySelectorAll('.ati-logo').forEach(el=>{if(!el.dataset.done){el.innerHTML=LOGO_SVG;el.dataset.done='1';}});}
 
 /* ================= session ================= */
 function saveSession(name,guest){try{localStorage.setItem('ati_session',JSON.stringify({n:name,g:guest?1:0,t:Date.now()}));}catch(e){}}
@@ -832,7 +875,7 @@ function logout(){clearSession();closeAcc();location.reload();}
 /* ================= init ================= */
 paintLogos();
 applyLang();
-renderBills();renderPrayer();
+renderBills();renderPrayer();renderRoute();
 (function(){
   const sess=readSession();
   if(sess){try{enter(sess.n,!!sess.g);}catch(e){clearSession();}}
