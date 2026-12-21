@@ -136,6 +136,7 @@ border-radius:var(--r);padding:13px;box-shadow:var(--sh);margin-bottom:10px}
 .tool b{font-size:13px}.tool small{font-size:11px}
 }
 </style>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
 </head>
 <body>
 
@@ -406,7 +407,7 @@ function gateMsg(txt,kind){
 async function signIn(){
   if(!window.Pi){gateMsg(t('errNoPi'),'err');return;}
   try{
-    Pi.init({version:"2.0",sandbox:false});
+    Pi.init({version:"2.0",sandbox:true});
     const auth=await Pi.authenticate(['username'],function(p){console.log('incomplete payment',p);});
     enter(auth&&auth.user&&auth.user.username?auth.user.username:'Pi');
   }catch(e){gateMsg(t('errPi'),'err');}
