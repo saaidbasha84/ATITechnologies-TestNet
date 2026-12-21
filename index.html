@@ -136,6 +136,7 @@ border-radius:var(--r);padding:13px;box-shadow:var(--sh);margin-bottom:10px}
 .tool b{font-size:13px}.tool small{font-size:11px}
 }
 </style>
+<!-- Pi Network SDK: لازم يتحمّل قبل أي Pi.init. التطبيق بيشتغل من غيره كمان. -->
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 </head>
 <body>
@@ -311,6 +312,7 @@ border-radius:var(--r);padding:13px;box-shadow:var(--sh);margin-bottom:10px}
 </div>
 
 <script>
+const ATI_CONFIG = { sandbox: true };
 /* ================= i18n ================= */
 const I18N={
 ar:{gateSub:"صندوق أدوات رقمي: ملفاتك وصورك ومحوّلك ومواقيتك، كله في مكان واحد وبدون رفع لأي سيرفر.",
@@ -405,9 +407,10 @@ function gateMsg(txt,kind){
   el.textContent=txt; el.style.color=kind==='err'?'#ffc9c9':'#8fc4bd';
 }
 async function signIn(){
-  if(!window.Pi){gateMsg(t('errNoPi'),'err');return;}
+  if(!(window.Pi && typeof window.Pi.init === "function")){gateMsg(t('errNoPi'),'err');return;}
   try{
-    Pi.init({version:"2.0",sandbox:true});
+    var SANDBOX = !!(window.ATI_CONFIG && window.ATI_CONFIG.sandbox);
+    Pi.init({version:"2.0", sandbox:SANDBOX});
     const auth=await Pi.authenticate(['username'],function(p){console.log('incomplete payment',p);});
     enter(auth&&auth.user&&auth.user.username?auth.user.username:'Pi');
   }catch(e){gateMsg(t('errPi'),'err');}
