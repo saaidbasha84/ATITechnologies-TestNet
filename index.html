@@ -706,6 +706,11 @@ html[dir="rtl"] .go svg{transform:scaleX(-1)}
 .hname em{font-style:normal;font-size:10.5px;color:var(--muted)}
 .hnum{font-size:13.5px;font-weight:800;flex:none;letter-spacing:.3px}
 .card-note{font-size:10.5px;color:var(--muted);line-height:1.5;flex:1;min-width:0;margin-inline-end:auto}
+.remrow{display:flex;margin:10px 0 2px}
+.remtoggle{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;color:var(--muted);
+  background:transparent;border:1px solid var(--line);border-radius:999px;padding:7px 12px}
+.remtoggle .ri{display:grid;place-items:center;opacity:.85}
+.remtoggle.on{color:var(--ink);border-color:var(--accent-line);background:var(--accent-tint)}
 .co-card .dbtn.solo{display:flex;flex-direction:row;align-items:center;gap:10px;width:100%;margin-top:11px;padding:10px 12px}
 .co-card .dbtn.solo .di{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.05)}
 .co-card .dbtn.solo .dwrap{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:start}
@@ -925,6 +930,7 @@ html[dir="rtl"] .go svg{transform:scaleX(-1)}
         <button class="govchip" id="govChip" onclick="openGov()"><span id="govChipTxt">—</span></button>
         <button class="govall" id="govAllBtn" onclick="toggleAllCo()"><span id="govAllTxt">—</span></button>
       </div>
+      <div class="remrow"><button class="remtoggle" id="remAllBtn" onclick="toggleRemAll()"><span class="ri" id="remAllIco"></span><span id="remAllTxt">—</span></button></div>
       <div id="billList"></div>
       <div id="hotList"></div>
       <div class="hint" data-i18n="billHint">دي صفحات الشركات الرسمية بس، مفيش حساب فواتير هنا. الفاتورة بتتسأل على موقع الشركة برقم العداد.</div>
@@ -953,7 +959,7 @@ pdfH:"حوّل نص إلى PDF",pdfTitle:"عنوان الملف (اختياري)
 pdfHint:"PDF بيطلع بخط عربي واضح لأنه بيتكتب على صفحة مرسومة، والنص جوه الصفحة بيتقري بالعين مش بالبحث. عايز العكس؟ أداة PDF إلى نص بتقرا أي ملف.",
 m1:"فرانكو إلى عربي",m2:"عربي إلى فرانكو",m3:"إنجليزي إلى عربي",m4:"عربي إلى إنجليزي",
 convIn:"النص",convGo:"حوّل",convOutLbl:"النتيجة",copy:"انسخ النتيجة",
-convHint:"فرانكو وعربي بيشتغلوا بدون نت بقواعد وحروف. الترجمة عربي/إنجليزي محتاجة نت.",convPrivacy:"الترجمة الأونلاين (إنجليزي ↔ عربي) بتبعت النص لخدمة MyMemory على النت. متكتبش فيها أي حاجة خاصة أو سرية.",inquiry:"الاستعلام",noteSite:"إدخال القراءة جوه موقع الشركة",noteApp:"الاستعلام وإدخال القراءة جوه التطبيق",noteReadPhone:"إدخال القراءة على الخط الساخن",noteInqPhone:"الاستعلام على الخط الساخن",noteAllPhone:"الاستعلام وإدخال القراءة على الخط الساخن",hotT:"الخطوط الساخنة",hotHint:"لو الموقع مش شغال أو محتاج تكلم حد. دي أرقام الشركات نفسها.",
+convHint:"فرانكو وعربي بيشتغلوا بدون نت بقواعد وحروف. الترجمة عربي/إنجليزي محتاجة نت.",convPrivacy:"الترجمة الأونلاين (إنجليزي ↔ عربي) بتبعت النص لخدمة MyMemory على النت. متكتبش فيها أي حاجة خاصة أو سرية.",remAll:"تذكير قراءة العداد",onePageText:"صفحة واحدة · فيها نص",onePageEmpty:"صفحة واحدة · من غير نص",inquiry:"الاستعلام",noteSite:"إدخال القراءة جوه موقع الشركة",noteApp:"الاستعلام وإدخال القراءة جوه التطبيق",noteReadPhone:"إدخال القراءة على الخط الساخن",noteInqPhone:"الاستعلام على الخط الساخن",noteAllPhone:"الاستعلام وإدخال القراءة على الخط الساخن",hotT:"الخطوط الساخنة",hotHint:"لو الموقع مش شغال أو محتاج تكلم حد. دي أرقام الشركات نفسها.",
 prayCity:"المدينة",prayHint:"الحساب بطريقة الهيئة المصرية العامة للمساحة (الفجر 19.5° والعشاء 17.5°)، وبيتظبط على توقيت التليفون.",
 billHint:"دي صفحات الشركات الرسمية بس، مفيش حساب فواتير هنا. الفاتورة بتتسأل على موقع الشركة برقم العداد.",
 ttlCompress:"ضغط الصور",subCompress:"صورة تحت الحجم المطلوب، من غير رفع",
@@ -996,7 +1002,7 @@ pdfH:"Turn text into a PDF",pdfTitle:"File title (optional)",pdfText:"Text",pdfG
 pdfHint:"The PDF is rendered as a clean page image, so Arabic comes out correct. For the other direction, PDF to text reads any file.",
 m1:"Franco to Arabic",m2:"Arabic to franco",m3:"English to Arabic",m4:"Arabic to English",
 convIn:"Text",convGo:"Convert",convOutLbl:"Result",copy:"Copy result",
-convHint:"Franco and Arabic work offline with rule tables. Translation needs internet.",convPrivacy:"Online translation (English ↔ Arabic) sends your text to MyMemory on the internet. Do not type anything private or sensitive.",inquiry:"Inquiry",noteSite:"Meter reading is inside the provider's site",noteApp:"Inquiry and reading entry are in the app",noteReadPhone:"Meter reading by hotline",noteInqPhone:"Inquiry by hotline",noteAllPhone:"Inquiry and meter reading by hotline",hotT:"Hotlines",hotHint:"If a site is down or you need to talk to someone. These are the companies' own numbers.",
+convHint:"Franco and Arabic work offline with rule tables. Translation needs internet.",convPrivacy:"Online translation (English ↔ Arabic) sends your text to MyMemory on the internet. Do not type anything private or sensitive.",remAll:"Meter reading reminder",onePageText:"One page · has text",onePageEmpty:"One page · no text",inquiry:"Inquiry",noteSite:"Meter reading is inside the provider's site",noteApp:"Inquiry and reading entry are in the app",noteReadPhone:"Meter reading by hotline",noteInqPhone:"Inquiry by hotline",noteAllPhone:"Inquiry and meter reading by hotline",hotT:"Hotlines",hotHint:"If a site is down or you need to talk to someone. These are the companies' own numbers.",
 prayCity:"City",prayHint:"Egyptian General Authority method (Fajr 19.5°, Isha 17.5°), aligned to the phone clock.",
 billHint:"Official company sites only. No bill maths here; you check the bill on the company site with your meter number.",
 ttlCompress:"Image compression",subCompress:"Under the size you need, no upload",
@@ -1487,12 +1493,24 @@ function reportLink(c){
   return 'mailto:?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
 }
 function cardFoot(c){
-  const r=remDays();
-  const on=!!r[c.id];
-  return '<div class="card-foot">'+
-    '<span class="card-note">'+noteFor(c)+'</span>'+
-    '<button class="icobtn'+(on?' on':'')+'" onclick="toggleRem(\''+c.id+'\',event)" title="'+t('remTitle')+'" aria-label="'+t('remTitle')+'">'+ic('bell',14)+'</button>'+
-  '</div>';
+  return '<div class="card-foot"><span class="card-note">'+noteFor(c)+'</span></div>';
+}
+function visibleCos(){ return COMPANIES.filter(c=>state.showAll||serves(c)); }
+function toggleRemAll(){
+  const r=remDays(), list=visibleCos();
+  const allOn=list.length>0 && list.every(c=>r[c.id]);
+  list.forEach(c=>{ if(allOn) delete r[c.id]; else r[c.id]=20; });
+  saveRem(r); renderBills(); renderReminders();
+}
+function renderRemAll(){
+  const b=document.getElementById('remAllBtn'); if(!b) return;
+  const r=remDays(), list=visibleCos();
+  const on=list.length>0 && list.every(c=>r[c.id]);
+  b.classList.toggle('on',on);
+  document.getElementById('remAllTxt').textContent=t('remAll');
+  document.getElementById('remAllIco').innerHTML=ic('bell',15);
+  b.setAttribute('aria-pressed',on?'true':'false');
+  b.setAttribute('title',t('remAll'));
 }
 function fmtDate(iso){
   const d=new Date(iso+'T00:00:00');
@@ -1527,6 +1545,7 @@ function renderBills(){
   if(!html) html='<div class="empty">'+t('noGovCos')+'</div>';
   box.innerHTML=html;
   renderHotlines();
+  renderRemAll();
 }
 function renderReminders(){
   const el=document.getElementById('remBanner'); if(!el)return;
@@ -1639,6 +1658,7 @@ function loadPdfLib(){
   return _pdfLibP;
 }
 const AR_RANGE=/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+const AR_G=/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/g;
 const COMB=/[\u0300-\u036F\u0483-\u0489\u0591-\u05BD\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E4\u06E7\u06E8\u06EA-\u06ED\u08D3-\u08E1\u08E3-\u08FF\uFE00-\uFE0F]/;
 function clusters(s){const a=[];let cur='';for(const ch of s){if(cur&&COMB.test(ch)){cur+=ch;}else{if(cur)a.push(cur);cur=ch;}}if(cur)a.push(cur);return a;}
 function pdfDir(it){ if(it&&it.dir) return it.dir; return AR_RANGE.test((it&&it.str)||'')?'rtl':'ltr'; }
@@ -1653,13 +1673,15 @@ function fixItem(str){
 }
 function pageLines(tc){
   const items=((tc&&tc.items)||[]).filter(it=>it&&typeof it.str==='string'&&it.str.length);
-  const lines=[]; let cur=null,lastY=null;
-  const push=()=>{ if(cur&&cur.length) lines.push(cur); cur=null; lastY=null; };
+  const lines=[]; let cur=null, curY=0;
+  const push=()=>{ if(cur&&cur.length) lines.push(cur); cur=null; };
   for(const it of items){
     const y=it.transform?it.transform[5]:null;
-    if(cur===null){ cur=[it]; lastY=y; }
-    else if(y===null||lastY===null||Math.abs(y-lastY)<=2.5){ cur.push(it); }
-    else { push(); cur=[it]; lastY=y; }
+    const fs=Math.abs((it.transform&&it.transform[3])||10)||10;
+    const tol=Math.min(fs*0.5,8);
+    if(cur===null){ cur=[it]; curY=y===null?0:y; }
+    else if(y===null||Math.abs(y-curY)<=tol){ cur.push(it); if(y!==null) curY=(curY*(cur.length-1)+y)/cur.length; }
+    else { push(); cur=[it]; curY=y===null?0:y; }
     if(it.hasEOL) push();
   }
   push();
@@ -1668,9 +1690,12 @@ function pageLines(tc){
 function lineText(items){
   const real=(items||[]).filter(it=>it&&it.str);
   if(!real.length) return '';
-  let rtl=0,ltr=0;
-  for(const it of real){ if(pdfDir(it)==='rtl') rtl++; else ltr++; }
-  const rtlLine = rtl>ltr || (rtl===ltr && AR_RANGE.test(real.map(i=>i.str).join('')));
+  let ar=0,la=0;
+  for(const it of real){
+    const m=it.str.match(AR_G); if(m) ar+=m.length;
+    const n=it.str.match(/[A-Za-z]/g); if(n) la+=n.length;
+  }
+  const rtlLine = ar>0 && ar>=la;
   const ordered=real.slice().sort((a,b)=>{const ax=a.transform?a.transform[4]:0,bx=b.transform?b.transform[4]:0;return ax-bx;});
   if(rtlLine) ordered.reverse();
   const glyphLevel=ordered.length>2 && ordered.filter(it=>it.str.length<=2).length > ordered.length*0.6;
@@ -1695,7 +1720,9 @@ function lineText(items){
       const cx=it.transform?it.transform[4]:0;
       const gap=Math.abs(cx-px)-pw;
       const spaced=/[\s]$/.test(out)||/^\s/.test(str);
-      if(!spaced && gap>fs*0.24) out+=' ';
+      const punct=/^[-\u2013\u2014.,:;\/\u060C\u061B\u066B\u066C%]$/;
+      const isP=punct.test(str.trim())||punct.test((prev.str||'').trim());
+      if(!spaced && !isP && gap>fs*0.24) out+=' ';
     }
     out+=str; prev=it;
   }
@@ -1737,7 +1764,9 @@ async function runPdf(file){
     }
     try{doc.destroy();}catch(e){}
     const totalTxt=parts.join('\n\n').trim();
-    const sum=t('pdftxtSum')+' '+total+' · '+parts.length+' '+t('pdftxtWithText')+' · '+scanned.length+' '+t('pdftxtNoTextPages');
+    const sum = total===1
+      ? (parts.length? t('onePageText') : t('onePageEmpty'))
+      : t('pdftxtSum')+' '+total+' · '+parts.length+' '+t('pdftxtWithText')+' · '+scanned.length+' '+t('pdftxtNoTextPages');
     if(!totalTxt){
       set(msg,'msg warn',t('pdftxtNone'));
       prog.textContent=sum;
@@ -1757,7 +1786,8 @@ async function runPdf(file){
     _pdfText=head+body;
     _pdfName=file.name.replace(/\.pdf$/i,'')+'.txt';
     const cap=400000;
-    out.textContent=_pdfText.length>cap?_pdfText.slice(0,cap):_pdfText;
+    const shown=_pdfText.length>cap?_pdfText.slice(0,cap):_pdfText;
+    out.textContent=shown.replace(/([0-9\u0660-\u0669\u06F0-\u06F9][0-9\u0660-\u0669\u06F0-\u06F9\u066B\u066C.,:\/%\-]*[0-9\u0660-\u0669\u06F0-\u06F9])/g,'\u2066$1\u2069');
     out.style.display='block';
     acts.style.display='flex';
     set(msg,'msg ok',sum);
