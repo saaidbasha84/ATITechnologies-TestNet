@@ -377,7 +377,7 @@ convEmpty:"اكتب نص الأول.",translating:"بيترجم…",translateFai
 copied:"اتنسخ",nextPrayer:"الصلاة الجاية",remaining:"فاضل",
 billElec:"كهرباء الإسكندرية",billWater:"مياه الإسكندرية",billGas:"غاز مصر",billSewage:"الصرف الصحي بالإسكندرية",
 catElec:"الكهرباء",catWater:"المياه",catGas:"الغاز",catSan:"الصرف الصحي",
-aBill:"الاستعلام عن الفاتورة",aReading:"تسجيل قراءة العداد",aBranch:"حجز دور في الفرع",aService:"طلب خدمة",aSite:"الموقع الرسمي",
+aBill:"الاستعلام عن الفاتورة",aReading:"تسجيل قراءة العداد",aBranch:"حجز دور في الفرع",aService:"طلب خدمة",aSite:"الموقع الرسمي",aApp:"تطبيق الشركة",aCall:"الخط الساخن",
 noLink:"مفيش لينك رسمي متأكد منه لحد الآن.",companySub:"اختار اللي محتاجه",
 accTitle:"حسابك",logout:"تسجيل الخروج",accCancel:"إلغاء",
 fajr:"الفجر",sunrise:"الشروق",dhuhr:"الظهر",asr:"العصر",maghrib:"المغرب",isha:"العشاء"},
@@ -415,7 +415,7 @@ convEmpty:"Type some text first.",translating:"Translating…",translateFail:"Tr
 copied:"Copied",nextPrayer:"Next prayer",remaining:"in",
 billElec:"Alexandria Electricity",billWater:"Alexandria Water",billGas:"Egypt Gas",billSewage:"Alexandria Sanitation",
 catElec:"Electricity",catWater:"Water",catGas:"Gas",catSan:"Sanitation",
-aBill:"Check the bill",aReading:"Submit a meter reading",aBranch:"Book a branch slot",aService:"Request a service",aSite:"Official site",
+aBill:"Check the bill",aReading:"Submit a meter reading",aBranch:"Book a branch slot",aService:"Request a service",aSite:"Official site",aApp:"Company app",aCall:"Hotline",
 noLink:"No verified official link yet.",companySub:"Pick what you need",
 accTitle:"Your account",logout:"Log out",accCancel:"Cancel",
 fajr:"Fajr",sunrise:"Sunrise",dhuhr:"Dhuhr",asr:"Asr",maghrib:"Maghrib",isha:"Isha"}};
@@ -741,14 +741,16 @@ const COMPANIES=[
  {k:'aSite',u:'https://towngas.com.eg/'}]},
 {id:'moderngas',cat:'gas',ar:'مودرن جاس',en:'Modern Gas',domain:'moderngas.com.eg',acts:[
  {k:'aSite',u:'https://moderngas.com.eg/'}]},
-{id:'petrotrade',cat:'gas',ar:'بتروتريد',en:'PetroTrade',domain:'',acts:[]},
-{id:'natgas',cat:'gas',ar:'ناتجاس',en:'NatGas',domain:'',acts:[]},
+{id:'petrotrade',cat:'gas',ar:'بتروتريد',en:'PetroTrade',domain:'petrotrade.com.eg',acts:[{k:'aBill',u:'https://www.petrotrade.com.eg/billing/billq.aspx'},{k:'aCall',u:'tel:17169'}]},
+{id:'natgas',cat:'gas',ar:'ناتجاس',en:'NatGas',domain:'Google Play',acts:[{k:'aApp',u:'https://play.google.com/store/apps/details?id=com.natgas.natgascustomerapp'}]},
 {id:'asdco',cat:'san',ar:'الصرف الصحي بالإسكندرية',en:'Alexandria Sanitation',domain:'asdcoeg.com',acts:[
  {k:'aSite',u:'https://asdcoeg.com/'}]}];
 const ICONS={
  bill:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
  branch:'<path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/>',
  service:'<path d="M14 7a4 4 0 1 0 5 5l-8 8-3-3z"/><path d="M5 19l2 2"/>',
+ call:'<path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+ app:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 19h2"/>',
  site:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
  elec:'<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>',
  water:'<path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/>',
@@ -787,8 +789,8 @@ function openCompany(id,silent){
   }else{
     body.innerHTML='<div class="card"><h3>'+t('companySub')+'</h3>'+
       c.acts.map(a=>'<a class="act" href="'+a.u+'" target="_blank" rel="noopener">'+
-        '<div class="well '+CATS[c.cat].c+'">'+ic(a.k==='aBill'?'bill':a.k==='aBranch'?'branch':a.k==='aService'?'service':'site',18)+'</div>'+
-        '<div><b>'+t(a.k)+'</b><small>'+a.u.replace(/^https?:\/\//,'').replace(/\/$/,'')+'</small></div>'+
+        '<div class="well '+CATS[c.cat].c+'">'+ic(a.k==='aBill'?'bill':a.k==='aBranch'?'branch':a.k==='aService'?'service':a.k==='aCall'?'call':a.k==='aApp'?'app':'site',18)+'</div>'+
+        '<div><b>'+t(a.k)+'</b><small>'+a.u.replace(/^https?:\/\//,'').replace(/^tel:/,'').replace(/\/$/,'').slice(0,44)+'</small></div>'+
         '<div class="go">'+ic('arrow',18)+'</div></a>').join('')+
       '</div>';
   }
@@ -810,7 +812,7 @@ const LOGO_SVG_LIGHT='<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg
 '<path d="M19.6 27.4h8.8" stroke="#0d6b63" stroke-width="3.6" stroke-linecap="round"/>'+
 '<circle cx="24" cy="13.5" r="3" fill="#17a398"/></svg>';
 function paintLogos(){
-  const g=document.getElementById('gateLogo'); if(g&&!g.dataset.done){g.innerHTML=LOGO_SVG;g.dataset.done='1';}
+  const g=document.getElementById('gateLogo'); if(g&&!g.dataset.done){g.innerHTML=LOGO_SVG_LIGHT;g.dataset.done='1';}
   const h=document.getElementById('headLogo'); if(h&&!h.dataset.done){h.innerHTML=LOGO_SVG_LIGHT;h.dataset.done='1';}
 }
 
