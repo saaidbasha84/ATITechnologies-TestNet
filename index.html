@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d6b63">
+<title>ATI Technologies</title>
+<style>
+:root{
+--teal-900:#05302d;--teal-800:#074741;--teal-700:#0d6b63;--teal-600:#12857b;
+--teal-500:#17a398;--teal-300:#7fd3ca;--teal-100:#d6f1ee;--teal-50:#eefaf8;
+--ink:#0c1b1a;--muted:#5d6f6d;--bg:#f2f8f7;--card:#ffffff;--line:#dcebe8;
+--warn:#b45309;--ok:#0f766e;--err:#b91c1c;
+--r:16px;--sh:0 6px 20px rgba(7,71,65,.08);--sh2:0 12px 34px rgba(7,71,65,.16);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic","Cairo",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;overflow-x:hidden}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,textarea,select{font-family:inherit;font-size:16px;color:inherit}
+a{color:var(--teal-700);text-decoration:none}
+.hide{display:none!important}
+.wrap{width:100%;max-width:520px;margin:0 auto;padding:0 16px}
+
+/* ---------- gate ---------- */
+#gate{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;
+background:radial-gradient(120% 80% at 50% 0%,#0e7a70 0%,#074741 55%,#042c29 100%);color:#eafaf7}
+.gate-top{display:flex;justify-content:flex-end;padding:calc(14px + env(safe-area-inset-top)) 16px 0}
+.gate-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 26px;text-align:center;gap:14px}
+.logo{width:84px;height:84px;border-radius:24px;background:linear-gradient(140deg,#2fd0c2,#0b5f57);
+display:grid;place-items:center;font-weight:800;font-size:26px;letter-spacing:1px;color:#fff;
+box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.logo.sm{width:38px;height:38px;border-radius:12px;font-size:14px;box-shadow:0 4px 12px rgba(7,71,65,.25)}
+.gate-name{font-size:24px;font-weight:800;letter-spacing:.3px}
+.gate-sub{font-size:13px;color:#a9d8d1;max-width:290px;line-height:1.7}
+.gate-foot{padding:0 20px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:14px;
+font-weight:700;font-size:15px;transition:transform .15s,filter .15s}
+.btn:active{transform:scale(.985)}
+.btn-primary{background:#fff;color:#074741;box-shadow:0 10px 26px rgba(0,0,0,.25)}
+.btn-ghost{background:rgba(255,255,255,.08);color:#d8f2ee;border:1px solid rgba(255,255,255,.18)}
+.btn-teal{background:var(--teal-700);color:#fff;box-shadow:var(--sh)}
+.btn-line{background:#fff;color:var(--teal-700);border:1.5px solid var(--teal-600)}
+.btn:disabled{opacity:.55}
+.gate-note{font-size:11px;color:#8fc4bd;text-align:center;line-height:1.6}
+
+/* ---------- shell ---------- */
+#shell{min-height:100%;display:flex;flex-direction:column;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+header.top{position:sticky;top:0;z-index:20;background:linear-gradient(160deg,#0d6b63,#074741);
+color:#eafaf7;padding:calc(12px + env(safe-area-inset-top)) 16px 14px;border-radius:0 0 20px 20px;box-shadow:var(--sh)}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-txt{display:flex;flex-direction:column;line-height:1.15}
+.brand-txt b{font-size:16px;letter-spacing:.4px}
+.brand-txt span{font-size:10.5px;color:#9ed3cc;letter-spacing:.6px}
+.top-actions{display:flex;align-items:center;gap:8px}
+.lang{height:32px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.13);
+border:1px solid rgba(255,255,255,.22);color:#eafaf7;font-size:12px;font-weight:700}
+.user-pill{height:32px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.13);
+border:1px solid rgba(255,255,255,.22);display:flex;align-items:center;gap:6px;font-size:12px;max-width:130px}
+.user-pill i{width:7px;height:7px;border-radius:50%;background:#5ee0cf;flex:none}
+.user-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr}
+.hero{margin-top:16px}
+.hero h1{font-size:19px;font-weight:800;margin-bottom:4px}
+.hero p{font-size:12.5px;color:#b6ded8;line-height:1.6}
+
+/* ---------- grid ---------- */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 13px;
+display:flex;flex-direction:column;gap:10px;box-shadow:var(--sh);text-align:start;transition:transform .15s}
+.tool:active{transform:scale(.98)}
+.tool .well{width:42px;height:42px;border-radius:13px;display:grid;place-items:center}
+.tool b{font-size:14px;font-weight:800}
+.tool small{font-size:11.5px;color:var(--muted);line-height:1.5}
+.tool.soon{opacity:.72;filter:saturate(.85)}
+.tool .tag.soon{color:var(--muted);background:#f1f4f4}
+.tool .tag{font-size:10px;font-weight:700;color:var(--teal-700);background:var(--teal-50);border-radius:999px;padding:2px 8px;align-self:flex-start}
+.w-a{background:#e6f7f5;color:#0d6b63}.w-b{background:#eaf1fd;color:#1e4fa3}
+.w-c{background:#f3ecfd;color:#5b31a8}.w-d{background:#fff2e2;color:#9a5b06}
+.w-e{background:#e8f7ec;color:#166534}
+.section-t{font-size:12px;font-weight:800;color:var(--muted);margin:18px 2px 0;letter-spacing:.3px}
+.foot{margin-top:22px;text-align:center;font-size:11px;color:var(--muted);line-height:1.8}
+.foot b{color:var(--teal-700)}
+
+/* ---------- tool screens ---------- */
+#toolScreen{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;
+transform:translateX(-100%);transition:transform .22s ease;overflow:hidden}
+html[dir="ltr"] #toolScreen{transform:translateX(100%)}
+#toolScreen.open{transform:translateX(0)}
+.ts-head{background:linear-gradient(160deg,#0d6b63,#074741);color:#eafaf7;
+padding:calc(12px + env(safe-area-inset-top)) 14px 13px;display:flex;align-items:center;gap:10px}
+.back{width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,.14);display:grid;place-items:center;flex:none}
+.ts-head h2{font-size:15px;font-weight:800}
+.ts-head p{font-size:11px;color:#a9d8d1}
+.ts-body{flex:1;overflow-y:auto;padding:16px 16px calc(28px + env(safe-area-inset-bottom))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px;box-shadow:var(--sh);margin-bottom:12px}
+.card h3{font-size:13.5px;font-weight:800;margin-bottom:10px}
+.lbl{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:0 2px 6px}
+.field{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#fff;font-size:15px;line-height:1.6}
+.field:focus{outline:none;border-color:var(--teal-500);box-shadow:0 0 0 3px var(--teal-50)}
+textarea.field{min-height:120px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.chip{font-size:12px;font-weight:700;padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--muted)}
+.chip.on{background:var(--teal-700);border-color:var(--teal-700);color:#fff}
+.msg{font-size:12.5px;border-radius:12px;padding:10px 12px;margin-top:10px;line-height:1.6}
+.msg.ok{background:var(--teal-50);color:var(--teal-800)}
+.msg.err{background:#fdeaea;color:var(--err)}
+.msg.warn{background:#fff6e6;color:var(--warn)}
+.pick{display:block;border:1.5px dashed var(--teal-300);border-radius:14px;padding:18px 12px;text-align:center;background:var(--teal-50);color:var(--teal-800);font-size:13px;font-weight:700}
+.pick input{display:none}
+.stat{display:flex;justify-content:space-between;font-size:12.5px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.stat:last-child{border-bottom:0}
+.stat b{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.preview{width:100%;max-height:300px;object-fit:contain;background:#f6fbfa;border-radius:12px;border:1px solid var(--line);margin-top:10px;display:block}
+.out{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#fbfefd;
+font-size:16px;line-height:1.9;min-height:70px;white-space:pre-wrap;word-break:break-word}
+.link-card{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--line);
+border-radius:var(--r);padding:13px;box-shadow:var(--sh);margin-bottom:10px}
+.link-card .well{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
+.link-card b{font-size:13.5px;display:block}
+.link-card small{font-size:11px;color:var(--muted);direction:ltr;display:block}
+.link-card .go{margin-inline-start:auto;color:var(--teal-700)}
+.pray{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.pray:last-child{border-bottom:0}
+.pray b{font-variant-numeric:tabular-nums}
+.pray.now{color:var(--teal-700);font-weight:800}
+.count{font-size:26px;font-weight:800;color:var(--teal-700);font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.hint{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.6}
+@media(max-width:370px){
+.brand-txt b{font-size:13px}.brand-txt span{display:none}
+.logo.sm{width:34px;height:34px;border-radius:10px;font-size:12px}
+.user-pill{max-width:92px;font-size:11px}
+.lang{height:30px;padding:0 10px;font-size:11px}
+.hero h1{font-size:17px}.hero p{font-size:12px}
+.tool b{font-size:13px}.tool small{font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== gate ===== -->
+<div id="gate">
+  <div class="gate-top"><button class="lang" id="gateLang" onclick="toggleLang()">EN</button></div>
+  <div class="gate-body">
+    <div class="logo">ATI</div>
+    <div class="gate-name">ATI Technologies</div>
+    <div class="gate-sub" data-i18n="gateSub">صندوق أدوات رقمي: ملفاتك وصورك ومحوّلك ومواقيتك، كله في مكان واحد وبدون رفع لأي سيرفر.</div>
+  </div>
+  <div class="gate-foot">
+    <button class="btn btn-primary" id="piBtn" onclick="signIn()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M6 8h9a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span data-i18n="signPi">دخول بحساب Pi</span>
+    </button>
+    <button class="btn btn-ghost" id="guestBtn" onclick="guestIn()" data-i18n="guest">دخول بدون حساب</button>
+    <div class="gate-note" id="gateNote" data-i18n="gateNote">الدخول بحساب Pi يشتغل جوه Pi Browser. برّه المتصفح دخول سريع بدون حساب.</div>
+  </div>
+</div>
+
+<!-- ===== shell ===== -->
+<div id="shell" class="hide">
+  <header class="top">
+    <div class="top-row">
+      <div class="brand">
+        <div class="logo sm">ATI</div>
+        <div class="brand-txt"><b>ATI Technologies</b><span>DIGITAL TOOLBOX</span></div>
+      </div>
+      <div class="top-actions">
+        <div class="user-pill" id="userPill"><i></i><span id="userName">—</span></div>
+        <button class="lang" id="appLang" onclick="toggleLang()">EN</button>
+      </div>
+    </div>
+    <div class="hero">
+      <h1 data-i18n="heroH">صندوق أدواتك</h1>
+      <p data-i18n="heroP">اختار أداة وابدأ. كل حاجة بتشتغل على تليفونك، والملفات مش بتطلع من الجهاز.</p>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="section-t" data-i18n="secTools">الأدوات</div>
+    <div class="grid">
+      <button class="tool" onclick="openTool('compress')">
+        <div class="well w-a"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/><path d="M12 3v11"/><path d="M8 7l4-4 4 4"/></svg></div>
+        <b data-i18n="t1">ضغط الصور</b>
+        <small data-i18n="t1s">صوّر ونزّل الصورة تحت الحجم المطلوب للاستمارة</small>
+        <span class="tag" data-i18n="ready">شغّال</span>
+      </button>
+      <button class="tool" onclick="openTool('pdf')">
+        <div class="well w-b"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14h6M9 17h4"/></svg></div>
+        <b data-i18n="t2">نص إلى PDF</b>
+        <small data-i18n="t2s">اكتب أو الصق النص وطلّع منه PDF بخط عربي واضح</small>
+        <span class="tag" data-i18n="ready">شغّال</span>
+      </button>
+      <button class="tool" onclick="openTool('conv')">
+        <div class="well w-c"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11l-3-3"/><path d="M20 17H9l3 3"/></svg></div>
+        <b data-i18n="t3">المحوّل</b>
+        <small data-i18n="t3s">فرانكو لعربي، عربي لفرانكو، وترجمة عربي وإنجليزي</small>
+        <span class="tag" data-i18n="ready">شغّال</span>
+      </button>
+      <button class="tool" onclick="openTool('pray')">
+        <div class="well w-e"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21V9"/><path d="M12 9c0-3 2-5 5-5 0 3-2 5-5 5z"/><path d="M12 13c0-3-2-5-5-5 0 3 2 5 5 5z"/><path d="M5 21h14"/></svg></div>
+        <b data-i18n="t4">مواقيت الصلاة</b>
+        <small data-i18n="t4s">مواقيت اليوم والعدّاد للصلاة الجاية، بدون نت</small>
+        <span class="tag" data-i18n="ready">شغّال</span>
+      </button>
+      <div class="tool soon" aria-disabled="true">
+        <div class="well w-b"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9 14l3 3 3-3"/></svg></div>
+        <b data-i18n="t6">PDF إلى نص</b>
+        <small data-i18n="t6s">استخراج النص من ملف PDF — في النسخة الجاية</small>
+        <span class="tag soon" data-i18n="soon">قريبًا</span>
+      </div>
+      <button class="tool" onclick="openTool('bills')">
+        <div class="well w-d"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div>
+        <b data-i18n="t5">الفواتير</b>
+        <small data-i18n="t5s">اختصارات لمواقع الكهرباء والمياه والغاز الرسمية</small>
+        <span class="tag" data-i18n="ready">شغّال</span>
+      </button>
+    </div>
+    <div class="foot">
+      <div>© 2026 <b>ATI Technologies</b></div>
+      <div data-i18n="footNote">الأدوات بتشتغل جوه الصفحة، والملفات مش بتترفع لأي سيرفر.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== tool screen ===== -->
+<div id="toolScreen">
+  <div class="ts-head">
+    <button class="back" onclick="closeTool()" aria-label="back">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div><h2 id="tsTitle">—</h2><p id="tsSub"></p></div>
+  </div>
+  <div class="ts-body">
+
+    <section id="scr-compress" class="hide">
+      <div class="card">
+        <h3 data-i18n="cmpH">اضغط صورة لحد حجم معين</h3>
+        <label class="pick">
+          <input type="file" id="imgIn" accept="image/*" onchange="pickImage(this)">
+          <span data-i18n="cmpPick">اختار صورة من التليفون</span>
+        </label>
+        <div class="row" style="margin-top:12px">
+          <div style="flex:1;min-width:120px">
+            <label class="lbl" data-i18n="cmpTarget">الحجم المطلوب (كيلوبايت)</label>
+            <input class="field" id="kbTarget" type="number" value="200" min="20" max="5000" inputmode="numeric">
+          </div>
+        </div>
+        <div class="chips" style="margin-top:10px">
+          <button class="chip" dir="ltr" onclick="setKb(200)">200 KB</button>
+          <button class="chip" dir="ltr" onclick="setKb(100)">100 KB</button>
+          <button class="chip" dir="ltr" onclick="setKb(50)">50 KB</button>
+        </div>
+        <button class="btn btn-teal" style="width:100%" id="cmpBtn" onclick="compressNow()" data-i18n="cmpGo">اضغط الصورة</button>
+        <div id="cmpMsg"></div>
+        <div id="cmpOut"></div>
+      </div>
+      <div class="hint" data-i18n="cmpHint">الصورة بتتضغط جوه الصفحة، مش بتترفع لأي مكان. الصيغة الناتجة JPG.</div>
+    </section>
+
+    <section id="scr-pdf" class="hide">
+      <div class="card">
+        <h3 data-i18n="pdfH">حوّل نص إلى PDF</h3>
+        <label class="lbl" data-i18n="pdfTitle">عنوان الملف (اختياري)</label>
+        <input class="field" id="pdfTitle" placeholder="مستند" style="margin-bottom:10px">
+        <label class="lbl" data-i18n="pdfText">النص</label>
+        <textarea class="field" id="pdfText" placeholder="اكتب أو الصق النص هنا…"></textarea>
+        <button class="btn btn-teal" style="width:100%;margin-top:12px" onclick="makePdf()" data-i18n="pdfGo">طلّع PDF</button>
+        <div id="pdfMsg"></div>
+        <div id="pdfOut"></div>
+      </div>
+      <div class="hint" data-i18n="pdfHint">PDF بيطلع بخط عربي واضح لأنه بيتكتب على صفحة مرسومة، والنص جوه الصفحة بيتقري بالعين مش بالبحث. تحويل PDF إلى نص لسه مش في النسخة دي.</div>
+    </section>
+
+    <section id="scr-conv" class="hide">
+      <div class="card">
+        <div class="chips" id="convChips">
+          <button class="chip on" data-mode="f2a" onclick="setMode('f2a',this)" data-i18n="m1">فرانكو ← عربي</button>
+          <button class="chip" data-mode="a2f" onclick="setMode('a2f',this)" data-i18n="m2">عربي ← فرانكو</button>
+          <button class="chip" data-mode="e2a" onclick="setMode('e2a',this)" data-i18n="m3">إنجليزي ← عربي</button>
+          <button class="chip" data-mode="a2e" onclick="setMode('a2e',this)" data-i18n="m4">عربي ← إنجليزي</button>
+        </div>
+        <label class="lbl" data-i18n="convIn">النص</label>
+        <textarea class="field" id="convIn" placeholder="ana 3ayez aro7 el beit"></textarea>
+        <button class="btn btn-teal" style="width:100%;margin-top:12px" onclick="convertNow()" data-i18n="convGo">حوّل</button>
+        <div id="convMsg"></div>
+        <label class="lbl" style="margin-top:14px" data-i18n="convOutLbl">النتيجة</label>
+        <div class="out" id="convOut" dir="auto">—</div>
+        <button class="btn btn-line" style="width:100%;margin-top:10px" onclick="copyOut()" data-i18n="copy">انسخ النتيجة</button>
+      </div>
+      <div class="hint" data-i18n="convHint">فرانكو وعربي بيشتغلوا بدون نت بقواعد وحروف. الترجمة عربي/إنجليزي محتاجة نت.</div>
+    </section>
+
+    <section id="scr-pray" class="hide">
+      <div class="card">
+        <label class="lbl" data-i18n="prayCity">المحافظة</label>
+        <select class="field" id="govSel" onchange="renderPrayer()"></select>
+        <div id="prayCount" style="margin:14px 0 4px"></div>
+        <div id="prayList"></div>
+        <div class="hint" data-i18n="prayHint">الحساب بطريقة الهيئة المصرية العامة للمساحة (الفجر 19.5° والعشاء 17.5°)، وبيتظبط على توقيت التليفون.</div>
+      </div>
+    </section>
+
+    <section id="scr-bills" class="hide">
+      <div id="billList"></div>
+      <div class="hint" data-i18n="billHint">دي صفحات الشركات الرسمية بس، مفيش حساب فواتير هنا. الفاتورة بتتسأل على موقع الشركة برقم العداد.</div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+/* ================= i18n ================= */
+const I18N={
+ar:{gateSub:"صندوق أدوات رقمي: ملفاتك وصورك ومحوّلك ومواقيتك، كله في مكان واحد وبدون رفع لأي سيرفر.",
+signPi:"دخول بحساب Pi",guest:"دخول بدون حساب",gateNote:"الدخول بحساب Pi يشتغل جوه Pi Browser. برّه المتصفح ادخل بدون حساب.",
+heroH:"صندوق أدواتك",heroP:"اختار أداة وابدأ. كل حاجة بتشتغل على تليفونك، والملفات مش بتطلع من الجهاز.",
+secTools:"الأدوات",ready:"شغّال",footNote:"الأدوات بتشتغل جوه الصفحة، والملفات مش بتترفع لأي سيرفر.",
+t1:"ضغط الصور",t1s:"صوّر ونزّل الصورة تحت الحجم المطلوب للاستمارة",
+t2:"نص إلى PDF",t2s:"اكتب أو الصق النص وطلّع منه PDF بخط عربي واضح",
+t3:"المحوّل",t3s:"فرانكو لعربي، عربي لفرانكو، وترجمة عربي وإنجليزي",
+t4:"مواقيت الصلاة",t4s:"مواقيت اليوم والعدّاد للصلاة الجاية، بدون نت",
+t5:"الفواتير",t5s:"اختصارات لمواقع الكهرباء والمياه والغاز الرسمية",
+t6:"PDF إلى نص",t6s:"استخراج النص من ملف PDF — في النسخة الجاية",soon:"قريبًا",
+cmpH:"اضغط صورة لحد حجم معين",cmpPick:"اختار صورة من التليفون",cmpTarget:"الحجم المطلوب (كيلوبايت)",
+cmpGo:"اضغط الصورة",cmpHint:"الصورة بتتضغط جوه الصفحة، مش بتترفع لأي مكان. الصيغة الناتجة JPG.",
+pdfH:"حوّل نص إلى PDF",pdfTitle:"عنوان الملف (اختياري)",pdfText:"النص",pdfGo:"طلّع PDF",
+pdfHint:"PDF بيطلع بخط عربي واضح لأنه بيتكتب على صفحة مرسومة، والنص جوه الصفحة بيتقري بالعين مش بالبحث. تحويل PDF إلى نص لسه مش في النسخة دي.",
+m1:"فرانكو إلى عربي",m2:"عربي إلى فرانكو",m3:"إنجليزي إلى عربي",m4:"عربي إلى إنجليزي",
+convIn:"النص",convGo:"حوّل",convOutLbl:"النتيجة",copy:"انسخ النتيجة",
+convHint:"فرانكو وعربي بيشتغلوا بدون نت بقواعد وحروف. الترجمة عربي/إنجليزي محتاجة نت.",
+prayCity:"المحافظة",prayHint:"الحساب بطريقة الهيئة المصرية العامة للمساحة (الفجر 19.5° والعشاء 17.5°)، وبيتظبط على توقيت التليفون.",
+billHint:"دي صفحات الشركات الرسمية بس، مفيش حساب فواتير هنا. الفاتورة بتتسأل على موقع الشركة برقم العداد.",
+ttlCompress:"ضغط الصور",subCompress:"صورة تحت الحجم المطلوب، من غير رفع",
+ttlPdf:"نص إلى PDF",subPdf:"PDF من نصك، بخط عربي واضح",
+ttlConv:"المحوّل",subConv:"فرانكو وعربي وترجمة",
+ttlPray:"مواقيت الصلاة",subPray:"اليوم والعدّاد للصلاة الجاية",
+ttlBills:"الفواتير",subBills:"روابط الشركات الرسمية",
+guestName:"زائر",errNoPi:"الصفحة مش جوه Pi Browser، فمش هينفع دخول Pi. ادخل بدون حساب أو افتحها من Pi Browser.",
+errPi:"دخول Pi ماحصلش. جرّب تاني أو ادخل بدون حساب.",
+pickFirst:"اختار صورة الأول.",working:"بيشتغل…",
+done:"تم",origSize:"الحجم الأصلي",newSize:"الحجم الجديد",ratio:"نسبة الضغط",download:"تنزيل الصورة",
+tooBig:"الصورة كبيرة جدًا على الحجم المطلوب، جرّب حجم أكبر.",
+pdfEmpty:"اكتب نص الأول.",pdfPages:"صفحة",pdfDone:"الملف جاهز",pdfDownload:"تنزيل PDF",
+convEmpty:"اكتب نص الأول.",translating:"بيترجم…",translateFail:"الترجمة ماحصلتش، اتأكد من النت وجرّب تاني.",
+copied:"اتنسخ",nextPrayer:"الصلاة الجاية",remaining:"فاضل",
+billElec:"كهرباء الإسكندرية",billWater:"مياه الإسكندرية",billGas:"غاز مصر",billSewage:"الصرف الصحي بالإسكندرية",
+fajr:"الفجر",sunrise:"الشروق",dhuhr:"الظهر",asr:"العصر",maghrib:"المغرب",isha:"العشاء"},
+en:{gateSub:"A digital toolbox: your files, photos, converter and prayer times, in one place, with nothing uploaded to any server.",
+signPi:"Sign in with Pi",guest:"Continue without an account",gateNote:"Pi sign-in works inside Pi Browser. Outside it, continue without an account.",
+heroH:"Your toolbox",heroP:"Pick a tool and go. Everything runs on your phone, and files never leave the device.",
+secTools:"Tools",ready:"Working",footNote:"Tools run inside the page, and files are never uploaded anywhere.",
+t1:"Image compression",t1s:"Shrink a photo under the size a form asks for",
+t2:"Text to PDF",t2s:"Type or paste text and get a clean Arabic PDF",
+t3:"Converter",t3s:"Franco to Arabic, Arabic to franco, and translation",
+t4:"Prayer times",t4s:"Today's times and a countdown, offline",
+t5:"Bills",t5s:"Shortcuts to the official electricity, water and gas sites",
+t6:"PDF to text",t6s:"Pull the text out of a PDF — next version",soon:"Soon",
+cmpH:"Compress a photo to a target size",cmpPick:"Choose a photo from your phone",cmpTarget:"Target size (KB)",
+cmpGo:"Compress",cmpHint:"Compression happens in the page, nothing is uploaded. Output is JPG.",
+pdfH:"Turn text into a PDF",pdfTitle:"File title (optional)",pdfText:"Text",pdfGo:"Make PDF",
+pdfHint:"The PDF is rendered as a clean page image, so Arabic comes out correct. Text-to-PDF only for now; PDF to text is not in this version.",
+m1:"Franco to Arabic",m2:"Arabic to franco",m3:"English to Arabic",m4:"Arabic to English",
+convIn:"Text",convGo:"Convert",convOutLbl:"Result",copy:"Copy result",
+convHint:"Franco and Arabic work offline with rule tables. Translation needs internet.",
+prayCity:"Governorate",prayHint:"Egyptian General Authority method (Fajr 19.5°, Isha 17.5°), aligned to the phone clock.",
+billHint:"Official company sites only. No bill maths here; you check the bill on the company site with your meter number.",
+ttlCompress:"Image compression",subCompress:"Under the size you need, no upload",
+ttlPdf:"Text to PDF",subPdf:"A PDF from your text, Arabic first",
+ttlConv:"Converter",subConv:"Franco, Arabic and translation",
+ttlPray:"Prayer times",subPray:"Today and the next prayer countdown",
+ttlBills:"Bills",subBills:"Official company links",
+guestName:"Guest",errNoPi:"This page is not inside Pi Browser, so Pi sign-in is unavailable. Continue without an account, or open it in Pi Browser.",
+errPi:"Pi sign-in did not complete. Try again or continue without an account.",
+pickFirst:"Choose a photo first.",working:"Working…",
+done:"Done",origSize:"Original size",newSize:"New size",ratio:"Reduction",download:"Download image",
+tooBig:"The photo cannot reach that size, try a larger target.",
+pdfEmpty:"Type some text first.",pdfPages:"page(s)",pdfDone:"File ready",pdfDownload:"Download PDF",
+convEmpty:"Type some text first.",translating:"Translating…",translateFail:"Translation failed. Check the connection and try again.",
+copied:"Copied",nextPrayer:"Next prayer",remaining:"in",
+billElec:"Alexandria Electricity",billWater:"Alexandria Water",billGas:"Egypt Gas",billSewage:"Alexandria Sanitation",
+fajr:"Fajr",sunrise:"Sunrise",dhuhr:"Dhuhr",asr:"Asr",maghrib:"Maghrib",isha:"Isha"}};
+const state={lang:'ar',mode:'f2a',file:null};
+const t=k=>(I18N[state.lang][k]||k);
+
+function applyLang(){
+  const ar=state.lang==='ar';
+  document.documentElement.lang=ar?'ar':'en';
+  document.documentElement.dir=ar?'rtl':'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(I18N[state.lang][k])el.textContent=I18N[state.lang][k];});
+  document.querySelectorAll('.lang').forEach(b=>b.textContent=ar?'EN':'ع');
+  document.getElementById('pdfTitle').placeholder=ar?'مستند':'Document';
+  document.getElementById('pdfText').placeholder=ar?'اكتب أو الصق النص هنا…':'Type or paste your text here…';
+  document.getElementById('convIn').placeholder=ar?'ana 3ayez aro7 el beit':'اكتب النص هنا';
+  if(!document.getElementById('shell').classList.contains('hide')) document.getElementById('userName').textContent=state.guest?t('guestName'):(state.user||t('guestName'));
+  if(document.getElementById('toolScreen').classList.contains('open')) openTool(state.tool,true);
+  renderBills(); renderPrayer();
+}
+function toggleLang(){state.lang=state.lang==='ar'?'en':'ar';applyLang();}
+
+/* ================= gate ================= */
+function gateMsg(txt,kind){
+  let el=document.getElementById('gateNote');
+  el.textContent=txt; el.style.color=kind==='err'?'#ffc9c9':'#8fc4bd';
+}
+async function signIn(){
+  if(!window.Pi){gateMsg(t('errNoPi'),'err');return;}
+  try{
+    Pi.init({version:"2.0",sandbox:false});
+    const auth=await Pi.authenticate(['username'],function(p){console.log('incomplete payment',p);});
+    enter(auth&&auth.user&&auth.user.username?auth.user.username:'Pi');
+  }catch(e){gateMsg(t('errPi'),'err');}
+}
+function guestIn(){state.guest=true;enter(t('guestName'));}
+function enter(name){
+  state.user=name;
+  document.getElementById('gate').classList.add('hide');
+  document.getElementById('shell').classList.remove('hide');
+  document.getElementById('userName').textContent=name;
+  renderBills(); renderPrayer();
+}
+
+/* ================= navigation ================= */
+const SCREENS={compress:['scr-compress','ttlCompress','subCompress'],pdf:['scr-pdf','ttlPdf','subPdf'],
+conv:['scr-conv','ttlConv','subConv'],pray:['scr-pray','ttlPray','subPray'],bills:['scr-bills','ttlBills','subBills']};
+function openTool(name,silent){
+  const cfg=SCREENS[name]; if(!cfg) return;
+  state.tool=name;
+  Object.values(SCREENS).forEach(c=>document.getElementById(c[0]).classList.add('hide'));
+  document.getElementById(cfg[0]).classList.remove('hide');
+  document.getElementById('tsTitle').textContent=t(cfg[1]);
+  document.getElementById('tsSub').textContent=t(cfg[2]);
+  if(!silent) document.getElementById('toolScreen').classList.add('open');
+  document.getElementById('toolScreen').querySelector('.ts-body').scrollTop=0;
+}
+function closeTool(){document.getElementById('toolScreen').classList.remove('open');}
+
+/* ================= image compression ================= */
+function setKb(v){document.getElementById('kbTarget').value=v;}
+function fmt(n){return n<1024?n+' B':(n/1024<1024?Math.round(n/1024)+' KB':(n/1048576).toFixed(2)+' MB');}
+function pickImage(input){
+  state.file=input.files&&input.files[0]?input.files[0]:null;
+  const box=document.getElementById('cmpMsg');
+  if(!state.file){box.innerHTML='';return;}
+  box.innerHTML='<div class="msg ok">'+state.file.name+' · '+fmt(state.file.size)+'</div>';
+  document.getElementById('cmpOut').innerHTML='';
+}
+async function compressNow(){
+  const msg=document.getElementById('cmpMsg'), out=document.getElementById('cmpOut');
+  if(!state.file){msg.innerHTML='<div class="msg err">'+t('pickFirst')+'</div>';return;}
+  const targetKb=Math.max(20,parseInt(document.getElementById('kbTarget').value||'200',10));
+  const target=targetKb*1024;
+  msg.innerHTML='<div class="msg ok">'+t('working')+'</div>';
+  try{
+    const bmp=await createImageBitmap(state.file);
+    const base=Math.min(1,2200/Math.max(bmp.width,bmp.height));
+    let best=null;
+    for(const sc of [base,base*.85,base*.7,base*.55,base*.42,base*.32]){
+      const w=Math.max(1,Math.round(bmp.width*sc)), h=Math.max(1,Math.round(bmp.height*sc));
+      const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+      const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(bmp,0,0,w,h);
+      let lo=0.25,hi=0.95,cand=null;
+      for(let i=0;i<7;i++){
+        const q=(lo+hi)/2;
+        const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',q));
+        if(blob.size<=target){cand=blob;lo=q;}else{hi=q;}
+      }
+      if(cand){best=cand;break;}
+      best=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.25));
+    }
+    if(!best){msg.innerHTML='<div class="msg err">'+t('tooBig')+'</div>';return;}
+    const url=URL.createObjectURL(best);
+    const pct=Math.max(0,Math.round((1-best.size/state.file.size)*100));
+    msg.innerHTML='<div class="msg ok">'+t('done')+'</div>';
+    out.innerHTML='<div class="card" style="margin-top:12px">'+
+      '<div class="stat"><span>'+t('origSize')+'</span><b>'+fmt(state.file.size)+'</b></div>'+
+      '<div class="stat"><span>'+t('newSize')+'</span><b>'+fmt(best.size)+'</b></div>'+
+      '<div class="stat"><span>'+t('ratio')+'</span><b>'+pct+'%</b></div>'+
+      '<img class="preview" src="'+url+'" alt="">'+
+      '<a class="btn btn-teal" style="width:100%;margin-top:12px" href="'+url+'" download="ati-compressed.jpg">'+t('download')+'</a></div>';
+  }catch(e){msg.innerHTML='<div class="msg err">'+e.message+'</div>';}
+}
+
+/* ================= PDF ================= */
+function dataUrlBytes(durl){const b=atob(durl.split(',')[1]);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+function buildPdf(imgs,dw,dh){
+  const W=595.28,H=841.89,enc=s=>new TextEncoder().encode(s),objs=[null];
+  objs[1]=enc('<< /Type /Catalog /Pages 2 0 R >>');
+  const kids=[];for(let i=0;i<imgs.length;i++)kids.push((3+i*3)+' 0 R');
+  objs[2]=enc('<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+imgs.length+' >>');
+  for(let i=0;i<imgs.length;i++){
+    const p=3+i*3,c=p+1,im=p+2;
+    objs[p]=enc('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /XObject << /Im0 '+im+' 0 R >> >> /Contents '+c+' 0 R >>');
+    const cs='q '+W+' 0 0 '+H+' 0 0 cm /Im0 Do Q';
+    objs[c]=enc('<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream');
+    const head=enc('<< /Type /XObject /Subtype /Image /Width '+dw+' /Height '+dh+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+imgs[i].length+' >>\nstream\n');
+    const tail=enc('\nendstream');
+    const buf=new Uint8Array(head.length+imgs[i].length+tail.length);
+    buf.set(head,0);buf.set(imgs[i],head.length);buf.set(tail,head.length+imgs[i].length);
+    objs[im]=buf;
+  }
+  const parts=[];let len=0;const offs=[];
+  const push=u=>{parts.push(u);len+=u.length;};
+  push(enc('%PDF-1.4\n'));
+  for(let id=1;id<objs.length;id++){offs[id]=len;push(enc(id+' 0 obj\n'));push(objs[id]);push(enc('\nendobj\n'));}
+  const xref=len;
+  let x='xref\n0 '+objs.length+'\n0000000000 65535 f \n';
+  for(let id=1;id<objs.length;id++)x+=String(offs[id]).padStart(10,'0')+' 00000 n \n';
+  x+='trailer\n<< /Size '+objs.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+  push(enc(x));
+  const total=new Uint8Array(len);let o=0;parts.forEach(p=>{total.set(p,o);o+=p.length;});
+  return new Blob([total],{type:'application/pdf'});
+}
+function renderTextPages(text,title){
+  const W=1240,H=1754,M=90,LH=46,rtl=state.lang==='ar';
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const ctx=cv.getContext('2d');
+  const font='28px "Segoe UI",Tahoma,"Noto Kufi Arabic",sans-serif';
+  ctx.direction=rtl?'rtl':'ltr';ctx.textAlign=rtl?'right':'left';
+  const x=rtl?W-M:M;
+  const out=[];let y=M+40;
+  const newPage=()=>{ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.fillStyle='#111';ctx.font=font;y=M+40;};
+  const flush=()=>{out.push(cv.toDataURL('image/jpeg',0.9));};
+  newPage();
+  if(title&&title.trim()){ctx.font='bold 34px "Segoe UI",Tahoma,"Noto Kufi Arabic",sans-serif';ctx.fillText(title.trim(),x,y);y+=LH+12;ctx.font=font;}
+  const paras=text.split(/\r?\n/);
+  for(const para of paras){
+    if(!para.trim()){y+=LH*0.6;if(y>H-M){flush();newPage();}continue;}
+    let line='';
+    for(const w of para.split(/\s+/)){
+      const test=line?line+' '+w:w;
+      if(ctx.measureText(test).width>W-2*M&&line){ctx.fillText(line,x,y);y+=LH;if(y>H-M){flush();newPage();}line=w;}
+      else line=test;
+    }
+    if(line){ctx.fillText(line,x,y);y+=LH;if(y>H-M){flush();newPage();}}
+  }
+  flush();
+  return out;
+}
+function makePdf(){
+  const msg=document.getElementById('pdfMsg'),out=document.getElementById('pdfOut');
+  const text=document.getElementById('pdfText').value;
+  if(!text.trim()){msg.innerHTML='<div class="msg err">'+t('pdfEmpty')+'</div>';return;}
+  msg.innerHTML='<div class="msg ok">'+t('working')+'</div>';
+  try{
+    const pages=renderTextPages(text,document.getElementById('pdfTitle').value);
+    const blob=buildPdf(pages.map(dataUrlBytes),1240,1754);
+    const url=URL.createObjectURL(blob);
+    const name=(document.getElementById('pdfTitle').value.trim()||'ati-document')+'.pdf';
+    msg.innerHTML='<div class="msg ok">'+t('pdfDone')+' · '+pages.length+' '+t('pdfPages')+' · '+fmt(blob.size)+'</div>';
+    out.innerHTML='<a class="btn btn-teal" style="width:100%;margin-top:12px" href="'+url+'" download="'+name+'">'+t('pdfDownload')+'</a>';
+  }catch(e){msg.innerHTML='<div class="msg err">'+e.message+'</div>';}
+}
+
+/* ================= converter ================= */
+const FR_DICT={ana:'أنا',enta:'إنت',enty:'إنتِ',howa:'هو',heya:'هي',ehna:'إحنا',hom:'هم',fe:'في',fi:'في',
+wa:'و',la:'لا',leh:'ليه',ezay:'إزاي',ezzay:'إزاي',kam:'كام',emta:'إمتى',feen:'فين',fen:'فين',mazboot:'مضبوط',
+keda:'كده',kda:'كده','3ayez':'عايز','3awez':'عاوز',aro7:'أروح',ra7:'راح',beet:'بيت',beit:'بيت',shokran:'شكرًا',
+sabah:'صباح',masa:'مساء',kheir:'خير',yalla:'يلا',insha:'إن',allah:'الله','3ala':'على',ala:'على',men:'من',min:'من',
+'3an':'عن',ma3:'مع',momken:'ممكن',mesh:'مش',msh:'مش',hat:'هات',ta3ala:'تعالى',bokra:'بكرة',enharda:'النهاردة',
+sa3a:'ساعة',yom:'يوم',osboa:'أسبوع',shahr:'شهر',sana:'سنة',floos:'فلوس',ketir:'كتير',ktir:'كتير',shwaya:'شوية',
+awy:'أوي',awi:'أوي',tayeb:'طيب',tamam:'تمام',habiby:'حبيبي',ya:'يا',rabena:'ربنا',khalas:'خلاص','5alas':'خلاص',
+lazem:'لازم','3andy':'عندي','3andak':'عندك',m3aya:'معايا',beta3:'بتاع',bta3:'بتاع',gedid:'جديد',kebeer:'كبير',
+sagheer:'صغير',helw:'حلو',gamed:'جامد',zay:'زي',be:'ب',elly:'اللي',eli:'اللي',dah:'ده',da:'ده',di:'دي',
+haga:'حاجة',asl:'أصل',bas:'بس',lw:'لو',law:'لو',ezzayak:'إزاي',keda:'كده',nafs:'نفس',wa7ed:'واحد',talata:'تلاتة'};
+const FR_MAP=[['kh','خ'],['sh','ش'],['th','ث'],['dh','ذ'],['gh','غ'],['ch','ش'],['ou','و'],['oo','و'],['ee','ي'],['aa','ا'],
+['2','ء'],['3','ع'],['4','غ'],['5','خ'],['6','ط'],['7','ح'],['8','ق'],['9','ص'],
+['a','ا'],['b','ب'],['c','ك'],['d','د'],['e','ي'],['f','ف'],['g','ج'],['h','ه'],['i','ي'],['j','ج'],['k','ك'],['l','ل'],
+['m','م'],['n','ن'],['o','و'],['p','ب'],['q','ق'],['r','ر'],['s','س'],['t','ت'],['u','و'],['v','ف'],['w','و'],['x','كس'],['y','ي'],['z','ز']];
+const AR_MAP={'ء':'2','أ':'2','إ':'2','آ':'a','ا':'a','ب':'b','ت':'t','ث':'th','ج':'g','ح':'7','خ':'5','د':'d','ذ':'dh',
+'ر':'r','ز':'z','س':'s','ش':'sh','ص':'9','ض':'d','ط':'6','ظ':'z','ع':'3','غ':'gh','ف':'f','ق':'8','ك':'k','ل':'l',
+'م':'m','ن':'n','ه':'h','و':'w','ي':'y','ى':'a','ة':'a','ئ':'2','ؤ':'2','لا':'la',' ':' '};
+function f2aWord(w){
+  const pre=(w.match(/^[^0-9A-Za-z\u0600-\u06FF]+/)||[''])[0];
+  const post=(w.match(/[^0-9A-Za-z\u0600-\u06FF]+$/)||[''])[0];
+  const core=w.slice(pre.length,w.length-post.length);
+  const low=core.toLowerCase();
+  if(FR_DICT[low]) return pre+FR_DICT[low]+post;
+  let out='',i=0;
+  if(/^(el|al)/.test(low)&&low.length>=2){out='ال';i=2;}
+  while(i<low.length){
+    let hit=false;
+    for(const [k,v] of FR_MAP){if(low.startsWith(k,i)){out+=v;i+=k.length;hit=true;break;}}
+    if(!hit){out+=low[i];i++;}
+  }
+  return pre+out+post;
+}
+function f2a(text){
+  const parts=text.split(/(\s+)/);
+  let s=parts.map(p=>/^\s+$/.test(p)?p:f2aWord(p)).join('');
+  s=s.replace(/ال\s+(?=[\u0621-\u064A])/g,'ال');
+  return s.replace(/\s+([،.!؟])/g,'$1').replace(/,/g,'،');
+}
+function a2f(text){
+  let out='';
+  for(const ch of text){out+=AR_MAP[ch]!==undefined?AR_MAP[ch]:ch;}
+  return out.replace(/aa+/g,'a').replace(/\s+/g,' ');
+}
+async function translateText(text,from,to){
+  const chunks=[];let s=text;
+  while(s.length){let cut=Math.min(480,s.length);if(cut<s.length){const sp=s.lastIndexOf(' ',cut);if(sp>200)cut=sp;}chunks.push(s.slice(0,cut));s=s.slice(cut);}
+  const outs=[];
+  for(const c of chunks){
+    const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(c)+'&langpair='+from+'|'+to);
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const j=await r.json();
+    if(!j.responseData||!j.responseData.translatedText) throw new Error('bad response');
+    outs.push(j.responseData.translatedText);
+  }
+  return outs.join(' ').normalize('NFKC');
+}
+function setMode(m,el){state.mode=m;document.querySelectorAll('#convChips .chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');}
+async function convertNow(){
+  const msg=document.getElementById('convMsg'),out=document.getElementById('convOut');
+  const text=document.getElementById('convIn').value;
+  if(!text.trim()){msg.innerHTML='<div class="msg err">'+t('convEmpty')+'</div>';return;}
+  msg.innerHTML='';
+  try{
+    if(state.mode==='f2a'){out.dir='rtl';out.textContent=f2a(text);}
+    else if(state.mode==='a2f'){out.dir='ltr';out.textContent=a2f(text);}
+    else{
+      msg.innerHTML='<div class="msg warn">'+t('translating')+'</div>';
+      const res=await translateText(text,state.mode==='e2a'?'en':'ar',state.mode==='e2a'?'ar':'en');
+      out.dir=state.mode==='e2a'?'rtl':'ltr';
+      out.textContent=res;
+      msg.innerHTML='';
+    }
+  }catch(e){msg.innerHTML='<div class="msg err">'+t('translateFail')+'</div>';}
+}
+function copyOut(){
+  const txt=document.getElementById('convOut').textContent;
+  if(!txt)return;
+  navigator.clipboard.writeText(txt).then(()=>{
+    const m=document.getElementById('convMsg');m.innerHTML='<div class="msg ok">'+t('copied')+'</div>';
+    setTimeout(()=>{m.innerHTML='';},1500);
+  });
+}
+
+/* ================= prayer times ================= */
+const GOVS=[['الإسكندرية',31.2001,29.9187],['القاهرة',30.0444,31.2357],['الجيزة',30.0131,31.2089],['المنصورة',31.0409,31.3785],
+['طنطا',30.7865,31.0004],['الزقازيق',30.5877,31.502],['دمنهور',31.0341,30.4682],['كفر الشيخ',31.1107,30.9388],
+['دمياط',31.4165,31.8133],['بورسعيد',31.2653,32.3019],['الإسماعيلية',30.6043,32.2715],['السويس',29.9668,32.5498],
+['الفيوم',29.3084,30.8428],['بني سويف',29.0661,31.0994],['المنيا',28.1099,30.7503],['أسيوط',27.1809,31.1837],
+['سوهاج',26.5591,31.6957],['الأقصر',25.6872,32.6396],['أسوان',24.0889,32.8998],['مرسى مطروح',31.3543,27.2373]];
+function prayerTimes(lat,lon,date){
+  const rad=Math.PI/180;
+  const jd=date.getTime()/86400000+2440587.5;
+  const D=jd-2451545.0;
+  const g=((357.529+0.98560028*D)%360)*rad;
+  const q=(280.459+0.98564736*D)%360;
+  const L=(q+1.915*Math.sin(g)+0.020*Math.sin(2*g))*rad;
+  const e=(23.439-0.00000036*D)*rad;
+  const RA=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L))/rad/15;
+  const dec=Math.asin(Math.sin(e)*Math.sin(L))/rad;
+  const eqt=q/15-((RA+24)%24);
+  const tz=-date.getTimezoneOffset()/60;
+  const dhuhr=12+tz-lon/15-eqt;
+  const H=alt=>{const c=(Math.sin(alt*rad)-Math.sin(lat*rad)*Math.sin(dec*rad))/(Math.cos(lat*rad)*Math.cos(dec*rad));
+    if(c>1||c<-1)return NaN;return Math.acos(c)/rad/15;};
+  const asrAlt=Math.atan(1/(1+Math.tan(Math.abs(lat-dec)*rad)))/rad;
+  return {fajr:dhuhr-H(-19.5),sunrise:dhuhr-H(-0.833),dhuhr:dhuhr,asr:dhuhr+H(asrAlt),maghrib:dhuhr+H(-0.833),isha:dhuhr+H(-17.5)};
+}
+function hhmm(h){if(isNaN(h))return '—';let t=h;if(t<0)t+=24;if(t>=24)t-=24;const m=Math.round(t*60);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
+function renderPrayer(){
+  const sel=document.getElementById('govSel');if(!sel)return;
+  if(!sel.options.length){GOVS.forEach((g,i)=>{const o=document.createElement('option');o.value=i;o.textContent=g[0];sel.appendChild(o);});sel.value='0';}
+  const g=GOVS[parseInt(sel.value||'0',10)];
+  const now=new Date();
+  const pt=prayerTimes(g[1],g[2],now);
+  const order=[['fajr','fajr'],['sunrise','sunrise'],['dhuhr','dhuhr'],['asr','asr'],['maghrib','maghrib'],['isha','isha']];
+  const nowH=now.getHours()+now.getMinutes()/60;
+  let next=null;
+  ['fajr','dhuhr','asr','maghrib','isha'].forEach(k=>{const v=pt[k];if(!next&&v>nowH+0.001)next={k,v};});
+  if(!next)next={k:'fajr',v:pt.fajr+24};
+  const diff=(next.v-nowH)*60;
+  document.getElementById('prayCount').innerHTML='<div style="font-size:11.5px;color:var(--muted);font-weight:700">'+
+    t('nextPrayer')+' · '+t(next.k)+'</div><div class="count">'+hhmm(next.v)+'</div>'+
+    '<div style="font-size:11.5px;color:var(--muted)">'+t('remaining')+' '+Math.max(0,Math.floor(diff/60))+(state.lang==='ar'?' س ':'h ')+
+    String(Math.max(0,Math.round(diff%60))).padStart(2,'0')+(state.lang==='ar'?' د':'m')+'</div>';
+  document.getElementById('prayList').innerHTML=order.map(([k])=>
+    '<div class="pray'+(next.k===k?' now':'')+'"><span>'+t(k)+'</span><b>'+hhmm(pt[k])+'</b></div>').join('');
+}
+
+/* ================= bills ================= */
+const BILLS=[['billElec','aedc.gov.eg','https://aedc.gov.eg/','w-d'],
+['billWater','alexwater.com.eg','https://alexwater.com.eg/','w-a'],
+['billGas','egyptgas.com.eg','https://www.egyptgas.com.eg/','w-c'],
+['billSewage','asdcoeg.com','https://asdcoeg.com/','w-b']];
+function renderBills(){
+  const box=document.getElementById('billList');if(!box)return;
+  box.innerHTML=BILLS.map(([k,dom,url,w])=>
+    '<a class="link-card" href="'+url+'" target="_blank" rel="noopener">'+
+    '<div class="well '+w+'"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div>'+
+    '<div><b>'+t(k)+'</b><small>'+dom+'</small></div>'+
+    '<div class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></div></a>').join('');
+}
+
+/* ================= init ================= */
+applyLang();
+renderBills();renderPrayer();
+setInterval(()=>{if(!document.getElementById('scr-pray').classList.contains('hide'))renderPrayer();},30000);
+if(!window.Pi){const b=document.getElementById('piBtn');if(b)b.style.opacity='.9';}
+</script>
+</body>
+</html>
