@@ -107,8 +107,10 @@ font-weight:700;font-size:15px;transition:transform .15s,filter .15s}
 header.top{position:sticky;top:0;z-index:20;background:linear-gradient(160deg,var(--accent-deep),var(--header-b));
 color:var(--ink);padding:calc(12px + env(safe-area-inset-top)) 16px 14px;border-radius:0 0 20px 20px;box-shadow:var(--sh)}
 .top-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.brand{display:flex;align-items:center;gap:10px}
-.brand-txt{display:flex;flex-direction:column;line-height:1.15}
+.brand{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;cursor:pointer;text-align:start;min-width:0;-webkit-tap-highlight-color:transparent}
+.brand-txt{display:flex;flex-direction:column;line-height:1.15;align-items:flex-start}
+.brand:active{opacity:.7}
+.brand-txt b{white-space:nowrap}
 .brand-txt b{font-size:16px;letter-spacing:.4px}
 .brand-txt span{font-size:10.5px;color:#9ed3cc;letter-spacing:.6px}
 .top-actions{display:flex;align-items:center;gap:8px}
@@ -371,8 +373,10 @@ font-weight:700;font-size:15px;transition:transform .15s,filter .15s}
 header.top{position:sticky;top:0;z-index:20;background:linear-gradient(160deg,var(--accent-deep),var(--header-b));
 color:var(--ink);padding:calc(12px + env(safe-area-inset-top)) 16px 14px;border-radius:0 0 20px 20px;box-shadow:var(--sh)}
 .top-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.brand{display:flex;align-items:center;gap:10px}
-.brand-txt{display:flex;flex-direction:column;line-height:1.15}
+.brand{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;cursor:pointer;text-align:start;min-width:0;-webkit-tap-highlight-color:transparent}
+.brand-txt{display:flex;flex-direction:column;line-height:1.15;align-items:flex-start}
+.brand:active{opacity:.7}
+.brand-txt b{white-space:nowrap}
 .brand-txt b{font-size:16px;letter-spacing:.4px}
 .brand-txt span{font-size:10.5px;color:#9ed3cc;letter-spacing:.6px}
 .top-actions{display:flex;align-items:center;gap:8px}
@@ -664,9 +668,11 @@ html[dir="rtl"] .go svg{transform:scaleX(-1)}
 .dbtn{box-shadow:none}
 .preview{background:var(--field)}
 
-/* narrow phones: the wordmark would wrap under the pills, so keep the mark only */
+/* narrow phones: the lockup shrinks but the name stays beside the mark */
 @media (max-width:365px){
-  .brand-txt{display:none}
+  .brand{gap:8px}
+  .brand-txt b{font-size:12.5px;letter-spacing:0}
+  .top-row{gap:8px}
   .hero h1{font-size:20px}
   .hero p{font-size:15px}
   .tool b{font-size:15px}
@@ -714,10 +720,10 @@ html[dir="rtl"] .go svg{transform:scaleX(-1)}
 <div id="shell" class="hide">
   <header class="top">
     <div class="top-row">
-      <div class="brand">
-        <div class="logo sm ati-logo" id="headLogo"></div>
-        <div class="brand-txt"><b>ATI Technologies</b><span>DIGITAL TOOLBOX</span></div>
-      </div>
+      <button class="brand" type="button" onclick="goHome()" aria-label="ATI Technologies, الرئيسية / Home" title="ATI Technologies">
+        <span class="logo sm ati-logo" id="headLogo" aria-hidden="true"></span>
+        <span class="brand-txt"><b>ATI Technologies</b><span>DIGITAL TOOLBOX</span></span>
+      </button>
       <div class="top-actions">
         <button class="user-pill" id="userPill" onclick="openAcc()"><i></i><span id="userName">—</span></button>
         <button class="lang" id="appLang" onclick="toggleLang()">EN</button>
@@ -1021,6 +1027,7 @@ function showTool(name){
 }
 function openTool(name){ if(location.hash==='#tool/'+name){renderRoute();} else {location.hash='tool/'+name;} }
 function closeTool(){ if(location.hash&&location.hash!=='#'){history.back();} else {renderRoute();} }
+function goHome(){try{closeAcc();closeGov();}catch(e){} if(location.hash&&location.hash!=='#'){location.hash='';} else {renderRoute();}}
 
 /* ================= image compression ================= */
 function setKb(v){document.getElementById('kbTarget').value=v;}
