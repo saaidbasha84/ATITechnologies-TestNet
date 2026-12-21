@@ -3,33 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>سياسة الخصوصية | ATI Technologies</title>
+<meta name="theme-color" content="#1A130F">
+<title data-i18n="title">سياسة الخصوصية | ATI Technologies</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#f2f8f7;--card:#fff;--line:#dcebe8;--ink:#0c1b1a;--muted:#5d6f6d;
-        --teal-800:#074741;--teal-700:#0d6b63;--teal-500:#17a398;--teal-100:#d6f1ee;--teal-50:#eefaf8}
+  :root{--ground:#1A130F;--ground-2:#120D0A;--surface:#271D17;--surface-2:#362921;
+        --line:#4D3C31;--ink:#FAF5F0;--muted:#B8A89E;--faint:#8E7E74;
+        --accent:#FF5A1F;--accent-soft:#FF8A5C;--accent-tint:rgba(255,90,31,.12);
+        --accent-line:rgba(255,90,31,.42);--on-accent:#1A130F}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo",system-ui,sans-serif;line-height:1.95}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:"Cairo",system-ui,sans-serif;
+        line-height:1.95;-webkit-font-smoothing:antialiased}
   .wrap{max-width:720px;margin:0 auto;padding:26px 18px 70px}
   header{display:flex;align-items:center;gap:10px;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:26px}
   .mark{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
-        background:linear-gradient(150deg,var(--teal-500),var(--teal-700));flex:none}
-  .mark svg{width:19px;height:19px;stroke:#fff}
-  .brand{font-size:19px;font-weight:800;color:var(--teal-700);letter-spacing:.3px}
-  h1{font-size:23px;margin:0 0 6px;line-height:1.5}
+        background:linear-gradient(150deg,var(--accent),#B33A0E);flex:none}
+  .mark svg{width:19px;height:19px;stroke:var(--on-accent)}
+  .brand{font-size:19px;font-weight:800;color:var(--ink);letter-spacing:.3px}
+  .langsw{margin-inline-start:auto;display:flex;align-items:center;gap:4px;border:1px solid var(--line);
+        background:var(--surface-2);border-radius:10px;padding:3px}
+  .langsw button{border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;
+        padding:3px 10px;border-radius:8px;cursor:pointer;line-height:1.5}
+  .langsw button.on{color:var(--accent);background:var(--accent-tint);box-shadow:inset 0 0 0 1px var(--accent-line)}
+  h1{font-size:23px;margin:0 0 6px;line-height:1.5;color:var(--ink)}
   .upd{font-size:12.5px;color:var(--muted);margin:0 0 26px}
-  h2{font-size:16px;color:var(--teal-700);margin:26px 0 8px;font-weight:700}
-  p,li{font-size:14.5px;color:#2c3b39}
+  h2{font-size:16px;color:var(--accent-soft);margin:26px 0 8px;font-weight:700}
+  p,li{font-size:14.5px;color:#EFE6DF}
   ul{padding-inline-start:20px;margin:8px 0}
   li{margin:5px 0}
-  a{color:var(--teal-700)}
-  .note{background:var(--teal-50);border:1px solid var(--teal-100);border-radius:14px;padding:14px 16px;margin:0 0 22px}
-  .note p{margin:0;font-size:13.5px;color:var(--teal-800)}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:22px}
+  li b{color:var(--ink)}
+  a{color:var(--accent)}
+  .note{background:var(--accent-tint);border:1px solid var(--accent-line);border-radius:14px;padding:14px 16px;margin:0 0 22px}
+  .note p{margin:0;font-size:13.5px;color:var(--ink)}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:22px}
   .card p{margin:0;font-size:13.5px;color:var(--muted)}
   footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);text-align:center}
+  footer p{margin:4px 0;font-size:12px;color:var(--faint)}
+  .fnav{margin-top:10px;font-size:12.5px}
+  .fnav a{margin:0 6px;color:var(--accent)}
 </style>
 </head>
 <body>
@@ -37,49 +50,136 @@
   <header>
     <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h7"/></svg></span>
     <span class="brand">ATI Technologies</span>
+    <div class="langsw" role="group" aria-label="اللغة / Language">
+      <button type="button" data-l="ar" class="on" onclick="setLang('ar')">ع</button>
+      <button type="button" data-l="en" onclick="setLang('en')">EN</button>
+    </div>
   </header>
-  <h1>سياسة الخصوصية</h1>
-  <p class="upd">آخر تحديث: 21 ديسمبر 2026</p>
+  <h1 data-i18n="h1">سياسة الخصوصية</h1>
+  <p class="upd" data-i18n="upd">آخر تحديث: 21 ديسمبر 2026</p>
 
-  <div class="note"><p>ATI Technologies صندوق أدوات رقمي بيشتغل جوه تليفونك: مفيش حسابات ومفيش دفع، وملفاتك وصورك ونصوصك بتتعالج على جهازك ومش بتترفع لأي سيرفر. استثناء واحد بس: أداة الترجمة الأونلاين، اللي بتبعت النص اللي بتكتبه لخدمة MyMemory عشان تترجمه، ومفيش حاجة تانية بتطلع من الجهاز.</p></div>
-  <p>الصفحة دي بتشرح إيه البيانات اللي التطبيق بياخدها منك، وإيه اللي بيعمله بيها.</p>
+  <div class="note"><p data-i18n="note">ATI Technologies صندوق أدوات رقمي بيشتغل جوه تليفونك: التطبيق مجاني ومفيش دفع، وملفاتك وصورك ونصوصك بتتعالج على جهازك ومش بتترفع لأي سيرفر. استثناء واحد بس: أداة الترجمة الأونلاين، اللي بتبعت النص اللي بتكتبه لخدمة MyMemory عشان تترجمه، ومفيش حاجة تانية بتطلع من الجهاز.</p></div>
+  <p data-i18n="intro">الصفحة دي بتشرح إيه البيانات اللي التطبيق بياخدها منك، وإيه اللي بيعمله بيها.</p>
 
-  <h2>إيه البيانات اللي بناخدها</h2>
+  <h2 data-i18n="h_take">إيه البيانات اللي بناخدها</h2>
   <ul>
-    <li><b>اسم المستخدم بتاع Pi:</b> بس لو انت اختارت «دخول بحساب Pi» جوه Pi Browser. التطبيق بياخد اسم المستخدم عشان يعرضه لك جوه الصفحة، ومش بيبعته لأي مكان. لو دخلت بدون حساب، مش بناخد أي حاجة.</li>
-    <li><b>اختيار اللغة وعلامة الدخول:</b> بيتخزنوا في المتصفح بتاعك بس، عشان التطبيق يفتكر لغتك وإنك دخلت قبل كده.</li>
-    <li><b>ملفاتك ونصوصك:</b> الصور اللي بتضغطها، والنص اللي بتحوّله PDF أو فرانكو، والنص اللي بتستخرجه من ملف PDF، كلها بتتعالج جوه الصفحة على تليفونك ومش بتطلع من الجهاز. الصفحات الممسوحة اللي مفيهاش طبقة نص بنقول لك عليها إنها محتاجة OCR، ومش بنعمل OCR ولا بنبعت الصفحة لأي خدمة.</li>
+    <li data-i18n="take1"><b>اسم المستخدم بتاع Pi:</b> بس لو دخلت بحساب Pi جوه Pi Browser. التطبيق بياخد اسم المستخدم عشان يعرضه لك جوه الصفحة، وبيخزنه على جهازك عشان يفتكر إنك دخلت قبل كده، ومش بيبعته لأي مكان. من غير دخول بحساب Pi، التطبيق مش بيفتح.</li>
+    <li data-i18n="take2"><b>اختياراتك جوه التطبيق:</b> المحافظة اللي تختارها للفواتير، ومدينة مواقيت الصلاة، وأيام تذكير قراءة العداد. دي بتتخزن في المتصفح بتاعك بس عشان التطبيق يفتكرها لما ترجع تاني، ومفيش حاجة منها بتتبعت لأي مكان.</li>
+    <li data-i18n="take3"><b>ملفاتك ونصوصك:</b> الصور اللي بتضغطها، والنص اللي بتحوّله PDF أو فرانكو، والنص اللي بتستخرجه من ملف PDF، كلها بتتعالج جوه الصفحة على تليفونك ومش بتطلع من الجهاز. الصفحات الممسوحة اللي مفيهاش طبقة نص بنقول لك عليها إنها محتاجة OCR، ومش بنعمل OCR ولا بنبعت الصفحة لأي خدمة.</li>
   </ul>
 
-  <h2>بنستخدم البيانات في إيه</h2>
+  <h2 data-i18n="h_use">بنستخدم البيانات في إيه</h2>
   <ul>
-    <li>عرض اسمك جوه التطبيق، وتذكّر اللغة اللي اخترتها.</li>
-    <li>مفيش استخدام تاني. مفيش تحليلات ولا تتبّع ولا إعلانات.</li>
+    <li data-i18n="use1">عرض اسمك جوه التطبيق، وافتكار اختياراتك (المحافظة، مدينة مواقيت الصلاة، تذكير قراءة العداد).</li>
+    <li data-i18n="use2">مفيش استخدام تاني. مفيش تحليلات ولا تتبّع ولا إعلانات.</li>
   </ul>
 
-  <h2>إيه اللي مش بنعمله</h2>
+  <h2 data-i18n="h_not">إيه اللي مش بنعمله</h2>
   <ul>
-    <li>مش بنبيع بياناتك ولا بنشاركها مع أي حد.</li>
-    <li>مش بنستخدم بياناتك في إعلانات.</li>
-    <li>مش بنحتفظ بنسخة من صورك أو ملفاتك على أي سيرفر.</li>
+    <li data-i18n="not1">مش بنبيع بياناتك ولا بنشاركها مع أي حد.</li>
+    <li data-i18n="not2">مش بنستخدم بياناتك في إعلانات.</li>
+    <li data-i18n="not3">مش بنحتفظ بنسخة من صورك أو ملفاتك على أي سيرفر.</li>
   </ul>
 
-  <h2>فين بتتخزن البيانات</h2>
+  <h2 data-i18n="h_store">فين بتتخزن البيانات</h2>
   <ul>
-    <li>كل حاجة على جهازك. التطبيق مش بيعمل حساب ولا قاعدة بيانات ولا تخزين على النت.</li>
-    <li>استثناء واحد: الترجمة الأونلاين (إنجليزي ← عربي وعربي ← إنجليزي). لما تترجم نص، النص اللي كتبته بيتبعت لخدمة MyMemory على النت عشان يترجمه، وبعدها بيرجع لك. متكتبش في الترجمة الأونلاين أي حاجة خاصة أو سرية. باقي الأدوات — الضغط، PDF، فرانكو، PDF إلى نص، مواقيت الصلاة، الفواتير — بتشتغل من غير ما تبعت أي حاجة.</li>
-    <li>أداة الفواتير مش بتاخد أي بيانات: هي بس بتفتح المواقع الرسمية لشركات الكهرباء والمياه والغاز في متصفحك.</li>
+    <li data-i18n="store1">كل حاجة على جهازك. التطبيق مش بيعمل لك حساب عنده، ومفيش قاعدة بيانات ولا تخزين على النت.</li>
+    <li data-i18n="store2">استثناء واحد: الترجمة الأونلاين (إنجليزي ↔ عربي). لما تترجم نص، النص اللي كتبته بيتبعت لخدمة MyMemory (mymemory.translated.net) على النت عشان يترجمه، وبعدها بيرجع لك. دي خدمة طرف تالت وليها سياسة خصوصية خاصة بيها، والنص بيمشي في رابط الطلب نفسه. متكتبش في الترجمة الأونلاين أي حاجة خاصة أو سرية. باقي الأدوات — الضغط، PDF، فرانكو، PDF إلى نص، مواقيت الصلاة، الفواتير — بتشتغل من غير ما تبعت أي حاجة.</li>
+    <li data-i18n="store3">أداة الفواتير مش بتاخد أي بيانات: هي بس بتفتح لك الموقع الرسمي لشركة الكهرباء أو المياه أو الغاز في تاب جديد، والاستعلام وقراءة العداد بيتمّوا هناك على نظام الشركة نفسها. التطبيق مش بيطلب منك رقم العداد ولا بيقرا فاتورتك ولا بيحتفظ بأي حاجة.</li>
   </ul>
 
-  <h2>حقوقك</h2>
+  <h2 data-i18n="h_rights">حقوقك</h2>
   <ul>
-    <li>تقدر تمسح كل حاجة في أي وقت: امسح بيانات الموقع من إعدادات المتصفح، وهيروح اختيار اللغة وعلامة الدخول.</li>
-    <li>ملفاتك على تليفونك هي ملكك، والتطبيق مش بيعمل عليها نسخة.</li>
+    <li data-i18n="rights1">تقدر تمسح كل حاجة في أي وقت: امسح بيانات الموقع من إعدادات المتصفح، وهيروح اسم المستخدم واختياراتك.</li>
+    <li data-i18n="rights2">تقدر تعمل تسجيل خروج من جوه التطبيق، وساعتها بنمسح اسم المستخدم من جهازك.</li>
+    <li data-i18n="rights3">ملفاتك على تليفونك هي ملكك، والتطبيق مش بيعمل عليها نسخة.</li>
   </ul>
 
-  <div class="card"><p>لو عندك سؤال عن الخصوصية، تقدر تسأل من خلال صفحة التطبيق على شبكة Pi.</p></div>
+  <h2 data-i18n="h_brand">الاستقلال والعلامات التجارية</h2>
+  <ul>
+    <li data-i18n="brand1">ATI Technologies تطبيق مستقل، مش تابع لشبكة Pi Network ولا لشركة Pi Community Company، ومش مدعوم منها.</li>
+    <li data-i18n="brand2">Pi ™ و Pi Network ™ علامات تجارية لشركة Pi Community Company. ذكرنا للاسم هنا للتعريف بس إن التطبيق شغّال على شبكة Pi.</li>
+  </ul>
 
-  <footer>© 2026 ATI Technologies — صندوق أدوات رقمي على شبكة Pi</footer>
+  <div class="card"><p data-i18n="contact">لو عندك سؤال عن الخصوصية، تقدر تسأل من خلال صفحة التطبيق على شبكة Pi.</p></div>
+
+  <footer>
+    <div data-i18n="copy">© 2026 ATI Technologies — صندوق أدوات رقمي على شبكة Pi</div>
+    <div class="fnav"><a href="terms.html" data-i18n="termslink">شروط الاستخدام</a></div>
+    <p data-i18n="tmn">Pi ™ علامة تجارية لشركة Pi Community Company. ATI Technologies تطبيق مستقل غير تابع لشبكة Pi.</p>
+  </footer>
 </div>
+<script>
+const L={
+ ar:{title:"سياسة الخصوصية | ATI Technologies",h1:"سياسة الخصوصية",upd:"آخر تحديث: 21 ديسمبر 2026",
+ note:"ATI Technologies صندوق أدوات رقمي بيشتغل جوه تليفونك: التطبيق مجاني ومفيش دفع، وملفاتك وصورك ونصوصك بتتعالج على جهازك ومش بتترفع لأي سيرفر. استثناء واحد بس: أداة الترجمة الأونلاين، اللي بتبعت النص اللي بتكتبه لخدمة MyMemory عشان تترجمه، ومفيش حاجة تانية بتطلع من الجهاز.",
+ intro:"الصفحة دي بتشرح إيه البيانات اللي التطبيق بياخدها منك، وإيه اللي بيعمله بيها.",
+ h_take:"إيه البيانات اللي بناخدها",
+ take1:"<b>اسم المستخدم بتاع Pi:</b> بس لو دخلت بحساب Pi جوه Pi Browser. التطبيق بياخد اسم المستخدم عشان يعرضه لك جوه الصفحة، وبيخزنه على جهازك عشان يفتكر إنك دخلت قبل كده، ومش بيبعته لأي مكان. من غير دخول بحساب Pi، التطبيق مش بيفتح.",
+ take2:"<b>اختياراتك جوه التطبيق:</b> المحافظة اللي تختارها للفواتير، ومدينة مواقيت الصلاة، وأيام تذكير قراءة العداد. دي بتتخزن في المتصفح بتاعك بس عشان التطبيق يفتكرها لما ترجع تاني، ومفيش حاجة منها بتتبعت لأي مكان.",
+ take3:"<b>ملفاتك ونصوصك:</b> الصور اللي بتضغطها، والنص اللي بتحوّله PDF أو فرانكو، والنص اللي بتستخرجه من ملف PDF، كلها بتتعالج جوه الصفحة على تليفونك ومش بتطلع من الجهاز. الصفحات الممسوحة اللي مفيهاش طبقة نص بنقول لك عليها إنها محتاجة OCR، ومش بنعمل OCR ولا بنبعت الصفحة لأي خدمة.",
+ h_use:"بنستخدم البيانات في إيه",
+ use1:"عرض اسمك جوه التطبيق، وافتكار اختياراتك (المحافظة، مدينة مواقيت الصلاة، تذكير قراءة العداد).",
+ use2:"مفيش استخدام تاني. مفيش تحليلات ولا تتبّع ولا إعلانات.",
+ h_not:"إيه اللي مش بنعمله",
+ not1:"مش بنبيع بياناتك ولا بنشاركها مع أي حد.",not2:"مش بنستخدم بياناتك في إعلانات.",
+ not3:"مش بنحتفظ بنسخة من صورك أو ملفاتك على أي سيرفر.",
+ h_store:"فين بتتخزن البيانات",
+ store1:"كل حاجة على جهازك. التطبيق مش بيعمل لك حساب عنده، ومفيش قاعدة بيانات ولا تخزين على النت.",
+ store2:"استثناء واحد: الترجمة الأونلاين (إنجليزي ↔ عربي). لما تترجم نص، النص اللي كتبته بيتبعت لخدمة MyMemory (mymemory.translated.net) على النت عشان يترجمه، وبعدها بيرجع لك. دي خدمة طرف تالت وليها سياسة خصوصية خاصة بيها، والنص بيمشي في رابط الطلب نفسه. متكتبش في الترجمة الأونلاين أي حاجة خاصة أو سرية. باقي الأدوات — الضغط، PDF، فرانكو، PDF إلى نص، مواقيت الصلاة، الفواتير — بتشتغل من غير ما تبعت أي حاجة.",
+ store3:"أداة الفواتير مش بتاخد أي بيانات: هي بس بتفتح لك الموقع الرسمي لشركة الكهرباء أو المياه أو الغاز في تاب جديد، والاستعلام وقراءة العداد بيتمّوا هناك على نظام الشركة نفسها. التطبيق مش بيطلب منك رقم العداد ولا بيقرا فاتورتك ولا بيحتفظ بأي حاجة.",
+ h_rights:"حقوقك",
+ rights1:"تقدر تمسح كل حاجة في أي وقت: امسح بيانات الموقع من إعدادات المتصفح، وهيروح اسم المستخدم واختياراتك.",
+ rights2:"تقدر تعمل تسجيل خروج من جوه التطبيق، وساعتها بنمسح اسم المستخدم من جهازك.",
+ rights3:"ملفاتك على تليفونك هي ملكك، والتطبيق مش بيعمل عليها نسخة.",
+ h_brand:"الاستقلال والعلامات التجارية",
+ brand1:"ATI Technologies تطبيق مستقل، مش تابع لشبكة Pi Network ولا لشركة Pi Community Company، ومش مدعوم منها.",
+ brand2:"Pi ™ و Pi Network ™ علامات تجارية لشركة Pi Community Company. ذكرنا للاسم هنا للتعريف بس إن التطبيق شغّال على شبكة Pi.",
+ contact:"لو عندك سؤال عن الخصوصية، تقدر تسأل من خلال صفحة التطبيق على شبكة Pi.",
+ copy:"© 2026 ATI Technologies — صندوق أدوات رقمي على شبكة Pi",
+ termslink:"شروط الاستخدام",
+ tmn:"Pi ™ علامة تجارية لشركة Pi Community Company. ATI Technologies تطبيق مستقل غير تابع لشبكة Pi."},
+ en:{title:"Privacy Policy | ATI Technologies",h1:"Privacy Policy",upd:"Last updated: 21 December 2026",
+ note:"ATI Technologies is a digital toolbox that runs on your phone: the app is free, there is no payment, and your files, photos and text are processed on your device and never uploaded to a server. There is exactly one exception: the online translation tool, which sends the text you type to the MyMemory service so it can be translated. Nothing else leaves your device.",
+ intro:"This page explains what data the app takes from you, and what it does with it.",
+ h_take:"What data we take",
+ take1:"<b>Your Pi username:</b> only if you sign in with Pi inside Pi Browser. The app takes the username to show it to you in the page, and stores it on your device so it remembers that you signed in. It is never sent anywhere. Without Pi sign-in the app does not open.",
+ take2:"<b>Your choices inside the app:</b> the governorate you pick for the bills screen, the prayer-times city, and the meter-reading reminder day. These are stored in your browser only so the app remembers them next time, and none of them is sent anywhere.",
+ take3:"<b>Your files and text:</b> the photos you compress, the text you turn into a PDF or franco, and the text you extract from a PDF are all processed inside the page on your phone and never leave the device. Scanned pages with no text layer are marked as needing OCR; we do not run OCR and we do not send the page to any service.",
+ h_use:"What we use the data for",
+ use1:"Showing your name in the app, and remembering your choices (governorate, prayer city, reminder).",
+ use2:"Nothing else. No analytics, no tracking, no advertising.",
+ h_not:"What we never do",
+ not1:"We do not sell your data or share it with anyone.",not2:"We do not use your data for advertising.",
+ not3:"We do not keep a copy of your photos or files on any server.",
+ h_store:"Where the data is stored",
+ store1:"Everything stays on your device. The app does not create an account for you, and there is no database and no storage online.",
+ store2:"One exception: online translation (English ↔ Arabic). When you translate text, the text you typed is sent to the MyMemory service (mymemory.translated.net) so it can be translated, and then comes back to you. That is a third-party service with its own privacy policy, and the text travels in the request URL itself. Do not type anything private or sensitive into the online translator. Every other tool - compression, PDF, franco, PDF to text, prayer times, bills - works without sending anything.",
+ store3:"The bills tool takes no data at all: it only opens the official website of the electricity, water or gas company in a new tab, and the inquiry and meter reading happen there on the company's own system. The app never asks for your meter number, never reads your bill and never stores anything.",
+ h_rights:"Your rights",
+ rights1:"You can delete everything at any time: clear the site data in your browser settings and your username and choices go with it.",
+ rights2:"You can log out from inside the app, and that removes your username from your device.",
+ rights3:"Your files on your phone are yours, and the app keeps no copy of them.",
+ h_brand:"Independence and trademarks",
+ brand1:"ATI Technologies is an independent app. It is not affiliated with Pi Network or Pi Community Company, and is not endorsed by them.",
+ brand2:"Pi ™ and Pi Network ™ are trademarks of Pi Community Company. We mention the name only to say that this app works on the Pi Network.",
+ contact:"If you have a privacy question, you can ask through the app's page on the Pi Network.",
+ copy:"© 2026 ATI Technologies — a digital toolbox on the Pi Network",
+ termslink:"Terms of Use",
+ tmn:"Pi ™ is a trademark of Pi Community Company. ATI Technologies is an independent app, not affiliated with Pi Network."}};
+let lang='ar';
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(function(el){
+    var k=el.getAttribute('data-i18n');
+    if(L[lang][k]!=null) el.innerHTML=L[lang][k];
+  });
+  document.title=L[lang].title;
+  document.querySelectorAll('.langsw button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-l')===lang);});
+}
+function setLang(l){lang=(l==='en')?'en':'ar';applyLang();}
+applyLang();
+</script>
 </body>
 </html>

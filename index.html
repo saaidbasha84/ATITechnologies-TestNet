@@ -718,6 +718,24 @@ html[dir="rtl"] .go svg{transform:scaleX(-1)}
 .co-card .dbtn.solo small{margin:0}
 .co-card .dbtn.solo .go{flex:none;opacity:.55;display:grid;place-items:center}
 </style>
+<style>
+.gate-msg{margin-top:2px;font-size:12.5px;line-height:1.55;text-align:center}
+.gate-msg:empty{display:none}
+.gate-msg.err{color:#ffd9cf;background:rgba(255,90,31,.16);border:1px solid rgba(255,90,31,.45);border-radius:12px;padding:9px 12px}
+.gate-legal{margin-top:12px;font-size:10.5px;line-height:1.7;color:var(--faint);text-align:center}
+.gate-legal .legal-links{margin-top:6px}
+.notice{background:var(--accent-tint);border:1px solid var(--accent-line);border-radius:14px;padding:12px 13px;margin:0 0 14px;font-size:12.5px;line-height:1.7;color:var(--ink)}
+.notice b{display:block;margin-bottom:5px;font-size:13px;color:var(--accent-soft)}
+.extlbl{display:block;font-size:10px;color:var(--faint);margin-top:2px}
+.legal-links{margin-top:8px;font-size:11.5px;color:var(--muted);text-align:center}
+.legal-links a{color:var(--muted);text-decoration:underline;margin:0 4px}
+#extSheet{position:fixed;inset:0;z-index:90;background:rgba(6,4,3,.66);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+#extSheet .sheet{max-width:520px;width:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:18px;padding:18px}
+#extSheet h4{font-size:15px;margin-bottom:10px}
+#extSheet p{font-size:12.5px;line-height:1.75;color:var(--muted);margin-bottom:10px}
+#extHost{display:block;direction:ltr;text-align:center;font-size:13px;color:var(--accent-soft);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:9px;margin-bottom:10px;word-break:break-all}
+#extWarn{color:var(--warn)}
+</style>
 </head>
 <body>
 
@@ -731,9 +749,15 @@ html[dir="rtl"] .go svg{transform:scaleX(-1)}
   </div>
   <div class="gate-foot">
     <button class="btn btn-primary" id="piBtn" onclick="signIn()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M6 8h9a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 8l4 4-4 4"/><path d="M14 12H4"/></svg>
       <span data-i18n="signPi">دخول بحساب Pi</span>
     </button>
+    <div class="gate-msg" id="gateMsg" role="status" aria-live="polite"></div>
+    <div class="gate-legal">
+      <div data-i18n="indep">ATI Technologies تطبيق مستقل، مش تابع لشبكة Pi ولا مدعوم منها.</div>
+      <div data-i18n="tmNote">Pi ™ علامة تجارية لشركة Pi Community Company.</div>
+      <div class="legal-links"><a href="privacy.html" target="_blank" rel="noopener" data-i18n="privacy">سياسة الخصوصية</a><span>·</span><a href="terms.html" target="_blank" rel="noopener" data-i18n="terms">شروط الاستخدام</a></div>
+    </div>
   </div>
 </div>
 
@@ -752,6 +776,17 @@ html[dir="rtl"] .go svg{transform:scaleX(-1)}
     <p id="accUser" dir="auto">—</p>
     <button class="btn btn-line" style="width:100%;margin-bottom:8px" onclick="closeAcc()" data-i18n="accCancel">إلغاء</button>
     <button class="btn btn-teal" style="width:100%;background:#b91c1c;color:#fff" onclick="logout()" data-i18n="logout">تسجيل الخروج</button>
+  </div>
+</div>
+
+<div id="extSheet" class="hide">
+  <div class="sheet">
+    <h4 data-i18n="extTitle">هتفتح موقع الشركة الرسمي</h4>
+    <span id="extHost" dir="ltr">—</span>
+    <p data-i18n="extBody">الاستعلام عن الفاتورة وإدخال القراءة مش بيتمّوا غير على نظام الشركة نفسها وبرقم المشترك.</p>
+    <p id="extWarn" class="hide" data-i18n="extHttp">تنبيه: الموقع ده شغّال على HTTP ومش مؤمّن.</p>
+    <button class="btn btn-teal" id="extGo" style="width:100%;margin-bottom:8px" data-i18n="extOpen">افتح الموقع الرسمي</button>
+    <button class="btn btn-line" id="extNo" style="width:100%" data-i18n="extCancel">إلغاء</button>
   </div>
 </div>
 
@@ -812,6 +847,9 @@ html[dir="rtl"] .go svg{transform:scaleX(-1)}
     <div class="foot">
       <div>© 2026 <b>ATI Technologies</b></div>
       <div data-i18n="footNote">الأدوات بتشتغل جوه الصفحة، والملفات مش بتترفع لأي سيرفر.</div>
+      <div class="legal-links"><a href="privacy.html" target="_blank" rel="noopener" data-i18n="privacy">سياسة الخصوصية</a><span>·</span><a href="terms.html" target="_blank" rel="noopener" data-i18n="terms">شروط الاستخدام</a></div>
+      <div data-i18n="indep">ATI Technologies تطبيق مستقل، مش تابع لشبكة Pi ولا مدعوم منها.</div>
+      <div data-i18n="tmNote">Pi ™ علامة تجارية لشركة Pi Community Company.</div>
     </div>
   </div>
 </div>
@@ -926,6 +964,10 @@ html[dir="rtl"] .go svg{transform:scaleX(-1)}
     <section id="scr-company" class="hide"><div id="companyBody"></div></section>
 
     <section id="scr-bills" class="hide">
+      <div class="notice">
+        <b data-i18n="billsNoticeT">قبل ما تفتح أي رابط</b>
+        <span data-i18n="billsNotice">الصفحة دي بتوصّلك للمواقع الرسمية لشركات الكهرباء والمياه والغاز بس.</span>
+      </div>
       <div class="govrow">
         <button class="govchip" id="govChip" onclick="openGov()"><span id="govChipTxt">—</span></button>
         <button class="govall" id="govAllBtn" onclick="toggleAllCo()"><span id="govAllTxt">—</span></button>
@@ -940,6 +982,7 @@ html[dir="rtl"] .go svg{transform:scaleX(-1)}
 </div>
 
 <script>
+/* Pi SDK network switch: false = Production (Mainnet). Must stay false in the Mainnet build. */
 const ATI_CONFIG = { sandbox: true };
 /* ================= i18n ================= */
 const I18N={
@@ -959,7 +1002,7 @@ pdfH:"حوّل نص إلى PDF",pdfTitle:"عنوان الملف (اختياري)
 pdfHint:"PDF بيطلع بخط عربي واضح لأنه بيتكتب على صفحة مرسومة، والنص جوه الصفحة بيتقري بالعين مش بالبحث. عايز العكس؟ أداة PDF إلى نص بتقرا أي ملف.",
 m1:"فرانكو إلى عربي",m2:"عربي إلى فرانكو",m3:"إنجليزي إلى عربي",m4:"عربي إلى إنجليزي",
 convIn:"النص",convGo:"حوّل",convOutLbl:"النتيجة",copy:"انسخ النتيجة",
-convHint:"فرانكو وعربي بيشتغلوا بدون نت بقواعد وحروف. الترجمة عربي/إنجليزي محتاجة نت.",convPrivacy:"الترجمة الأونلاين (إنجليزي ↔ عربي) بتبعت النص لخدمة MyMemory على النت. متكتبش فيها أي حاجة خاصة أو سرية.",remAll:"تذكير قراءة العداد",onePageText:"صفحة واحدة · فيها نص",onePageEmpty:"صفحة واحدة · من غير نص",inquiry:"الاستعلام",noteSite:"إدخال القراءة جوه موقع الشركة",noteApp:"الاستعلام وإدخال القراءة جوه التطبيق",noteReadPhone:"إدخال القراءة على الخط الساخن",noteInqPhone:"الاستعلام على الخط الساخن",noteAllPhone:"الاستعلام وإدخال القراءة على الخط الساخن",hotT:"الخطوط الساخنة",hotHint:"لو الموقع مش شغال أو محتاج تكلم حد. دي أرقام الشركات نفسها.",
+convHint:"فرانكو وعربي بيشتغلوا بدون نت بقواعد وحروف. الترجمة عربي/إنجليزي محتاجة نت.",convPrivacy:"الترجمة الأونلاين (إنجليزي ↔ عربي) بتبعت النص اللي كتبته لخدمة MyMemory (mymemory.translated.net) على النت. دي خدمة طرف تالت وليها سياستها الخاصة، فمتكتبش فيها أي حاجة خاصة أو سرية. الترجمة بس هي اللي بتطلع من جهازك، باقي الأدوات بتشتغل محليًا.",remAll:"تذكير قراءة العداد",onePageText:"صفحة واحدة · فيها نص",onePageEmpty:"صفحة واحدة · من غير نص",inquiry:"الاستعلام",noteSite:"إدخال القراءة جوه موقع الشركة",noteApp:"الاستعلام وإدخال القراءة جوه التطبيق",noteReadPhone:"إدخال القراءة على الخط الساخن",noteInqPhone:"الاستعلام على الخط الساخن",noteAllPhone:"الاستعلام وإدخال القراءة على الخط الساخن",hotT:"الخطوط الساخنة",hotHint:"لو الموقع مش شغال أو محتاج تكلم حد. دي أرقام الشركات نفسها.",
 prayCity:"المدينة",prayHint:"الحساب بطريقة الهيئة المصرية العامة للمساحة (الفجر 19.5° والعشاء 17.5°)، وبيتظبط على توقيت التليفون.",
 billHint:"دي صفحات الشركات الرسمية بس، مفيش حساب فواتير هنا. الفاتورة بتتسأل على موقع الشركة برقم العداد.",
 ttlCompress:"ضغط الصور",subCompress:"صورة تحت الحجم المطلوب، من غير رفع",
@@ -985,7 +1028,7 @@ govTitle:"محافظتك إيه؟",govSub:"هنعرض شركات محافظتك 
 govSkip:"كل المحافظات",allGovs:"كل المحافظات",allCos:"كل الشركات",onlyMine:"شركات محافظتي",
 needLbl:"بيحتاج",verified:"آخر تحقق",report:"قول إن الرابط مش شغال",remTitle:"تذكير قراءة العداد",
 remDay:"حوالي يوم",remNow:"قراءة العداد قربت",noGovCos:"مفيش شركات مسجلة للمحافظة دي. اختار «كل الشركات».",
-remHint:"التذكير على جهازك بس.",convEmptyState:"النتيجة هتظهر هنا",accGuest:"Pi"},
+remHint:"التذكير على جهازك بس.",convEmptyState:"النتيجة هتظهر هنا",accGuest:"Pi",errNoPi:"الصفحة دي لازم تتفتح جوه Pi Browser عشان تقدر تدخل بحساب Pi. افتحها من تطبيق Pi Browser وجرّب تاني.",errPi:"دخول Pi ماحصلش. جرّب تاني.",indep:"ATI Technologies تطبيق مستقل، مش تابع لشبكة Pi ولا مدعوم منها.",tmNote:"Pi ™ علامة تجارية لشركة Pi Community Company.",privacy:"سياسة الخصوصية",terms:"شروط الاستخدام",extTitle:"هتفتح موقع الشركة الرسمي",extBody:"الاستعلام عن الفاتورة وإدخال القراءة مش بيتمّوا غير على نظام الشركة نفسها وبرقم المشترك. التطبيق مش بياخد منك رقم العداد ولا بيقرا فاتورتك ولا بيحتفظ بأي حاجة، هو بس بيفتح لك الموقع الرسمي في تاب جديد.",extOpen:"افتح الموقع الرسمي",extCancel:"إلغاء",extBadge:"موقع الشركة الرسمي · يفتح في تاب جديد",extHttp:"تنبيه: الموقع ده شغّال على HTTP ومش مؤمّن.",billsNoticeT:"قبل ما تفتح أي رابط",billsNotice:"الصفحة دي بتوصّلك للمواقع الرسمية لشركات الكهرباء والمياه والغاز بس، لأن الاستعلام عن الفاتورة وإدخال قراءة العداد مش متاحين غير على نظام الشركة نفسها. التطبيق مش بيطلب منك رقم العداد ولا بيقرا فاتورتك ولا بيحتفظ بأي بيانات، ومفيش أي دفع هنا."},
 en:{gateSub:"A digital toolbox: your files, photos, converter and prayer times, in one place, with nothing uploaded to any server.",
 signPi:"Sign in with Pi",guest:"Continue without an account",gateNote:"Inside Pi Browser: Pi sign-in. Outside: continue without an account.",
 heroH:"Your toolbox",heroP:"Pick a tool and go. Everything runs on your phone, and files never leave the device.",
@@ -1002,7 +1045,7 @@ pdfH:"Turn text into a PDF",pdfTitle:"File title (optional)",pdfText:"Text",pdfG
 pdfHint:"The PDF is rendered as a clean page image, so Arabic comes out correct. For the other direction, PDF to text reads any file.",
 m1:"Franco to Arabic",m2:"Arabic to franco",m3:"English to Arabic",m4:"Arabic to English",
 convIn:"Text",convGo:"Convert",convOutLbl:"Result",copy:"Copy result",
-convHint:"Franco and Arabic work offline with rule tables. Translation needs internet.",convPrivacy:"Online translation (English ↔ Arabic) sends your text to MyMemory on the internet. Do not type anything private or sensitive.",remAll:"Meter reading reminder",onePageText:"One page · has text",onePageEmpty:"One page · no text",inquiry:"Inquiry",noteSite:"Meter reading is inside the provider's site",noteApp:"Inquiry and reading entry are in the app",noteReadPhone:"Meter reading by hotline",noteInqPhone:"Inquiry by hotline",noteAllPhone:"Inquiry and meter reading by hotline",hotT:"Hotlines",hotHint:"If a site is down or you need to talk to someone. These are the companies' own numbers.",
+convHint:"Franco and Arabic work offline with rule tables. Translation needs internet.",convPrivacy:"Online translation (English ↔ Arabic) sends the text you type to MyMemory (mymemory.translated.net) on the internet. That is a third-party service with its own policy, so do not type anything private or sensitive. Only translation leaves your device; every other tool runs locally.",remAll:"Meter reading reminder",onePageText:"One page · has text",onePageEmpty:"One page · no text",inquiry:"Inquiry",noteSite:"Meter reading is inside the provider's site",noteApp:"Inquiry and reading entry are in the app",noteReadPhone:"Meter reading by hotline",noteInqPhone:"Inquiry by hotline",noteAllPhone:"Inquiry and meter reading by hotline",hotT:"Hotlines",hotHint:"If a site is down or you need to talk to someone. These are the companies' own numbers.",
 prayCity:"City",prayHint:"Egyptian General Authority method (Fajr 19.5°, Isha 17.5°), aligned to the phone clock.",
 billHint:"Official company sites only. No bill maths here; you check the bill on the company site with your meter number.",
 ttlCompress:"Image compression",subCompress:"Under the size you need, no upload",
@@ -1028,7 +1071,7 @@ govTitle:"Which governorate?",govSub:"We show your governorate's companies. The 
 govSkip:"All governorates",allGovs:"All governorates",allCos:"All companies",onlyMine:"My governorate",
 needLbl:"Needs",verified:"Checked",report:"Report a broken link",remTitle:"Meter reading reminder",
 remDay:"around day",remNow:"Meter reading is near",noGovCos:"No companies listed for this governorate. Try “All companies”.",
-remHint:"Reminders stay on your device.",convEmptyState:"The result will appear here",accGuest:"Pi"}};
+remHint:"Reminders stay on your device.",convEmptyState:"The result will appear here",accGuest:"Pi",errNoPi:"This page has to be opened inside Pi Browser to sign in with Pi. Open it from the Pi Browser app and try again.",errPi:"Pi sign-in did not complete. Try again.",indep:"ATI Technologies is an independent app, not affiliated with or endorsed by Pi Network.",tmNote:"Pi ™ is a trademark of Pi Community Company.",privacy:"Privacy Policy",terms:"Terms of Use",extTitle:"You are opening the company's official site",extBody:"Bill inquiry and meter reading can only be done on the company's own system with your subscriber number. This app never asks for your meter number, never reads your bill and never stores anything; it only opens the official site in a new tab.",extOpen:"Open the official site",extCancel:"Cancel",extBadge:"Official company site · opens in a new tab",extHttp:"Note: this site runs on HTTP and is not secure.",billsNoticeT:"Before you open a link",billsNotice:"This screen only takes you to the official websites of the electricity, water and gas companies, because bill inquiry and meter reading exist only on the company's own system. The app never asks for your meter number, never reads your bill and stores no data. There is no payment here."}};
 const state={gov:(function(){try{return localStorage.getItem('ati_gov')||'';}catch(e){return '';}})(),showAll:false,lang:'ar',mode:'f2a',file:null};
 const t=k=>(I18N[state.lang][k]||k);
 function setUName(v){document.querySelectorAll('.uname').forEach(e=>{e.textContent=v;});}
@@ -1050,26 +1093,29 @@ function applyLang(){
 function toggleLang(){state.lang=state.lang==='ar'?'en':'ar';applyLang();}
 
 /* ================= gate ================= */
+function setGateMsg(k,cls){
+  const el=document.getElementById('gateMsg'); if(!el) return;
+  el.className='gate-msg'+(cls?' '+cls:'');
+  el.textContent=k?t(k):'';
+}
 async function signIn(){
   const btn=document.getElementById('piBtn');
   if(btn&&btn.dataset.busy)return;
   if(btn){btn.dataset.busy='1';btn.style.opacity='.75';}
   const done=()=>{if(btn){btn.dataset.busy='';btn.style.opacity='';}};
+  setGateMsg('');
+  const inPi=/PiBrowser|Pi Browser/i.test(navigator.userAgent||'');
   try{
-    const inPi=/PiBrowser|Pi Browser/i.test(navigator.userAgent||'');
-    if(window.Pi && typeof window.Pi.init === "function" && inPi){
-      const SANDBOX = (typeof ATI_CONFIG !== 'undefined') && !!ATI_CONFIG.sandbox;
-      Pi.init({version:"2.0", sandbox:SANDBOX});
-      const auth=await Promise.race([
-        Pi.authenticate(['username'],function(p){console.log('incomplete payment',p);}),
-        new Promise(res=>setTimeout(()=>res(null),7000))
-      ]);
-      if(auth&&auth.user){
-        done(); enter(auth.user.username||'Pi',false); return;
-      }
+    if(!(window.Pi && typeof window.Pi.init === 'function')){
+      done(); setGateMsg('errNoPi','err'); return;
     }
-  }catch(e){}
-  done(); enter('Pi',false);
+    const SANDBOX = (typeof ATI_CONFIG !== 'undefined') && !!ATI_CONFIG.sandbox;
+    const guard=(pr,ms)=>Promise.race([pr,new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'));},ms);})]);
+    await guard(Pi.init({version:"2.0", sandbox:SANDBOX}),15000);
+    const auth=await guard(Pi.authenticate(['username'],function(p){console.log('incomplete payment',p);}),120000);
+    if(!auth||!auth.user){ done(); setGateMsg(inPi?'errPi':'errNoPi','err'); return; }
+    done(); enter(auth.user.username||t('guestName'),false);
+  }catch(e){ done(); setGateMsg(inPi?'errPi':'errNoPi','err'); }
 }
 function enter(name,guest){
   state.user=name;state.guest=false;
@@ -1360,8 +1406,6 @@ function renderPrayer(){
 
 /* ================= bills ================= */
 const CATS={elec:{k:'catElec',c:'w-d'},water:{k:'catWater',c:'w-a'},gas:{k:'catGas',c:'w-c'},san:{k:'catSan',c:'w-b'}};
-const MOEE='http://www.moee.gov.eg/test_new/serv2.aspx';
-const DSP='https://dsp.hcww.com.eg/';
 const VER='2026-12-21';
 const GOVLIST=[['alex','الإسكندرية','Alexandria'],['cairo','القاهرة','Cairo'],['giza','الجيزة','Giza'],
 ['qalyubia','القليوبية','Qalyubia'],['gharbia','الغربية','Gharbia'],['menoufia','المنوفية','Menoufia'],
@@ -1381,7 +1425,7 @@ const COMPANIES=[
  acts:[{k:'aReading',u:'https://sdedc.gov.eg/ar/SendReading',d:'sdedc.gov.eg'},{k:'aBill',u:'https://sdedc.gov.eg/ar/ElectricBill',d:'sdedc.gov.eg'}]},
 {id:'eehc',cat:'elec',ar:'كهرباء مصر القابضة',en:'Egypt Electricity Holding',domain:'eehc.gov.eg',govs:'all',
  need:{ar:'رقم المشترك',en:'Account number'},hot:{n:'121',ar:'شكاوى الكهرباء',en:'Electricity complaints'},ver:VER,
- acts:[{k:'aReading',u:'tel:121',dar:'الخط الساخن 121',den:'Hotline 121'},{k:'aBill',u:'http://www.moee.gov.eg/test_new/serv2.aspx',d:'moee.gov.eg'},{k:'aSite',u:'https://www.eehc.gov.eg/eehcportal/',d:'eehc.gov.eg'}]},
+ acts:[{k:'aReading',u:'tel:121',dar:'الخط الساخن 121',den:'Hotline 121'},{k:'aBill',u:'https://eservices.eehc.gov.eg/',d:'eservices.eehc.gov.eg'},{k:'aSite',u:'https://www.eehc.gov.eg/eehcportal/',d:'eehc.gov.eg'}]},
 {id:'alexwater',cat:'water',ar:'مياه الإسكندرية',en:'Alexandria Water',domain:'alexwater.com.eg',govs:['alex'],
  need:{ar:'رقم الاشتراك',en:'Subscription number'},hot:{n:'125',ar:'الخط الساخن',en:'Hotline'},ver:VER,
  acts:[{k:'aReading',u:'https://dsp.hcww.com.eg/reading',d:'dsp.hcww.com.eg'},{k:'aBill',u:'https://dsp.hcww.com.eg/bills',d:'dsp.hcww.com.eg'},{k:'aSite',u:'https://alexwater.com.eg/',d:'alexwater.com.eg'}]},
@@ -1391,9 +1435,9 @@ const COMPANIES=[
 {id:'petrotrade',cat:'gas',ar:'بتروتريد',en:'PetroTrade',domain:'petrotrade.com.eg',govs:'all',
  need:{ar:'رقم المشترك (16 رقم)',en:'Subscriber no. (16 digits)'},hot:{n:'17169',ar:'خدمة العملاء',en:'Customer service'},ver:VER,
  acts:[{k:'aReading',u:'tel:17169',dar:'خدمة العملاء 17169',den:'Customer service 17169'},{k:'aBill',u:'https://www.petrotrade.com.eg/billing/billq.aspx',d:'petrotrade.com.eg'}]},
-{id:'natgas',cat:'gas',ar:'ناتجاس',en:'NatGas',domain:'play.google.com',govs:'all',
+{id:'natgas',cat:'gas',ar:'ناتجاس',en:'NatGas',domain:'natgas.com.eg',govs:'all',
  need:{ar:'رقم الاشتراك',en:'Subscription number'},hot:{n:'129',ar:'طوارئ الغاز',en:'Gas emergency'},ver:VER,
- acts:[{k:'aReading',u:'https://play.google.com/store/apps/details?id=com.natgas.natgascustomerapp',dar:'تطبيق ناتجاس',den:'NatGas app'},{k:'aBill',u:'https://play.google.com/store/apps/details?id=com.natgas.natgascustomerapp',dar:'تطبيق ناتجاس',den:'NatGas app'}]},
+ acts:[{k:'aSite',u:'https://www.natgas.com.eg/',d:'natgas.com.eg'}]},
 {id:'egyptgas',cat:'gas',ar:'غاز مصر',en:'Egypt Gas',domain:'egyptgas.com.eg',
  govs:['cairo','giza','alex','gharbia','dakahlia','qalyubia','menoufia','sharqia','ismailia','luxor','aswan'],
  need:{ar:'رقم الاشتراك',en:'Subscription number'},hot:{n:'19220',ar:'خدمة العملاء',en:'Customer service'},ver:VER,
@@ -1430,12 +1474,12 @@ function ad(a){return (state.lang==='ar'?(a.dar||a.d):(a.den||a.d))||'';}
 function aTarget(u){return /^https?:/i.test(u||'')?' target="_blank" rel="noopener"':'';}
 const INQ={
  aedc:{u:'https://alex.ahram.org.eg/Home/InvoiceDetails',d:'alex.ahram.org.eg',lbl:'inquiry',note:'readphone'},
- sdedc:{u:'https://sdedc.gov.eg/ar/SendReading',d:'sdedc.gov.eg',lbl:'aReading',note:'inqphone'},
- eehc:{u:'http://www.moee.gov.eg/test_new/serv2.aspx',d:'moee.gov.eg',lbl:'inquiry',note:'readphone'},
+ sdedc:{u:'https://sdedc.gov.eg/ar/SendReading',d:'sdedc.gov.eg',lbl:'aReading',note:'site'},
+ eehc:{u:'https://eservices.eehc.gov.eg/',d:'eservices.eehc.gov.eg',lbl:'inquiry',note:'site'},
  alexwater:{u:'https://dsp.hcww.com.eg/',d:'dsp.hcww.com.eg',lbl:'inquiry',note:'site'},
  hcww:{u:'https://dsp.hcww.com.eg/',d:'dsp.hcww.com.eg',lbl:'inquiry',note:'site'},
  petrotrade:{u:'https://www.petrotrade.com.eg/billing/billq.aspx',d:'petrotrade.com.eg',lbl:'inquiry',note:'readphone'},
- natgas:{u:'https://play.google.com/store/apps/details?id=com.natgas.natgascustomerapp',d:'',lbl:'inquiry',note:'app'},
+ natgas:{u:'https://www.natgas.com.eg/',d:'natgas.com.eg',lbl:'inquiry',note:'site'},
  egyptgas:{u:'https://www.egyptgas.com.eg/',d:'egyptgas.com.eg',lbl:'inquiry',note:'allphone'},
  towngas:{u:'https://towngas.com.eg/',d:'towngas.com.eg',lbl:'inquiry',note:'allphone'},
  moderngas:{u:'https://moderngas.com.eg/',d:'moderngas.com.eg',lbl:'inquiry',note:'allphone',num:'0223494789'},
@@ -1444,7 +1488,7 @@ const INQ={
 function inqBtn(c){
   const q=INQ[c.id]; if(!q) return '';
   const icon=q.lbl==='aReading'?'read':'bill';
-  const sub=q.d?('<small dir="ltr">'+q.d+'</small>'):'<small></small>';
+  const sub=(q.d?('<small dir="ltr">'+q.d+'</small>'):'<small></small>')+'<small class="extlbl">'+t('extBadge')+'</small>';
   return '<a class="dbtn solo prim" href="'+q.u+'"'+aTarget(q.u)+'>'+
     '<span class="di">'+ic(icon,17)+'</span>'+
     '<span class="dwrap"><b>'+t(q.lbl)+'</b>'+sub+'</span>'+
@@ -1584,7 +1628,7 @@ function showCompany(id){
   const acts=(c.acts||[]).filter(a=>a&&a.u);
   const row=a=>'<a class="act" href="'+a.u+'"'+aTarget(a.u)+'>'+
     '<div class="well '+CATS[c.cat].c+'">'+ic(ICO[a.k]||'site',18)+'</div>'+
-    '<div><b>'+t(a.k)+'</b><small>'+ad(a)+'</small></div>'+
+    '<div><b>'+t(a.k)+'</b><small>'+ad(a)+'</small>'+(/^https?:/i.test(a.u||'')?'<small class="extlbl">'+t('extBadge')+'</small>':'')+'</div>'+
     '<div class="go">'+ic('arrow',18)+'</div></a>';
   let html='';
   if(acts.length) html+='<div class="card"><h3>'+t('companySub')+'</h3>'+acts.map(row).join('')+'</div>';
@@ -1836,6 +1880,42 @@ renderBills();renderPrayer();renderRoute();
 })();
 setInterval(()=>{if(!document.getElementById('scr-pray').classList.contains('hide'))renderPrayer();},30000);
 if(!window.Pi){const b=document.getElementById('piBtn');if(b)b.style.opacity='.9';}
+if(!/PiBrowser|Pi Browser/i.test(navigator.userAgent||'')) setGateMsg('errNoPi','');
+
+/* ================= external link hand-off ================= */
+/* Every link that leaves the app goes through one confirmation, so the hand-off to a
+   company's own site is deliberate and explained instead of a hidden redirect. */
+let _extConfirmed=false, _extPending=null;
+function extHostOf(u){try{return new URL(u,location.href).host;}catch(e){return u;}}
+function extAsk(u){
+  return new Promise(function(res){
+    const sh=document.getElementById('extSheet');
+    document.getElementById('extHost').textContent=extHostOf(u);
+    document.getElementById('extWarn').classList.toggle('hide',!/^http:/i.test(u||''));
+    sh.classList.remove('hide');
+    const go=document.getElementById('extGo'), no=document.getElementById('extNo');
+    const close=function(v){sh.classList.add('hide');go.onclick=null;no.onclick=null;res(v);};
+    go.onclick=function(){close(true);};
+    no.onclick=function(){close(false);};
+  });
+}
+document.addEventListener('click',function(ev){
+  const a=ev.target&&ev.target.closest?ev.target.closest('a[href]'):null;
+  if(!a) return;
+  const href=a.getAttribute('href')||'';
+  if(!/^https?:/i.test(href)) return;
+  let same=false;
+  try{ same=new URL(href,location.href).origin===location.origin; }catch(e){}
+  if(same||_extConfirmed) return;
+  ev.preventDefault();
+  _extPending=a;
+  extAsk(href).then(function(ok){
+    if(!ok||!_extPending) return;
+    _extConfirmed=true;
+    const target=_extPending; _extPending=null;
+    target.click();
+  });
+},true);
 </script>
 <script type="text/plain" id="pdfLibSrc">
 /**

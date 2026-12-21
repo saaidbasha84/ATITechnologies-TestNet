@@ -3,33 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>شروط الاستخدام | ATI Technologies</title>
+<meta name="theme-color" content="#1A130F">
+<title data-i18n="title">شروط الاستخدام | ATI Technologies</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#f2f8f7;--card:#fff;--line:#dcebe8;--ink:#0c1b1a;--muted:#5d6f6d;
-        --teal-800:#074741;--teal-700:#0d6b63;--teal-500:#17a398;--teal-100:#d6f1ee;--teal-50:#eefaf8}
+  :root{--ground:#1A130F;--ground-2:#120D0A;--surface:#271D17;--surface-2:#362921;
+        --line:#4D3C31;--ink:#FAF5F0;--muted:#B8A89E;--faint:#8E7E74;
+        --accent:#FF5A1F;--accent-soft:#FF8A5C;--accent-tint:rgba(255,90,31,.12);
+        --accent-line:rgba(255,90,31,.42);--on-accent:#1A130F}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo",system-ui,sans-serif;line-height:1.95}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:"Cairo",system-ui,sans-serif;
+        line-height:1.95;-webkit-font-smoothing:antialiased}
   .wrap{max-width:720px;margin:0 auto;padding:26px 18px 70px}
   header{display:flex;align-items:center;gap:10px;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:26px}
   .mark{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
-        background:linear-gradient(150deg,var(--teal-500),var(--teal-700));flex:none}
-  .mark svg{width:19px;height:19px;stroke:#fff}
-  .brand{font-size:19px;font-weight:800;color:var(--teal-700);letter-spacing:.3px}
-  h1{font-size:23px;margin:0 0 6px;line-height:1.5}
+        background:linear-gradient(150deg,var(--accent),#B33A0E);flex:none}
+  .mark svg{width:19px;height:19px;stroke:var(--on-accent)}
+  .brand{font-size:19px;font-weight:800;color:var(--ink);letter-spacing:.3px}
+  .langsw{margin-inline-start:auto;display:flex;align-items:center;gap:4px;border:1px solid var(--line);
+        background:var(--surface-2);border-radius:10px;padding:3px}
+  .langsw button{border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;
+        padding:3px 10px;border-radius:8px;cursor:pointer;line-height:1.5}
+  .langsw button.on{color:var(--accent);background:var(--accent-tint);box-shadow:inset 0 0 0 1px var(--accent-line)}
+  h1{font-size:23px;margin:0 0 6px;line-height:1.5;color:var(--ink)}
   .upd{font-size:12.5px;color:var(--muted);margin:0 0 26px}
-  h2{font-size:16px;color:var(--teal-700);margin:26px 0 8px;font-weight:700}
-  p,li{font-size:14.5px;color:#2c3b39}
+  h2{font-size:16px;color:var(--accent-soft);margin:26px 0 8px;font-weight:700}
+  p,li{font-size:14.5px;color:#EFE6DF}
   ul{padding-inline-start:20px;margin:8px 0}
   li{margin:5px 0}
-  a{color:var(--teal-700)}
-  .note{background:var(--teal-50);border:1px solid var(--teal-100);border-radius:14px;padding:14px 16px;margin:0 0 22px}
-  .note p{margin:0;font-size:13.5px;color:var(--teal-800)}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:22px}
+  li b{color:var(--ink)}
+  a{color:var(--accent)}
+  .note{background:var(--accent-tint);border:1px solid var(--accent-line);border-radius:14px;padding:14px 16px;margin:0 0 22px}
+  .note p{margin:0;font-size:13.5px;color:var(--ink)}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:22px}
   .card p{margin:0;font-size:13.5px;color:var(--muted)}
   footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);text-align:center}
+  footer p{margin:4px 0;font-size:12px;color:var(--faint)}
+  .fnav{margin-top:10px;font-size:12.5px}
+  .fnav a{margin:0 6px;color:var(--accent)}
 </style>
 </head>
 <body>
@@ -37,60 +50,155 @@
   <header>
     <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h7"/></svg></span>
     <span class="brand">ATI Technologies</span>
+    <div class="langsw" role="group" aria-label="اللغة / Language">
+      <button type="button" data-l="ar" class="on" onclick="setLang('ar')">ع</button>
+      <button type="button" data-l="en" onclick="setLang('en')">EN</button>
+    </div>
   </header>
-  <h1>شروط الاستخدام</h1>
-  <p class="upd">آخر تحديث: 21 ديسمبر 2026</p>
+  <h1 data-i18n="h1">شروط الاستخدام</h1>
+  <p class="upd" data-i18n="upd">آخر تحديث: 21 ديسمبر 2026</p>
 
-  <div class="note"><p>ATI Technologies تطبيق مجاني بالكامل. مفيش اشتراك ومفيش دفع ومفيش مشتريات جوه التطبيق.</p></div>
-  <p>الصفحة دي بتشرح شروط استخدام التطبيق. لما تستخدمه، يبقى انت موافق على اللي مكتوب هنا.</p>
+  <div class="note"><p data-i18n="note">ATI Technologies تطبيق مجاني بالكامل. مفيش اشتراك ومفيش دفع ومفيش مشتريات جوه التطبيق.</p></div>
+  <p data-i18n="intro">الصفحة دي بتشرح شروط استخدام التطبيق. لما تستخدمه، يبقى انت موافق على اللي مكتوب هنا.</p>
 
-  <h2>الخدمة</h2>
+  <h2 data-i18n="h_service">الخدمة</h2>
   <ul>
-    <li>ATI Technologies صندوق أدوات: ضغط الصور لحجم معين، تحويل نص إلى PDF، فرانكو وعربي، ترجمة، مواقيت الصلاة، واختصارات لمواقع الفواتير الرسمية.</li>
-    <li>الأدوات بتشتغل جوه الصفحة على تليفونك. مفيش حساب ومفيش رفع ملفات.</li>
-    <li>التطبيق بيتطور باستمرار وأدوات جديدة بتتضاف. أي أداة مكتوب عليها «قريبًا» لسه مش متاحة.</li>
+    <li data-i18n="s1">ATI Technologies صندوق أدوات: ضغط الصور لحجم معين، تحويل نص إلى PDF، فرانكو وعربي، ترجمة، مواقيت الصلاة، قراءة نص من ملف PDF، واختصارات لمواقع الفواتير الرسمية.</li>
+    <li data-i18n="s2">الأدوات بتشتغل جوه الصفحة على تليفونك، ومفيش رفع ملفات. الدخول بحساب Pi جوه Pi Browser، واسم المستخدم بيتعرض جوه التطبيق وبيتخزن على جهازك عشان يفتكر إنك دخلت.</li>
+    <li data-i18n="s3">التطبيق بيتطور باستمرار وأدوات جديدة بتتضاف مع الوقت.</li>
   </ul>
 
-  <h2>الأسعار</h2>
+  <h2 data-i18n="h_price">الأسعار</h2>
   <ul>
-    <li>التطبيق مجاني. مفيش أي رسوم ولا اشتراك ولا دفعة جوه التطبيق.</li>
+    <li data-i18n="p1">التطبيق مجاني. مفيش أي رسوم ولا اشتراك ولا دفعة جوه التطبيق.</li>
   </ul>
 
-  <h2>الضمان</h2>
+  <h2 data-i18n="h_warranty">الضمان</h2>
   <ul>
-    <li>الأدوات بتتقدم كما هي. بنحاول تكون دقيقة، بس النتيجة مسؤوليتك تتأكد منها قبل ما تعتمد عليها.</li>
-    <li>مثال: الصورة المضغوطة راجع حجمها قبل ما ترفعها في استمارة رسمية، وملف PDF راجع شكله قبل ما تسلّمه.</li>
-    <li>مواقيت الصلاة محسوبة بطريقة الهيئة المصرية العامة للمساحة وبتتظبط على توقيت تليفونك، فلو التوقيت عندك غلط المواقيت هتتأثر.</li>
+    <li data-i18n="w1">الأدوات بتتقدم كما هي. بنحاول تكون دقيقة، بس النتيجة مسؤوليتك تتأكد منها قبل ما تعتمد عليها.</li>
+    <li data-i18n="w2">مثال: الصورة المضغوطة راجع حجمها قبل ما ترفعها في استمارة رسمية، وملف PDF راجع شكله قبل ما تسلّمه.</li>
+    <li data-i18n="w3">مواقيت الصلاة محسوبة بطريقة الهيئة المصرية العامة للمساحة وبتتظبط على توقيت تليفونك، فلو التوقيت عندك غلط المواقيت هتتأثر.</li>
   </ul>
 
-  <h2>المسؤولية</h2>
+  <h2 data-i18n="h_liab">المسؤولية</h2>
   <ul>
-    <li>التطبيق مش مسؤول عن أي خسارة ناتجة عن الاعتماد على نتيجة أداة من غير مراجعة.</li>
-    <li>أداة الفواتير بتفتح مواقع الشركات الرسمية بس. التطبيق مش بيقرأ فاتورتك ولا بيدفعها ولا بيتابعها.</li>
-    <li>الترجمة بتتم بخدمة خارجية على النت، وجودتها مسؤولية الخدمة دي.</li>
+    <li data-i18n="l1">التطبيق مش مسؤول عن أي خسارة ناتجة عن الاعتماد على نتيجة أداة من غير مراجعة.</li>
+    <li data-i18n="l2">أداة الفواتير بتفتح لك الموقع الرسمي لشركة الكهرباء أو المياه أو الغاز في تاب جديد بس. التطبيق مش بيقرا فاتورتك ولا بيدفعها ولا بيتابعها، ومش بيطلب منك رقم العداد.</li>
+    <li data-i18n="l3">المواقع اللي التطبيق بيفتحها مواقع طرف تالت وليها شروطها وسياسات الخصوصية الخاصة بيها. إحنا مش مسؤولين عن محتواها ولا عن توفرها ولا عن دقة أي بيانات فيها.</li>
+    <li data-i18n="l4">الترجمة بتتم بخدمة خارجية على النت (MyMemory)، وجودتها مسؤولية الخدمة دي.</li>
   </ul>
 
-  <h2>الدفع</h2>
+  <h2 data-i18n="h_pay">الدفع</h2>
   <ul>
-    <li>مفيش دفع. التطبيق مش بياخد فلوس ولا Pi ولا أي عملة، ومش بيطلب أي بيانات دفع.</li>
+    <li data-i18n="pay1">مفيش دفع. التطبيق مش بياخد فلوس ولا Pi ولا أي عملة، ومش بيطلب أي بيانات دفع.</li>
   </ul>
 
-  <h2>استخدام التطبيق</h2>
+  <h2 data-i18n="h_use">استخدام التطبيق</h2>
   <ul>
-    <li>استخدم التطبيق في الأغراض المشروعة بس.</li>
-    <li>متحاولش تعطّل التطبيق أو تعبث بملفاته.</li>
-    <li>لو دخلت بحساب Pi، اسم المستخدم بيظهر لك جوه التطبيق بس.</li>
+    <li data-i18n="u1">استخدم التطبيق في الأغراض المشروعة بس.</li>
+    <li data-i18n="u2">متحاولش تعطّل التطبيق أو تعبث بملفاته.</li>
+    <li data-i18n="u3">لو دخلت بحساب Pi، اسم المستخدم بيظهر لك جوه التطبيق وبيتخزن على جهازك، ومش بيتبعت لأي مكان.</li>
   </ul>
 
-  <h2>التعديلات</h2>
+  <h2 data-i18n="h_brand">الاستقلال والعلامات التجارية</h2>
   <ul>
-    <li>ممكن نحدّث التطبيق والشروط دي مع الوقت. تاريخ آخر تحديث مكتوب فوق في الصفحة.</li>
-    <li>استخدامك للتطبيق بعد التحديث معناه إنك موافق على النسخة الجديدة.</li>
+    <li data-i18n="b1">ATI Technologies تطبيق مستقل، مش تابع لشبكة Pi Network ولا لشركة Pi Community Company، ومش مدعوم منها.</li>
+    <li data-i18n="b2">Pi ™ و Pi Network ™ علامات تجارية لشركة Pi Community Company. ذكرنا للاسم هنا للتعريف بس إن التطبيق شغّال على شبكة Pi.</li>
   </ul>
 
-  <div class="card"><p>أي سؤال عن الشروط، تقدر تسأل من خلال صفحة التطبيق على شبكة Pi.</p></div>
+  <h2 data-i18n="h_edit">التعديلات</h2>
+  <ul>
+    <li data-i18n="e1">ممكن نحدّث التطبيق والشروط دي مع الوقت. تاريخ آخر تحديث مكتوب فوق في الصفحة.</li>
+    <li data-i18n="e2">استخدامك للتطبيق بعد التحديث معناه إنك موافق على النسخة الجديدة.</li>
+  </ul>
 
-  <footer>© 2026 ATI Technologies — صندوق أدوات رقمي على شبكة Pi</footer>
+  <div class="card"><p data-i18n="contact">أي سؤال عن الشروط، تقدر تسأل من خلال صفحة التطبيق على شبكة Pi.</p></div>
+
+  <footer>
+    <div data-i18n="copy">© 2026 ATI Technologies — صندوق أدوات رقمي على شبكة Pi</div>
+    <div class="fnav"><a href="privacy.html" data-i18n="privacylink">سياسة الخصوصية</a></div>
+    <p data-i18n="tmn">Pi ™ علامة تجارية لشركة Pi Community Company. ATI Technologies تطبيق مستقل غير تابع لشبكة Pi.</p>
+  </footer>
 </div>
+<script>
+const L={
+ ar:{title:"شروط الاستخدام | ATI Technologies",h1:"شروط الاستخدام",upd:"آخر تحديث: 21 ديسمبر 2026",
+ note:"ATI Technologies تطبيق مجاني بالكامل. مفيش اشتراك ومفيش دفع ومفيش مشتريات جوه التطبيق.",
+ intro:"الصفحة دي بتشرح شروط استخدام التطبيق. لما تستخدمه، يبقى انت موافق على اللي مكتوب هنا.",
+ h_service:"الخدمة",
+ s1:"ATI Technologies صندوق أدوات: ضغط الصور لحجم معين، تحويل نص إلى PDF، فرانكو وعربي، ترجمة، مواقيت الصلاة، قراءة نص من ملف PDF، واختصارات لمواقع الفواتير الرسمية.",
+ s2:"الأدوات بتشتغل جوه الصفحة على تليفونك، ومفيش رفع ملفات. الدخول بحساب Pi جوه Pi Browser، واسم المستخدم بيتعرض جوه التطبيق وبيتخزن على جهازك عشان يفتكر إنك دخلت.",
+ s3:"التطبيق بيتطور باستمرار وأدوات جديدة بتتضاف مع الوقت.",
+ h_price:"الأسعار",p1:"التطبيق مجاني. مفيش أي رسوم ولا اشتراك ولا دفعة جوه التطبيق.",
+ h_warranty:"الضمان",
+ w1:"الأدوات بتتقدم كما هي. بنحاول تكون دقيقة، بس النتيجة مسؤوليتك تتأكد منها قبل ما تعتمد عليها.",
+ w2:"مثال: الصورة المضغوطة راجع حجمها قبل ما ترفعها في استمارة رسمية، وملف PDF راجع شكله قبل ما تسلّمه.",
+ w3:"مواقيت الصلاة محسوبة بطريقة الهيئة المصرية العامة للمساحة وبتتظبط على توقيت تليفونك، فلو التوقيت عندك غلط المواقيت هتتأثر.",
+ h_liab:"المسؤولية",
+ l1:"التطبيق مش مسؤول عن أي خسارة ناتجة عن الاعتماد على نتيجة أداة من غير مراجعة.",
+ l2:"أداة الفواتير بتفتح لك الموقع الرسمي لشركة الكهرباء أو المياه أو الغاز في تاب جديد بس. التطبيق مش بيقرا فاتورتك ولا بيدفعها ولا بيتابعها، ومش بيطلب منك رقم العداد.",
+ l3:"المواقع اللي التطبيق بيفتحها مواقع طرف تالت وليها شروطها وسياسات الخصوصية الخاصة بيها. إحنا مش مسؤولين عن محتواها ولا عن توفرها ولا عن دقة أي بيانات فيها.",
+ l4:"الترجمة بتتم بخدمة خارجية على النت (MyMemory)، وجودتها مسؤولية الخدمة دي.",
+ h_pay:"الدفع",pay1:"مفيش دفع. التطبيق مش بياخد فلوس ولا Pi ولا أي عملة، ومش بيطلب أي بيانات دفع.",
+ h_use:"استخدام التطبيق",
+ u1:"استخدم التطبيق في الأغراض المشروعة بس.",
+ u2:"متحاولش تعطّل التطبيق أو تعبث بملفاته.",
+ u3:"لو دخلت بحساب Pi، اسم المستخدم بيظهر لك جوه التطبيق وبيتخزن على جهازك، ومش بيتبعت لأي مكان.",
+ h_brand:"الاستقلال والعلامات التجارية",
+ b1:"ATI Technologies تطبيق مستقل، مش تابع لشبكة Pi Network ولا لشركة Pi Community Company، ومش مدعوم منها.",
+ b2:"Pi ™ و Pi Network ™ علامات تجارية لشركة Pi Community Company. ذكرنا للاسم هنا للتعريف بس إن التطبيق شغّال على شبكة Pi.",
+ h_edit:"التعديلات",
+ e1:"ممكن نحدّث التطبيق والشروط دي مع الوقت. تاريخ آخر تحديث مكتوب فوق في الصفحة.",
+ e2:"استخدامك للتطبيق بعد التحديث معناه إنك موافق على النسخة الجديدة.",
+ contact:"أي سؤال عن الشروط، تقدر تسأل من خلال صفحة التطبيق على شبكة Pi.",
+ copy:"© 2026 ATI Technologies — صندوق أدوات رقمي على شبكة Pi",
+ privacylink:"سياسة الخصوصية",
+ tmn:"Pi ™ علامة تجارية لشركة Pi Community Company. ATI Technologies تطبيق مستقل غير تابع لشبكة Pi."},
+ en:{title:"Terms of Use | ATI Technologies",h1:"Terms of Use",upd:"Last updated: 21 December 2026",
+ note:"ATI Technologies is completely free. There is no subscription, no payment and no in-app purchase.",
+ intro:"This page explains the terms for using the app. By using it, you agree to what is written here.",
+ h_service:"The service",
+ s1:"ATI Technologies is a toolbox: compress an image to a target size, turn text into a PDF, franco and Arabic conversion, translation, prayer times, reading text out of a PDF file, and shortcuts to the official bills websites.",
+ s2:"The tools run inside the page on your phone, and no file is uploaded. Sign-in happens with a Pi account inside Pi Browser; the username is shown in the app and stored on your device so it remembers that you signed in.",
+ s3:"The app keeps developing and new tools are added over time.",
+ h_price:"Pricing",p1:"The app is free. No fees, no subscription and no in-app payment.",
+ h_warranty:"Warranty",
+ w1:"The tools are provided as they are. We try to be accurate, but checking the result before you rely on it is your responsibility.",
+ w2:"For example: check the size of a compressed photo before you upload it to an official form, and check how a PDF looks before you submit it.",
+ w3:"Prayer times are calculated with the Egyptian General Authority of Survey method and aligned to your phone clock, so if your clock is wrong the times are affected.",
+ h_liab:"Liability",
+ l1:"The app is not responsible for any loss that comes from relying on a tool's result without checking it.",
+ l2:"The bills tool only opens the official website of the electricity, water or gas company in a new tab. The app does not read your bill, does not pay it and does not track it, and never asks for your meter number.",
+ l3:"The sites the app opens are third-party sites with their own terms and privacy policies. We are not responsible for their content, their availability or the accuracy of any data on them.",
+ l4:"Translation is done by an external service on the internet (MyMemory), and its quality is that service's responsibility.",
+ h_pay:"Payment",pay1:"There is no payment. The app takes no money, no Pi and no other currency, and never asks for any payment details.",
+ h_use:"Using the app",
+ u1:"Use the app for lawful purposes only.",
+ u2:"Do not try to break the app or tamper with its files.",
+ u3:"If you sign in with a Pi account, your username is shown inside the app and stored on your device, and is never sent anywhere.",
+ h_brand:"Independence and trademarks",
+ b1:"ATI Technologies is an independent app. It is not affiliated with Pi Network or Pi Community Company, and is not endorsed by them.",
+ b2:"Pi ™ and Pi Network ™ are trademarks of Pi Community Company. We mention the name only to say that this app works on the Pi Network.",
+ h_edit:"Changes",
+ e1:"We may update the app and these terms over time. The last-updated date is at the top of the page.",
+ e2:"Using the app after an update means you accept the new version.",
+ contact:"If you have a question about these terms, you can ask through the app's page on the Pi Network.",
+ copy:"© 2026 ATI Technologies — a digital toolbox on the Pi Network",
+ privacylink:"Privacy Policy",
+ tmn:"Pi ™ is a trademark of Pi Community Company. ATI Technologies is an independent app, not affiliated with Pi Network."}};
+let lang='ar';
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(function(el){
+    var k=el.getAttribute('data-i18n');
+    if(L[lang][k]!=null) el.innerHTML=L[lang][k];
+  });
+  document.title=L[lang].title;
+  document.querySelectorAll('.langsw button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-l')===lang);});
+}
+function setLang(l){lang=(l==='en')?'en':'ar';applyLang();}
+applyLang();
+</script>
 </body>
 </html>
