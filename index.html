@@ -47,6 +47,7 @@ box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35)}
 .cat-t.elec .ci,.cat-t.water .ci,.cat-t.gas .ci,.cat-t.san .ci{background:rgba(255,255,255,.05);color:var(--muted)}
 .co-acts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
 .co-acts.one{grid-template-columns:1fr}
+.co-acts .dbtn.wide{grid-column:1/-1}
 .co-head{display:flex;align-items:center;gap:10px}
 .co-head .well{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}
 .co-name{flex:1;min-width:0}
@@ -310,6 +311,7 @@ box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35)}
 .cat-t.elec .ci,.cat-t.water .ci,.cat-t.gas .ci,.cat-t.san .ci{background:rgba(255,255,255,.05);color:var(--muted)}
 .co-acts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
 .co-acts.one{grid-template-columns:1fr}
+.co-acts .dbtn.wide{grid-column:1/-1}
 .co-head{display:flex;align-items:center;gap:10px}
 .co-head .well{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}
 .co-name{flex:1;min-width:0}
@@ -695,7 +697,7 @@ html[dir="rtl"] .go svg{transform:scaleX(-1)}
     <h4 data-i18n="govTitle">محافظتك إيه؟</h4>
     <p class="govp" data-i18n="govSub">بنعرض شركات محافظتك بس. الاختيار بيتخزن على جهازك، ومفيش أي سيرفر.</p>
     <div class="govgrid" id="govGrid"></div>
-    <button class="btn btn-line" style="width:100%;margin-top:12px" onclick="closeGov()" data-i18n="govSkip">كل المحافظات</button>
+    <button class="btn btn-line" style="width:100%;margin-top:12px" onclick="clearGov()" data-i18n="govSkip">كل المحافظات</button>
   </div>
 </div>
 
@@ -735,25 +737,21 @@ html[dir="rtl"] .go svg{transform:scaleX(-1)}
         <div class="well w-a"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/><path d="M12 3v11"/><path d="M8 7l4-4 4 4"/></svg></div>
         <b data-i18n="t1">ضغط الصور</b>
         <small data-i18n="t1s">صوّر ونزّل الصورة تحت الحجم المطلوب للاستمارة</small>
-        <span class="tag" data-i18n="ready">شغّال</span>
       </button>
       <button class="tool" onclick="openTool('pdf')">
         <div class="well w-b"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14h6M9 17h4"/></svg></div>
         <b data-i18n="t2">نص إلى PDF</b>
         <small data-i18n="t2s">اكتب أو الصق النص وطلّع منه PDF بخط عربي واضح</small>
-        <span class="tag" data-i18n="ready">شغّال</span>
       </button>
       <button class="tool" onclick="openTool('conv')">
         <div class="well w-c"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11l-3-3"/><path d="M20 17H9l3 3"/></svg></div>
         <b data-i18n="t3">المحوّل</b>
         <small data-i18n="t3s">فرانكو لعربي، عربي لفرانكو، وترجمة عربي وإنجليزي</small>
-        <span class="tag" data-i18n="ready">شغّال</span>
       </button>
       <button class="tool" onclick="openTool('pray')">
         <div class="well w-e"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21V9"/><path d="M12 9c0-3 2-5 5-5 0 3-2 5-5 5z"/><path d="M12 13c0-3-2-5-5-5 0 3 2 5 5 5z"/><path d="M5 21h14"/></svg></div>
         <b data-i18n="t4">مواقيت الصلاة</b>
         <small data-i18n="t4s">مواقيت اليوم والعدّاد للصلاة الجاية، بدون نت</small>
-        <span class="tag" data-i18n="ready">شغّال</span>
       </button>
       <div class="tool soon" aria-disabled="true">
         <div class="well w-b"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9 14l3 3 3-3"/></svg></div>
@@ -765,7 +763,6 @@ html[dir="rtl"] .go svg{transform:scaleX(-1)}
         <div class="well w-d"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div>
         <b data-i18n="t5">الفواتير</b>
         <small data-i18n="t5s">اختصارات لمواقع الكهرباء والمياه والغاز الرسمية</small>
-        <span class="tag" data-i18n="ready">شغّال</span>
       </button>
     </div>
     <div class="foot">
@@ -875,7 +872,7 @@ const I18N={
 ar:{gateSub:"صندوق أدوات رقمي: ملفاتك وصورك ومحوّلك ومواقيتك، كله في مكان واحد وبدون رفع لأي سيرفر.",
 signPi:"دخول بحساب Pi",guest:"دخول بدون حساب",gateNote:"جوه Pi Browser: دخول بحساب Pi. برّه: متابعة بدون حساب.",
 heroH:"صندوق أدواتك",heroP:"اختار أداة وابدأ. كل حاجة بتشتغل على تليفونك، والملفات مش بتطلع من الجهاز.",
-secTools:"الأدوات",ready:"شغّال",footNote:"الأدوات بتشتغل جوه الصفحة، والملفات مش بتترفع لأي سيرفر.",
+secTools:"الأدوات",footNote:"الأدوات بتشتغل جوه الصفحة، والملفات مش بتترفع لأي سيرفر.",
 t1:"ضغط الصور",t1s:"صوّر ونزّل الصورة تحت الحجم المطلوب للاستمارة",
 t2:"نص إلى PDF",t2s:"اكتب أو الصق النص وطلّع منه PDF بخط عربي واضح",
 t3:"المحوّل",t3s:"فرانكو لعربي، عربي لفرانكو، وترجمة عربي وإنجليزي",
@@ -906,7 +903,7 @@ convEmpty:"اكتب نص الأول.",translating:"بيترجم…",translateFai
 copied:"اتنسخ",nextPrayer:"الصلاة الجاية",remaining:"فاضل",
 billElec:"كهرباء الإسكندرية",billWater:"مياه الإسكندرية",billGas:"غاز مصر",billSewage:"الصرف الصحي بالإسكندرية",
 catElec:"الكهرباء",catWater:"المياه",catGas:"الغاز",catSan:"الصرف الصحي",
-aBill:"الاستعلام عن الفاتورة",aReading:"تسجيل قراءة العداد",aBranch:"حجز دور في الفرع",aService:"طلب خدمة",aSite:"الموقع الرسمي",aApp:"تطبيق الشركة",aCall:"الخط الساخن",
+aBill:"الاستعلام عن الفاتورة",aReading:"إدخال قراءة",aBranch:"حجز دور في الفرع",aService:"طلب خدمة",aSite:"الموقع الرسمي",aApp:"تطبيق الشركة",aCall:"الخط الساخن",
 noLink:"مفيش لينك رسمي متأكد منه لحد الآن.",companySub:"اختار اللي محتاجه",na:"مش متاح",
 accTitle:"حسابك",logout:"تسجيل الخروج",accCancel:"إلغاء",
 fajr:"الفجر",sunrise:"الشروق",dhuhr:"الظهر",asr:"العصر",maghrib:"المغرب",isha:"العشاء",
@@ -918,7 +915,7 @@ remHint:"التذكير على جهازك بس.",convEmptyState:"النتيجة 
 en:{gateSub:"A digital toolbox: your files, photos, converter and prayer times, in one place, with nothing uploaded to any server.",
 signPi:"Sign in with Pi",guest:"Continue without an account",gateNote:"Inside Pi Browser: Pi sign-in. Outside: continue without an account.",
 heroH:"Your toolbox",heroP:"Pick a tool and go. Everything runs on your phone, and files never leave the device.",
-secTools:"Tools",ready:"Working",footNote:"Tools run inside the page, and files are never uploaded anywhere.",
+secTools:"Tools",footNote:"Tools run inside the page, and files are never uploaded anywhere.",
 t1:"Image compression",t1s:"Shrink a photo under the size a form asks for",
 t2:"Text to PDF",t2s:"Type or paste text and get a clean Arabic PDF",
 t3:"Converter",t3s:"Franco to Arabic, Arabic to franco, and translation",
@@ -949,7 +946,7 @@ convEmpty:"Type some text first.",translating:"Translating…",translateFail:"Tr
 copied:"Copied",nextPrayer:"Next prayer",remaining:"in",
 billElec:"Alexandria Electricity",billWater:"Alexandria Water",billGas:"Egypt Gas",billSewage:"Alexandria Sanitation",
 catElec:"Electricity",catWater:"Water",catGas:"Gas",catSan:"Sanitation",
-aBill:"Check the bill",aReading:"Submit a meter reading",aBranch:"Book a branch slot",aService:"Request a service",aSite:"Official site",aApp:"Company app",aCall:"Hotline",
+aBill:"Bill inquiry",aReading:"Enter a reading",aBranch:"Book a branch slot",aService:"Request a service",aSite:"Official site",aApp:"Company app",aCall:"Hotline",
 noLink:"No verified official link yet.",companySub:"Pick what you need",na:"Not available",
 accTitle:"Your account",logout:"Log out",accCancel:"Cancel",
 fajr:"Fajr",sunrise:"Sunrise",dhuhr:"Dhuhr",asr:"Asr",maghrib:"Maghrib",isha:"Isha",
@@ -1006,7 +1003,6 @@ function enter(name,guest){
   document.getElementById('shell').classList.remove('hide');
   document.getElementById('userName').textContent=name;
   renderBills(); renderPrayer(); renderReminders();
-  if(!state.gov) setTimeout(openGov,420);
 }
 
 /* ================= navigation ================= */
@@ -1301,13 +1297,13 @@ const GOVLIST=[['alex','الإسكندرية','Alexandria'],['cairo','القاه
 const COMPANIES=[
 {id:'aedc',cat:'elec',ar:'كهرباء الإسكندرية',en:'Alexandria Electricity',domain:'aedc.gov.eg',govs:['alex'],
  need:{ar:'رقم المشترك',en:'Account number'},hot:{n:'121',ar:'خدمة العملاء',en:'Customer service'},ver:VER,
- acts:[{k:'aBill',u:'https://alex.ahram.org.eg/Home/InvoiceDetails',d:'alex.ahram.org.eg'},{k:'aSite',u:'https://aedc.gov.eg/',d:'aedc.gov.eg'}]},
+ acts:[{k:'aReading',u:'tel:121',dar:'الخط الساخن 121',den:'Hotline 121'},{k:'aBill',u:'https://alex.ahram.org.eg/Home/InvoiceDetails',d:'alex.ahram.org.eg'},{k:'aSite',u:'https://aedc.gov.eg/',d:'aedc.gov.eg'}]},
 {id:'sdedc',cat:'elec',ar:'كهرباء جنوب الدلتا',en:'South Delta Electricity',domain:'sdedc.gov.eg',govs:['gharbia','menoufia','qalyubia'],
  need:{ar:'رقم المشترك',en:'Account number'},hot:{n:'121',ar:'خدمة العملاء',en:'Customer service'},ver:VER,
  acts:[{k:'aReading',u:'https://sdedc.gov.eg/ar/SendReading',d:'sdedc.gov.eg'},{k:'aBill',u:'https://sdedc.gov.eg/ar/ElectricBill',d:'sdedc.gov.eg'}]},
 {id:'eehc',cat:'elec',ar:'كهرباء مصر القابضة',en:'Egypt Electricity Holding',domain:'eehc.gov.eg',govs:'all',
  need:{ar:'رقم المشترك',en:'Account number'},hot:{n:'121',ar:'شكاوى الكهرباء',en:'Electricity complaints'},ver:VER,
- acts:[{k:'aBill',u:'http://www.moee.gov.eg/test_new/serv2.aspx',d:'moee.gov.eg'},{k:'aSite',u:'https://www.eehc.gov.eg/eehcportal/',d:'eehc.gov.eg'}]},
+ acts:[{k:'aReading',u:'tel:121',dar:'الخط الساخن 121',den:'Hotline 121'},{k:'aBill',u:'http://www.moee.gov.eg/test_new/serv2.aspx',d:'moee.gov.eg'},{k:'aSite',u:'https://www.eehc.gov.eg/eehcportal/',d:'eehc.gov.eg'}]},
 {id:'alexwater',cat:'water',ar:'مياه الإسكندرية',en:'Alexandria Water',domain:'alexwater.com.eg',govs:['alex'],
  need:{ar:'رقم الاشتراك',en:'Subscription number'},hot:{n:'125',ar:'الخط الساخن',en:'Hotline'},ver:VER,
  acts:[{k:'aReading',u:'https://dsp.hcww.com.eg/reading',d:'dsp.hcww.com.eg'},{k:'aBill',u:'https://dsp.hcww.com.eg/bills',d:'dsp.hcww.com.eg'},{k:'aSite',u:'https://alexwater.com.eg/',d:'alexwater.com.eg'}]},
@@ -1316,23 +1312,23 @@ const COMPANIES=[
  acts:[{k:'aReading',u:'https://dsp.hcww.com.eg/reading',d:'dsp.hcww.com.eg'},{k:'aBill',u:'https://dsp.hcww.com.eg/bills',d:'dsp.hcww.com.eg'}]},
 {id:'petrotrade',cat:'gas',ar:'بتروتريد',en:'PetroTrade',domain:'petrotrade.com.eg',govs:'all',
  need:{ar:'رقم المشترك (16 رقم)',en:'Subscriber no. (16 digits)'},hot:{n:'17169',ar:'خدمة العملاء',en:'Customer service'},ver:VER,
- acts:[{k:'aBill',u:'https://www.petrotrade.com.eg/billing/billq.aspx',d:'petrotrade.com.eg'}]},
+ acts:[{k:'aReading',u:'tel:17169',dar:'خدمة العملاء 17169',den:'Customer service 17169'},{k:'aBill',u:'https://www.petrotrade.com.eg/billing/billq.aspx',d:'petrotrade.com.eg'}]},
 {id:'natgas',cat:'gas',ar:'ناتجاس',en:'NatGas',domain:'play.google.com',govs:'all',
  need:{ar:'رقم الاشتراك',en:'Subscription number'},hot:{n:'129',ar:'طوارئ الغاز',en:'Gas emergency'},ver:VER,
- acts:[{k:'aApp',u:'https://play.google.com/store/apps/details?id=com.natgas.natgascustomerapp',d:'Google Play'}]},
+ acts:[{k:'aReading',u:'https://play.google.com/store/apps/details?id=com.natgas.natgascustomerapp',dar:'تطبيق ناتجاس',den:'NatGas app'},{k:'aBill',u:'https://play.google.com/store/apps/details?id=com.natgas.natgascustomerapp',dar:'تطبيق ناتجاس',den:'NatGas app'}]},
 {id:'egyptgas',cat:'gas',ar:'غاز مصر',en:'Egypt Gas',domain:'egyptgas.com.eg',
  govs:['cairo','giza','alex','gharbia','dakahlia','qalyubia','menoufia','sharqia','ismailia','luxor','aswan'],
  need:{ar:'رقم الاشتراك',en:'Subscription number'},hot:{n:'19220',ar:'خدمة العملاء',en:'Customer service'},ver:VER,
- acts:[{k:'aBranch',u:'https://www.egyptgas.com.eg/Branches.aspx?BranchCity=Alexandria',d:'egyptgas.com.eg'},{k:'aSite',u:'https://www.egyptgas.com.eg/',d:'egyptgas.com.eg'}]},
+ acts:[{k:'aReading',u:'tel:19220',dar:'خدمة العملاء 19220',den:'Customer service 19220'},{k:'aBill',u:'tel:19220',dar:'خدمة العملاء 19220',den:'Customer service 19220'},{k:'aBranch',u:'https://www.egyptgas.com.eg/Branches.aspx?BranchCity=Alexandria',d:'egyptgas.com.eg'},{k:'aSite',u:'https://www.egyptgas.com.eg/',d:'egyptgas.com.eg'}]},
 {id:'towngas',cat:'gas',ar:'تاون جاس',en:'Town Gas',domain:'towngas.com.eg',govs:'all',
  need:{ar:'رقم الاشتراك',en:'Subscription number'},hot:{n:'19129',ar:'خدمة العملاء',en:'Customer service'},ver:VER,
- acts:[{k:'aSite',u:'https://towngas.com.eg/',d:'towngas.com.eg'}]},
+ acts:[{k:'aReading',u:'tel:19129',dar:'الكول سنتر 19129',den:'Call center 19129'},{k:'aBill',u:'tel:19129',dar:'الكول سنتر 19129',den:'Call center 19129'},{k:'aSite',u:'https://towngas.com.eg/',d:'towngas.com.eg'}]},
 {id:'moderngas',cat:'gas',ar:'مودرن جاس',en:'Modern Gas',domain:'moderngas.com.eg',govs:'all',
  need:{ar:'رقم الاشتراك',en:'Subscription number'},hot:{n:'129',ar:'طوارئ الغاز',en:'Gas emergency'},ver:VER,
- acts:[{k:'aSite',u:'https://moderngas.com.eg/',d:'moderngas.com.eg'}]},
+ acts:[{k:'aReading',u:'tel:0223494789',dar:'خدمة العملاء 0223494789',den:'Customer service 0223494789'},{k:'aBill',u:'tel:0223494789',dar:'خدمة العملاء 0223494789',den:'Customer service 0223494789'},{k:'aService',u:'https://moderngas.com.eg/CS_E_No/CS_E_NoPage',d:'moderngas.com.eg'},{k:'aSite',u:'https://moderngas.com.eg/',d:'moderngas.com.eg'}]},
 {id:'asdco',cat:'san',ar:'الصرف الصحي بالإسكندرية',en:'Alexandria Sanitation',domain:'asdcoeg.com',govs:['alex'],
  need:{ar:'رقم الاشتراك',en:'Subscription number'},hot:{n:'175',ar:'الخط الساخن',en:'Hotline'},ver:VER,
- acts:[{k:'aSite',u:'https://asdcoeg.com/',d:'asdcoeg.com'},{k:'aService',u:'https://asdcoeg.com/customer-services.html',d:'asdcoeg.com'}]}];
+ acts:[{k:'aReading',u:'tel:175',dar:'الخط الساخن 175',den:'Hotline 175'},{k:'aBill',u:'tel:175',dar:'الخط الساخن 175',den:'Hotline 175'},{k:'aSite',u:'https://asdcoeg.com/',d:'asdcoeg.com'},{k:'aService',u:'https://asdcoeg.com/customer-services.html',d:'asdcoeg.com'}]}];
 const ICONS={
  bill:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
  read:'<path d="M4 18V9M9 18V5M14 18v-6M19 18v-9"/><path d="M3 21h18"/>',
@@ -1352,11 +1348,13 @@ const ICONS={
  app:'<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/>'};
 function ic(name,size){return '<svg width="'+(size||18)+'" height="'+(size||18)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[name]||ICONS.site)+'</svg>';}
 function cname(c){return state.lang==='ar'?c.ar:c.en;}
+function ad(a){return (state.lang==='ar'?(a.dar||a.d):(a.den||a.d))||'';}
+function aTarget(u){return /^https?:/i.test(u||'')?' target="_blank" rel="noopener"':'';}
 function actBtn(a,wide){
   const icon=a.k==='aReading'?'read':a.k==='aBill'?'bill':a.k==='aApp'?'app':a.k==='aCall'?'call':a.k==='aBranch'?'branch':a.k==='aService'?'service':'site';
   const prim=(a.k==='aReading')?' prim':'';
-  return '<a class="dbtn'+prim+(wide?' wide':'')+'" href="'+a.u+'" target="_blank" rel="noopener">'+
-    '<span class="di">'+ic(icon,17)+'</span><b>'+t(a.k)+'</b><small>'+a.d+'</small></a>';
+  return '<a class="dbtn'+prim+(wide?' wide':'')+'" href="'+a.u+'"'+aTarget(a.u)+'>'+
+    '<span class="di">'+ic(icon,17)+'</span><b>'+t(a.k)+'</b><small>'+ad(a)+'</small></a>';
 }
 function govName(id){const g=GOVLIST.find(x=>x[0]===id);return g?(state.lang==='ar'?g[1]:g[2]):t('allGovs');}
 function serves(c){
@@ -1405,12 +1403,12 @@ function renderBills(){
     if(!list.length) return;
     html+='<div class="cat-t '+cat+'"><span class="ci">'+ic(cat,15)+'</span>'+t(CATS[cat].k)+'</div>';
     list.forEach(c=>{
-      const wide=c.acts.length===1;
+      const nA=c.acts.length, wide=nA===1;
       html+='<div class="co-card '+cat+'">'+
         '<div class="co-head"><div class="well">'+ic(cat,20)+'</div>'+
         '<div class="co-name"><b>'+cname(c)+'</b><small>'+c.domain+'</small>'+
         '<span class="need">'+t('needLbl')+': '+(state.lang==='ar'?c.need.ar:c.need.en)+'</span></div></div>'+
-        '<div class="co-acts'+(wide?' one':'')+'">'+c.acts.map(a=>actBtn(a,wide)).join('')+'</div>'+
+        '<div class="co-acts'+(wide?' one':'')+'">'+c.acts.map((a,i)=>actBtn(a,wide||(nA%2===1&&i===nA-1))).join('')+'</div>'+
         cardFoot(c)+'</div>';
     });
   });
@@ -1438,6 +1436,7 @@ function openGov(){
   document.getElementById('govSheet').classList.remove('hide');
 }
 function closeGov(){document.getElementById('govSheet').classList.add('hide');}
+function clearGov(){state.gov=null;try{localStorage.removeItem('ati_gov');}catch(e){}closeGov();renderBills();}
 function pickGov(id){
   state.gov=id; try{localStorage.setItem('ati_gov',id);}catch(e){}
   closeGov(); renderBills();
@@ -1453,9 +1452,9 @@ function showCompany(id){
   const body=document.getElementById('companyBody');
   const ICO={aReading:'read',aBill:'bill',aSite:'site',aBranch:'branch',aService:'service',aApp:'site',aCall:'call'};
   const acts=(c.acts||[]).filter(a=>a&&a.u);
-  const row=a=>'<a class="act" href="'+a.u+'" target="_blank" rel="noopener">'+
+  const row=a=>'<a class="act" href="'+a.u+'"'+aTarget(a.u)+'>'+
     '<div class="well '+CATS[c.cat].c+'">'+ic(ICO[a.k]||'site',18)+'</div>'+
-    '<div><b>'+t(a.k)+'</b><small>'+a.d+'</small></div>'+
+    '<div><b>'+t(a.k)+'</b><small>'+ad(a)+'</small></div>'+
     '<div class="go">'+ic('arrow',18)+'</div></a>';
   let html='';
   if(acts.length) html+='<div class="card"><h3>'+t('companySub')+'</h3>'+acts.map(row).join('')+'</div>';
