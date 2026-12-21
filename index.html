@@ -696,6 +696,22 @@ html[dir="rtl"] .go svg{transform:scaleX(-1)}
   margin-top:12px;font-size:13.5px;line-height:1.9;text-align:start}
 #pdfDrop.drop{outline:2px dashed var(--accent-soft);outline-offset:3px}
 @media(max-width:370px){#pdfOut2{font-size:12.5px;line-height:1.85}}
+.hotbox{display:flex;flex-direction:column;gap:8px}
+.hotrow{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.035);border:1px solid var(--line);
+  border-radius:12px;padding:10px 12px;text-decoration:none;color:var(--ink)}
+.hotrow:active{opacity:.75}
+.hico{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.05);color:var(--muted);flex:none}
+.hname{display:flex;flex-direction:column;line-height:1.3;min-width:0;flex:1}
+.hname b{font-size:12.5px;font-weight:700}
+.hname em{font-style:normal;font-size:10.5px;color:var(--muted)}
+.hnum{font-size:13.5px;font-weight:800;flex:none;letter-spacing:.3px}
+.card-note{font-size:10.5px;color:var(--muted);line-height:1.5;flex:1;min-width:0;margin-inline-end:auto}
+.co-card .dbtn.solo{display:flex;flex-direction:row;align-items:center;gap:10px;width:100%;margin-top:11px;padding:10px 12px}
+.co-card .dbtn.solo .di{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.05)}
+.co-card .dbtn.solo .dwrap{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:start}
+.co-card .dbtn.solo b{font-size:13.5px}
+.co-card .dbtn.solo small{margin:0}
+.co-card .dbtn.solo .go{flex:none;opacity:.55;display:grid;place-items:center}
 </style>
 </head>
 <body>
@@ -910,6 +926,7 @@ html[dir="rtl"] .go svg{transform:scaleX(-1)}
         <button class="govall" id="govAllBtn" onclick="toggleAllCo()"><span id="govAllTxt">—</span></button>
       </div>
       <div id="billList"></div>
+      <div id="hotList"></div>
       <div class="hint" data-i18n="billHint">دي صفحات الشركات الرسمية بس، مفيش حساب فواتير هنا. الفاتورة بتتسأل على موقع الشركة برقم العداد.</div>
     </section>
 
@@ -936,7 +953,7 @@ pdfH:"حوّل نص إلى PDF",pdfTitle:"عنوان الملف (اختياري)
 pdfHint:"PDF بيطلع بخط عربي واضح لأنه بيتكتب على صفحة مرسومة، والنص جوه الصفحة بيتقري بالعين مش بالبحث. عايز العكس؟ أداة PDF إلى نص بتقرا أي ملف.",
 m1:"فرانكو إلى عربي",m2:"عربي إلى فرانكو",m3:"إنجليزي إلى عربي",m4:"عربي إلى إنجليزي",
 convIn:"النص",convGo:"حوّل",convOutLbl:"النتيجة",copy:"انسخ النتيجة",
-convHint:"فرانكو وعربي بيشتغلوا بدون نت بقواعد وحروف. الترجمة عربي/إنجليزي محتاجة نت.",convPrivacy:"الترجمة الأونلاين (إنجليزي ↔ عربي) بتبعت النص لخدمة MyMemory على النت. متكتبش فيها أي حاجة خاصة أو سرية.",
+convHint:"فرانكو وعربي بيشتغلوا بدون نت بقواعد وحروف. الترجمة عربي/إنجليزي محتاجة نت.",convPrivacy:"الترجمة الأونلاين (إنجليزي ↔ عربي) بتبعت النص لخدمة MyMemory على النت. متكتبش فيها أي حاجة خاصة أو سرية.",inquiry:"الاستعلام",noteSite:"إدخال القراءة جوه موقع الشركة",noteApp:"الاستعلام وإدخال القراءة جوه التطبيق",noteReadPhone:"إدخال القراءة على الخط الساخن",noteInqPhone:"الاستعلام على الخط الساخن",noteAllPhone:"الاستعلام وإدخال القراءة على الخط الساخن",hotT:"الخطوط الساخنة",hotHint:"لو الموقع مش شغال أو محتاج تكلم حد. دي أرقام الشركات نفسها.",
 prayCity:"المدينة",prayHint:"الحساب بطريقة الهيئة المصرية العامة للمساحة (الفجر 19.5° والعشاء 17.5°)، وبيتظبط على توقيت التليفون.",
 billHint:"دي صفحات الشركات الرسمية بس، مفيش حساب فواتير هنا. الفاتورة بتتسأل على موقع الشركة برقم العداد.",
 ttlCompress:"ضغط الصور",subCompress:"صورة تحت الحجم المطلوب، من غير رفع",
@@ -979,7 +996,7 @@ pdfH:"Turn text into a PDF",pdfTitle:"File title (optional)",pdfText:"Text",pdfG
 pdfHint:"The PDF is rendered as a clean page image, so Arabic comes out correct. For the other direction, PDF to text reads any file.",
 m1:"Franco to Arabic",m2:"Arabic to franco",m3:"English to Arabic",m4:"Arabic to English",
 convIn:"Text",convGo:"Convert",convOutLbl:"Result",copy:"Copy result",
-convHint:"Franco and Arabic work offline with rule tables. Translation needs internet.",convPrivacy:"Online translation (English ↔ Arabic) sends your text to MyMemory on the internet. Do not type anything private or sensitive.",
+convHint:"Franco and Arabic work offline with rule tables. Translation needs internet.",convPrivacy:"Online translation (English ↔ Arabic) sends your text to MyMemory on the internet. Do not type anything private or sensitive.",inquiry:"Inquiry",noteSite:"Meter reading is inside the provider's site",noteApp:"Inquiry and reading entry are in the app",noteReadPhone:"Meter reading by hotline",noteInqPhone:"Inquiry by hotline",noteAllPhone:"Inquiry and meter reading by hotline",hotT:"Hotlines",hotHint:"If a site is down or you need to talk to someone. These are the companies' own numbers.",
 prayCity:"City",prayHint:"Egyptian General Authority method (Fajr 19.5°, Isha 17.5°), aligned to the phone clock.",
 billHint:"Official company sites only. No bill maths here; you check the bill on the company site with your meter number.",
 ttlCompress:"Image compression",subCompress:"Under the size you need, no upload",
@@ -1405,6 +1422,45 @@ function ic(name,size){return '<svg width="'+(size||18)+'" height="'+(size||18)+
 function cname(c){return state.lang==='ar'?c.ar:c.en;}
 function ad(a){return (state.lang==='ar'?(a.dar||a.d):(a.den||a.d))||'';}
 function aTarget(u){return /^https?:/i.test(u||'')?' target="_blank" rel="noopener"':'';}
+const INQ={
+ aedc:{u:'https://alex.ahram.org.eg/Home/InvoiceDetails',d:'alex.ahram.org.eg',lbl:'inquiry',note:'readphone'},
+ sdedc:{u:'https://sdedc.gov.eg/ar/SendReading',d:'sdedc.gov.eg',lbl:'aReading',note:'inqphone'},
+ eehc:{u:'http://www.moee.gov.eg/test_new/serv2.aspx',d:'moee.gov.eg',lbl:'inquiry',note:'readphone'},
+ alexwater:{u:'https://dsp.hcww.com.eg/',d:'dsp.hcww.com.eg',lbl:'inquiry',note:'site'},
+ hcww:{u:'https://dsp.hcww.com.eg/',d:'dsp.hcww.com.eg',lbl:'inquiry',note:'site'},
+ petrotrade:{u:'https://www.petrotrade.com.eg/billing/billq.aspx',d:'petrotrade.com.eg',lbl:'inquiry',note:'readphone'},
+ natgas:{u:'https://play.google.com/store/apps/details?id=com.natgas.natgascustomerapp',d:'',lbl:'inquiry',note:'app'},
+ egyptgas:{u:'https://www.egyptgas.com.eg/',d:'egyptgas.com.eg',lbl:'inquiry',note:'allphone'},
+ towngas:{u:'https://towngas.com.eg/',d:'towngas.com.eg',lbl:'inquiry',note:'allphone'},
+ moderngas:{u:'https://moderngas.com.eg/',d:'moderngas.com.eg',lbl:'inquiry',note:'allphone',num:'0223494789'},
+ asdco:{u:'https://asdcoeg.com/',d:'asdcoeg.com',lbl:'inquiry',note:'allphone'}
+};
+function inqBtn(c){
+  const q=INQ[c.id]; if(!q) return '';
+  const icon=q.lbl==='aReading'?'read':'bill';
+  const sub=q.d?('<small dir="ltr">'+q.d+'</small>'):'<small></small>';
+  return '<a class="dbtn solo prim" href="'+q.u+'"'+aTarget(q.u)+'>'+
+    '<span class="di">'+ic(icon,17)+'</span>'+
+    '<span class="dwrap"><b>'+t(q.lbl)+'</b>'+sub+'</span>'+
+    '<span class="go">'+ic('arrow',17)+'</span></a>';
+}
+function noteFor(c){
+  const q=INQ[c.id];
+  if(!q) return '';
+  if(q.note==='app') return t('noteApp');
+  const key=q.note==='site'?'noteSite':q.note==='readphone'?'noteReadPhone':q.note==='inqphone'?'noteInqPhone':'noteAllPhone';
+  if(q.note==='site') return t(key);
+  return t(key)+' <b dir="ltr" style="display:inline-block">'+(q.num||c.hot.n)+'</b>';
+}
+function renderHotlines(){
+  const box=document.getElementById('hotList'); if(!box) return;
+  box.innerHTML='<div class="section-t" style="margin-top:22px">'+t('hotT')+'</div>'+
+    '<div class="hint" style="margin:4px 2px 10px">'+t('hotHint')+'</div>'+
+    '<div class="hotbox">'+COMPANIES.map(c=>
+      '<a class="hotrow" href="tel:'+c.hot.n+'"><span class="hico">'+ic('call',14)+'</span>'+
+      '<span class="hname"><b>'+cname(c)+'</b><em>'+(state.lang==='ar'?c.hot.ar:c.hot.en)+'</em></span>'+
+      '<span class="hnum" dir="ltr">'+c.hot.n+'</span></a>').join('')+'</div>';
+}
 function actBtn(a,wide){
   const icon=a.k==='aReading'?'read':a.k==='aBill'?'bill':a.k==='aApp'?'app':a.k==='aCall'?'call':a.k==='aBranch'?'branch':a.k==='aService'?'service':'site';
   const prim=(a.k==='aReading')?' prim':'';
@@ -1434,7 +1490,7 @@ function cardFoot(c){
   const r=remDays();
   const on=!!r[c.id];
   return '<div class="card-foot">'+
-    '<a class="hot" href="tel:'+c.hot.n+'">'+ic('call',13)+'<span dir="ltr">'+c.hot.n+'</span><em>'+(state.lang==='ar'?c.hot.ar:c.hot.en)+'</em></a>'+
+    '<span class="card-note">'+noteFor(c)+'</span>'+
     '<button class="icobtn'+(on?' on':'')+'" onclick="toggleRem(\''+c.id+'\',event)" title="'+t('remTitle')+'" aria-label="'+t('remTitle')+'">'+ic('bell',14)+'</button>'+
   '</div>';
 }
@@ -1458,12 +1514,11 @@ function renderBills(){
     if(!list.length) return;
     html+='<div class="cat-t '+cat+'"><span class="ci">'+ic(cat,15)+'</span>'+t(CATS[cat].k)+'</div>';
     list.forEach(c=>{
-      const nA=c.acts.length, wide=nA===1;
       html+='<div class="co-card '+cat+'">'+
         '<div class="co-head"><div class="well">'+ic(cat,20)+'</div>'+
         '<div class="co-name"><b>'+cname(c)+'</b><small>'+c.domain+'</small>'+
         '<span class="need">'+t('needLbl')+': '+(state.lang==='ar'?c.need.ar:c.need.en)+'</span></div></div>'+
-        '<div class="co-acts'+(wide?' one':'')+'">'+c.acts.map((a,i)=>actBtn(a,wide||(nA%2===1&&i===nA-1))).join('')+'</div>'+
+        inqBtn(c)+
         cardFoot(c)+'</div>';
     });
   });
@@ -1471,6 +1526,7 @@ function renderBills(){
   if(hidden) html+='<button class="morebtn" onclick="toggleAllCo()">'+t('allCos')+' ('+hidden+')</button>';
   if(!html) html='<div class="empty">'+t('noGovCos')+'</div>';
   box.innerHTML=html;
+  renderHotlines();
 }
 function renderReminders(){
   const el=document.getElementById('remBanner'); if(!el)return;
