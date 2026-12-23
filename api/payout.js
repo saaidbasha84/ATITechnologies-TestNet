@@ -22,8 +22,6 @@ const U = require("./_util");
 const BUILD = "ati-payout-2026-12-23";
 const MAX_AMOUNT = 100;
 const TESTNET_NAME = "Pi Testnet";
-/* بنمنع هوست المين نت بالاسم بس. ممنوع نمنع *.pinet.com:
-   تطبيق التيست نفسه بيشتغل على دومين pinet.com، والقفل ده كان بيرفضه. */
 const MAINNET_HOST = /mainnet/i;
 const PI_BASE = "https://api.minepi.com/v2";
 
@@ -78,10 +76,27 @@ function guard(req) {
   return { ok: true, host: host };
 }
 
+/* pi-backend 0.1.3 بتصدّر dist/index.js بـ exports.default بس،
+   فـ require بيرجّع {default: PiNetwork} مش الكلاس نفسه. بنقبل الشكلين
+   عشان الملف يشتغل سواء الحزمة اتحمّلت كده أو كده. */
+function pickPiCtor(m) {
+  if (typeof m === "function") return m;
+  if (m && typeof m.default === "function") return m.default;
+  if (m && typeof m.PiNetwork === "function") return m.PiNetwork;
+  return null;
+}
+
+function pickStellar(m) {
+  if (m && m.Keypair) return m;
+  if (m && m.default && m.default.Keypair) return m.default;
+  return m;
+}
+
 function defaultPi() {
-  const piBackend = require("pi-backend");
-  const PiNetwork = piBackend && piBackend.default ? piBackend.default : piBackend;
-  const StellarSdk = require("stellar-sdk");
+  const PiNetwork = pickPiCtor(require("pi-backend"));
+  if (!PiNetwork) throw new Error("pi_backend_unavailable");
+  const StellarSdk = pickStellar(require("stellar-sdk"));
+  if (!StellarSdk || !StellarSdk.Keypair) throw new Error("stellar_sdk_unavailable");
   const pi = new PiNetwork(keyValue(), seedValue());
   return { pi: pi, StellarSdk: StellarSdk };
 }
@@ -288,6 +303,8 @@ module.exports.__internal = {
   piMe: piMe,
   tokenFrom: tokenFrom,
   safeMsg: safeMsg,
+  pickPiCtor: pickPiCtor,
+  pickStellar: pickStellar,
   TESTNET_NAME: TESTNET_NAME,
   MAX_AMOUNT: MAX_AMOUNT
 };
