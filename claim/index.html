@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>استلم 1 Pi — ATI</title>
+<meta name="robots" content="noindex">
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+  :root{
+    --ground:#07100f; --surface:#0f1c1a; --line:#1f312e;
+    --ink:#FAF5F0; --muted:#9db3ae; --accent:#FF5A1F;
+    --ok:#34d399; --err:#f87171; --warn:#fbbf24;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;min-height:100vh;background:radial-gradient(120% 60% at 50% 0%,#12251f 0%,var(--ground) 60%);
+    color:var(--ink);font-family:'Cairo','IBM Plex Sans Arabic','Noto Kufi Arabic','Segoe UI',Tahoma,system-ui,sans-serif;
+    display:flex;align-items:center;justify-content:center;padding:22px 16px calc(22px + env(safe-area-inset-bottom));
+  }
+  .wrap{width:100%;max-width:430px}
+  .brand{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:18px}
+  .brand b{font-size:15px;letter-spacing:.5px}
+  .brand i{width:10px;height:10px;border-radius:3px;background:var(--accent);display:block}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px 18px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+  h1{font-size:22px;margin:0 0 8px;line-height:1.4}
+  p.sub{margin:0 0 18px;color:var(--muted);font-size:14px;line-height:1.8}
+  .who{display:none;margin:0 0 14px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;font-size:12px;color:var(--muted);direction:ltr;text-align:left;word-break:break-all}
+  .who.on{display:block}
+  button{
+    width:100%;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:800;font-family:inherit;
+    background:var(--accent);color:#fff;cursor:pointer;transition:opacity .15s
+  }
+  button[disabled]{opacity:.6;cursor:default}
+  .msg{font-size:13.5px;line-height:1.9;margin:14px 0 0;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02);display:none}
+  .msg.on{display:block}
+  .msg.ok{border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.08);color:#a7f3d0}
+  .msg.err{border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.08);color:#fecaca}
+  .msg.warn{border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08);color:#fde68a}
+  .txid{margin-top:10px;padding:10px;border-radius:10px;background:#06100e;border:1px solid var(--line);
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;direction:ltr;text-align:left;word-break:break-all;color:#cfe9e2}
+  .foot{margin-top:16px;text-align:center;color:#6f8783;font-size:11.5px;line-height:1.9}
+  .foot b{color:#8fa8a3;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><i></i><b>ATI TECHNOLOGIES</b></div>
+
+  <div class="card">
+    <h1>استلم 1 Pi</h1>
+    <p class="sub">ده تطبيق ATI على التيست نتوورك. ادخل بحساب Pi، واضغط استلم، ويوصلك 1 Pi تجريبي على حسابك.</p>
+
+    <div class="who" id="who"></div>
+    <button id="go" type="button">استلم</button>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div class="foot"><b>تجربة على Testnet</b> — الدفعة بتتبعت مرة كل ضغطة، ومفيش أي فلوس حقيقية.</div>
+</div>
+
+<script>
+(function () {
+  var CLAIM = 1;
+  var SANDBOX = true;              /* الصفحة دي للتيست نتوورك */
+  var btn = document.getElementById("go");
+  var msg = document.getElementById("msg");
+  var who = document.getElementById("who");
+  var busy = false;
+
+  function show(text, cls, extraHtml) {
+    msg.className = "msg on" + (cls ? " " + cls : "");
+    msg.innerHTML = "<div>" + text + "</div>" + (extraHtml || "");
+  }
+  function clearMsg() { msg.className = "msg"; msg.innerHTML = ""; }
+  function setWho(name, uid) {
+    if (!name && !uid) { who.className = "who"; who.textContent = ""; return; }
+    who.className = "who on";
+    who.textContent = (name ? "@" + name : "") + (uid ? (name ? " · " : "") + uid : "");
+  }
+  var done = false;
+  function lock(on) {
+    busy = on;
+    btn.disabled = on;
+    btn.textContent = on ? "بنبعت…" : (done ? "استلم تاني" : "استلم");
+  }
+
+  var ERR = {
+    pi_unavailable: ["افتح الصفحة دي جوه Pi Browser عشان تقدر تستلم.", "warn"],
+    not_signed_in: ["الدخول ما تمّش. جرّب تاني.", "err"],
+    uid_mismatch: ["الطلب مش مطابق لحسابك. جرّب تاني من الأول.", "err"],
+    insufficient_balance: ["محفظة التطبيق مفيهاش رصيد كفاية دلوقتي. جرّب تاني بعد شوية.", "warn"],
+    not_testnet_payment: ["الشبكة مش تيست نتوورك، فالدفعة اتلغت.", "err"],
+    not_testnet_project: ["الإرسال مقفول على المشروع ده.", "err"],
+    mainnet_blocked: ["الإرسال مقفول على المشروع ده.", "err"],
+    sdk_unavailable: ["السيرفر مش جاهز دلوقتي. جرّب تاني بعد شوية.", "warn"],
+    payout_failed: ["ما تمّتش. جرّب تاني.", "err"]
+  };
+
+  function fail(j) {
+    var code = (j && j.error) || "payout_failed";
+    var e = ERR[code] || ERR.payout_failed;
+    var extra = "";
+    if (code === "insufficient_balance" && j && typeof j.balance === "number") {
+      extra = '<div style="margin-top:8px;font-size:12px;opacity:.85">الرصيد الحالي: ' + j.balance + " Pi</div>";
+    }
+    show(e[0], e[1], extra);
+  }
+
+  function post(token) {
+    return fetch("/api/claim", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+      body: JSON.stringify({})
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j || {} }; });
+    });
+  }
+
+  async function claim() {
+    if (busy) return;
+    clearMsg();
+    if (!(window.Pi && typeof window.Pi.authenticate === "function")) {
+      show(ERR.pi_unavailable[0], "warn");
+      return;
+    }
+    lock(true);
+    try {
+      await Pi.init({ version: "2.0", sandbox: SANDBOX });
+      var auth = await Pi.authenticate(["username", "payments"], function (p) { console.log("incomplete", p); });
+      var token = auth && auth.accessToken;
+      if (!token) { show(ERR.not_signed_in[0], "err"); return; }
+      var me = (auth && auth.user) || {};
+      setWho(me.username || "", me.uid || "");
+
+      var out = await post(token);
+      var j = out.body || {};
+      if (out.status === 200 && j.ok) {
+        show(
+          "تم ✓ اتبعتلك " + CLAIM + " Pi على حسابك" + (me.username ? " @" + me.username : "") + ".",
+          "ok",
+          '<div class="txid">txid: ' + String(j.txid || "") + "</div>"
+        );
+        done = true;
+      } else {
+        fail(j);
+      }
+    } catch (e) {
+      var c = (e && (e.error || e.message)) || "";
+      if (c === "cancelled") show("اتلغى الدخول.", "warn");
+      else fail({ error: "payout_failed" });
+    } finally {
+      lock(false);
+    }
+  }
+
+  btn.addEventListener("click", claim);
+  if (!(window.Pi && typeof window.Pi.authenticate === "function")) {
+    show(ERR.pi_unavailable[0], "warn");
+  }
+})();
+</script>
+</body>
+</html>
