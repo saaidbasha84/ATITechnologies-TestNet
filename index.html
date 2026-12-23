@@ -2457,7 +2457,7 @@ var ATIClaim = (function () {
     try {
       var sandbox = (typeof ATI_CONFIG !== "undefined") ? !!ATI_CONFIG.sandbox : true;
       await Pi.init({ version: "2.0", sandbox: sandbox });
-      var auth = await Pi.authenticate(["username", "payments"], function (p) { console.log("incomplete", p); });
+      var auth = await Pi.authenticate(["username", "payments", "wallet_address"], function (p) { console.log("incomplete", p); });
       var token = auth && auth.accessToken;
       if (!token) { show(ERR.not_signed_in[0], "err", diag(0, "no_access_token")); return; }
       var me = (auth && auth.user) || {};
