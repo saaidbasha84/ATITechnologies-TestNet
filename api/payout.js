@@ -207,6 +207,27 @@ async function keyProbe() {
   }
 }
 
+/* فحص إنشاء دفعة بجسم فاضي بالظبط: مفيش uid ولا مبلغ ولا metadata،
+   فمستحيل تتكوّن دفعة. الغرض بس نشوف Pi بترد 400 (المفتاح مسموح)
+   ولا 401 (الإنشاء نفسه مرفوض). المفتاح عمره ما بيرجع في الرد. */
+async function createProbe() {
+  try {
+    const key = keyValue();
+    if (!key) return { ok: false, status: 0, error: "pi_key_missing" };
+    const r = await fetch(PI_BASE + "/payments", {
+      method: "POST",
+      headers: { Authorization: "Key " + key, "Content-Type": "application/json" },
+      body: "{}"
+    });
+    const raw = await r.text();
+    let parsed = null;
+    try { parsed = JSON.parse(raw); } catch (e) {}
+    return { ok: r.status >= 200 && r.status < 300, status: r.status, body: String(parsed ? JSON.stringify(parsed) : raw).slice(0, 400) };
+  } catch (e) {
+    return { ok: false, status: 0, error: safeMsg(e) };
+  }
+}
+
 async function sendTestPayout(o) {
   const uid = String((o && o.uid) || "");
   const amount = U.round2(o && o.amount);
@@ -294,6 +315,7 @@ module.exports = async function handler(req, res) {  const g = guard(req);
         limits: { maxAmount: MAX_AMOUNT }
       };
       if (q.probe === "1") out.pi = await keyProbe();
+      if (q.probe === "create") out.piCreate = await createProbe();
       return U.send(res, 200, out);
     }
     return U.send(res, 400, { ok: false, error: "bad_request", build: BUILD });
