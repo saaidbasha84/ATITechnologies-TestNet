@@ -133,6 +133,11 @@
       if (last.step) bits.push("step: " + String(last.step));
     }
     if (j.paymentId) bits.push("paymentId: " + String(j.paymentId));
+    if (j.pi) {
+      bits.push("pi: " + String(j.pi.method || "") + " " + String(j.pi.url || "") + " -> " + String(j.pi.status || ""));
+      if (j.pi.body) bits.push("reply: " + String(j.pi.body).slice(0, 200));
+      if (j.pi.sent) bits.push("sent: " + String(j.pi.sent).slice(0, 200));
+    }
     if (!bits.length) return "";
     return '<div class="diag" dir="ltr">' + esc(bits.join(" · ")) + "</div>";
   }
