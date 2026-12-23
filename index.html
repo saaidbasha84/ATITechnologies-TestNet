@@ -813,6 +813,11 @@ html[dir="rtl"] .go svg{transform:scaleX(-1)}
     <div id="remBanner" class="hide"></div>
     <div class="section-t" data-i18n="secTools">الأدوات</div>
     <div class="grid">
+      <button class="tool" onclick="openClaim()">
+        <div class="well w-c"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 16V8h3.2a2.6 2.6 0 0 1 0 5.2H9.5"/></svg></div>
+        <b>استلم باي تست</b>
+        <small>١ باي تجريبي على التيست نتوورك على حسابك</small>
+      </button>
       <button class="tool" onclick="openTool('compress')">
         <div class="well w-a"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/><path d="M12 3v11"/><path d="M8 7l4-4 4 4"/></svg></div>
         <b data-i18n="t1">ضغط الصور</b>
@@ -2310,6 +2315,160 @@ var ATIInv = (function () {
   return { open: open, close: close, copy: copy, preview: preview, render: render };
 })();
 function openInvite() { ATIInv.open(); }
+</script>
+
+
+<!-- ===== استلم باي تست (تيست نت بس) ===== -->
+<style>
+.clm-overlay{position:fixed;inset:0;z-index:82;background:var(--bg);overflow:auto;padding:14px 14px 40px}
+.clm-overlay.hide{display:none}
+.clm-top{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
+.clm-top h2{font-size:17px;margin:0;flex:1;font-weight:800}
+.clm-x{border:1px solid var(--line);background:var(--card);color:var(--ink);width:34px;height:34px;border-radius:50%;font-size:15px;font-family:inherit;line-height:1}
+.clm-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;box-shadow:var(--sh)}
+.clm-sub{margin:0 0 14px;color:var(--muted);font-size:13.5px;line-height:1.9}
+.clm-who{display:none;margin:0 0 12px;padding:9px 11px;border:1px dashed var(--line);border-radius:12px;font-size:12px;color:var(--muted);direction:ltr;text-align:left;word-break:break-all}
+.clm-who.on{display:block}
+.clm-btn{width:100%;border:0;border-radius:14px;padding:14px;font-size:15px;font-weight:800;font-family:inherit;background:var(--accent);color:#fff}
+.clm-btn[disabled]{opacity:.6}
+.clm-msg{display:none;margin:12px 0 0;font-size:13px;line-height:1.9;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.02)}
+.clm-msg.on{display:block}
+.clm-msg.ok{border-color:rgba(16,185,129,.45);background:rgba(16,185,129,.10)}
+.clm-msg.err{border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.10)}
+.clm-msg.warn{border-color:rgba(245,158,11,.45);background:rgba(245,158,11,.10)}
+.clm-txid{margin-top:9px;padding:9px;border-radius:10px;background:rgba(0,0,0,.06);border:1px solid var(--line);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;direction:ltr;text-align:left;word-break:break-all}
+.clm-diag{margin-top:8px;padding:7px 9px;border-radius:8px;background:rgba(0,0,0,.06);border:1px dashed var(--line);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;line-height:1.6;direction:ltr;text-align:left;word-break:break-all;opacity:.95}
+</style>
+
+<div class="clm-overlay hide" id="clmOverlay">
+  <div class="clm-top">
+    <h2>استلم باي تست</h2>
+    <button class="clm-x" type="button" onclick="ATIClaim.close()">✕</button>
+  </div>
+  <div class="clm-card">
+    <p class="clm-sub">اضغط استلام، وهيوصلك ١ باي تجريبي على حساب Pi بتاعك. الدفعة على التيست نتوورك، ومفيش أي فلوس حقيقية.</p>
+    <div class="clm-who" id="clmWho"></div>
+    <button class="clm-btn" id="clmGo" type="button">استلام</button>
+    <div class="clm-msg" id="clmMsg"></div>
+  </div>
+</div>
+
+<script>
+/* ATI — استلام باي تست: نفس استدعاء /api/claim بالظبط، والـ uid بييجي من توكن Pi بس. */
+var ATIClaim = (function () {
+  var AMOUNT = 1;
+  var busy = false, done = false;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function diag(status, code, raw) {
+    var head = "HTTP " + (status === 0 || status == null ? "-" : status) + (code ? " · " + code : "");
+    var out = '<div class="clm-diag" dir="ltr">' + esc(head) + "</div>";
+    if (raw) out += '<div class="clm-diag" dir="ltr">' + esc(String(raw).slice(0, 160)) + "</div>";
+    return out;
+  }
+  var ERR = {
+    pi_unavailable: ["افتح الصفحة دي جوه Pi Browser عشان تقدر تستلم.", "warn"],
+    not_signed_in: ["الدخول ما تمّش. جرّب تاني.", "err"],
+    uid_mismatch: ["الطلب مش مطابق لحسابك. جرّب تاني من الأول.", "err"],
+    insufficient_balance: ["محفظة التطبيق مفيهاش رصيد كفاية دلوقتي. جرّب تاني بعد شوية.", "warn"],
+    not_testnet_payment: ["الشبكة مش تيست نتوورك، فالدفعة اتلغت.", "err"],
+    not_testnet_project: ["الإرسال مقفول على المشروع ده.", "err"],
+    mainnet_blocked: ["الإرسال مقفول على المشروع ده.", "err"],
+    sdk_unavailable: ["السيرفر مش جاهز دلوقتي. جرّب تاني بعد شوية.", "warn"],
+    payout_failed: ["ما تمّتش. جرّب تاني.", "err"],
+    app_address: ["الصفحة دي لازم تتفتح من عنوان التطبيق: <bdi dir=\"ltr\">atitechnologies-testnet.vercel.app</bdi>", "warn"]
+  };
+  function show(text, cls, extra) {
+    var m = $("clmMsg");
+    m.className = "clm-msg on" + (cls ? " " + cls : "");
+    m.innerHTML = "<div>" + text + "</div>" + (extra || "");
+  }
+  function clearMsg() { var m = $("clmMsg"); m.className = "clm-msg"; m.innerHTML = ""; }
+  function setWho(name, uid) {
+    var w = $("clmWho");
+    if (!name && !uid) { w.className = "clm-who"; w.textContent = ""; return; }
+    w.className = "clm-who on";
+    w.textContent = (name ? "@" + name : "") + (uid ? (name ? " · " : "") + uid : "");
+  }
+  function lock(on) {
+    busy = on;
+    var b = $("clmGo");
+    b.disabled = on;
+    b.textContent = on ? "بنبعت…" : (done ? "استلم تاني" : "استلام");
+  }
+  function fail(j, status, raw) {
+    var code = (j && j.error) || "payout_failed";
+    var e = ERR[code] || ERR.payout_failed;
+    var extra = "";
+    if (code === "insufficient_balance" && j && typeof j.balance === "number") {
+      extra = '<div style="margin-top:8px;font-size:12px;opacity:.85">الرصيد الحالي: ' + j.balance + " Pi</div>";
+    }
+    var detail = raw || (j && j.message) || "";
+    if (j && j.step && detail) detail = j.step + ": " + detail;
+    show(e[0], e[1], extra + diag(status, code, detail));
+  }
+  function post(token) {
+    return fetch("/api/claim", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+      body: JSON.stringify({})
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null;
+        try { j = JSON.parse(t); } catch (e) { j = null; }
+        return { status: r.status, body: j || {}, notJson: j === null, raw: t };
+      });
+    }).catch(function (e) {
+      return { status: 0, body: {}, notJson: true, raw: "fetch failed: " + String((e && e.message) || e) };
+    });
+  }
+  async function claim() {
+    if (busy) return;
+    clearMsg();
+    if (!(window.Pi && typeof window.Pi.authenticate === "function")) {
+      show(ERR.pi_unavailable[0], "warn", diag(0, "no_pi_sdk"));
+      return;
+    }
+    lock(true);
+    try {
+      var sandbox = (typeof ATI_CONFIG !== "undefined") ? !!ATI_CONFIG.sandbox : true;
+      await Pi.init({ version: "2.0", sandbox: sandbox });
+      var auth = await Pi.authenticate(["username", "payments"], function (p) { console.log("incomplete", p); });
+      var token = auth && auth.accessToken;
+      if (!token) { show(ERR.not_signed_in[0], "err", diag(0, "no_access_token")); return; }
+      var me = (auth && auth.user) || {};
+      setWho(me.username || "", me.uid || "");
+      var out = await post(token);
+      if (out.notJson) { show(ERR.app_address[0], ERR.app_address[1], diag(out.status, "non-JSON reply", out.raw)); return; }
+      var j = out.body || {};
+      if (out.status === 200 && j.ok) {
+        done = true;
+        show("تم ✓ اتبعتلك " + AMOUNT + " Pi على حسابك" + (me.username ? " @" + me.username : "") + ".", "ok",
+          '<div class="clm-txid">txid: ' + esc(String(j.txid || "")) + "</div>");
+      } else {
+        fail(j, out.status);
+      }
+    } catch (e) {
+      var c = (e && (e.error || e.message)) || "";
+      if (c === "cancelled") show("اتلغى الدخول.", "warn", diag(0, "cancelled"));
+      else fail({ error: "payout_failed" }, 0, "exception: " + (c || "unknown"));
+    } finally {
+      lock(false);
+    }
+  }
+  function open() { $("clmOverlay").classList.remove("hide"); clearMsg(); }
+  function close() { $("clmOverlay").classList.add("hide"); }
+  var b = $("clmGo");
+  if (b) b.addEventListener("click", claim);
+  return { open: open, close: close, claim: claim };
+})();
+function openClaim() { ATIClaim.open(); }
 </script>
 
 </body>
