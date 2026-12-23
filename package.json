@@ -1,0 +1,13 @@
+{
+  "name": "ati-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ATI Technologies — static front end + serverless functions",
+  "engines": {
+    "node": "20.x"
+  },
+  "dependencies": {
+    "pi-backend": "0.1.3",
+    "stellar-sdk": "10.4.1"
+  }
+}
