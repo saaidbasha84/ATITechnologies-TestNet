@@ -163,8 +163,75 @@ function badUid(uid) {
   return !/^[A-Za-z0-9_-]{8,64}$/.test(uid);
 }
 
-module.exports = async function handler(req, res) {
-  const g = guard(req);
+/* ---------- القلب: إرسال دفعة A2U واحدة ----------
+   كل حاجة بتبعت فلوس بتعدي من هنا: api/payout.js و api/claim.js.
+   مصدر واحد لتعامل الـ seed، ومفيش أي مكان بيرجّع الـ seed ولا بيكتبه في لوج. */
+async function sendTestPayout(o) {
+  const uid = String((o && o.uid) || "");
+  const amount = U.round2(o && o.amount);
+  const memo = String((o && o.memo) || "ATI test payout");
+  const metadata = (o && o.metadata) || { app: "ati", kind: "test_payout" };
+  const steps = [];
+
+  let client = null;
+  try {
+    client = getPi();
+  } catch (e) {
+    return { code: 500, body: { ok: false, error: "sdk_unavailable", message: safeMsg(e), build: BUILD, steps: steps } };
+  }
+  const pi = client.pi, StellarSdk = client.StellarSdk;
+
+  let paymentId = "";
+  let txid = "";
+  let net = "";
+  try {
+    /* 1) إنشاء الدفعة عند Pi (لسه مفيش أي معاملة على الشبكة) */
+    paymentId = await pi.createPayment({ amount: amount, memo: memo, metadata: metadata, uid: uid });
+    steps.push({ step: "create", ok: true, paymentId: paymentId });
+
+    /* 2) تأكيد الشبكة قبل أي توقيع أو إرسال */
+    const dto = await pi.getPayment(paymentId);
+    net = String((dto && dto.network) || "");
+    if (net !== TESTNET_NAME) {
+      try { await pi.cancelPayment(paymentId); } catch (e) {}
+      steps.push({ step: "network", ok: false, network: net });
+      return { code: 403, body: { ok: false, error: "not_testnet_payment", network: net, paymentId: paymentId, build: BUILD, steps: steps } };
+    }
+    steps.push({ step: "network", ok: true, network: net });
+
+    /* 3) رصيد المحفظة قبل الإرسال */
+    const wallet = await walletInfo(pi, StellarSdk);
+    const balance = wallet.ok ? Number(wallet.balance) : 0;
+    if (!(balance >= amount)) {
+      try { await pi.cancelPayment(paymentId); } catch (e) {}
+      steps.push({ step: "balance", ok: false, balance: balance, needed: amount });
+      return { code: 409, body: { ok: false, error: "insufficient_balance", balance: balance, needed: amount, wallet: wallet.publicKey || "", build: BUILD, steps: steps } };
+    }
+    steps.push({ step: "balance", ok: true, balance: balance });
+
+    /* 4) توقيع وإرسال المعاملة */
+    txid = await pi.submitPayment(paymentId);
+    steps.push({ step: "submit", ok: true, txid: txid });
+
+    /* 5) إكمال الدفعة */
+    await pi.completePayment(paymentId, txid);
+    steps.push({ step: "complete", ok: true });
+
+    /* 6) قراءة أخيرة للتأكيد */
+    const fin = await pi.getPayment(paymentId);
+    const verified = !!(fin && fin.transaction && fin.transaction.verified);
+    steps.push({ step: "verify", ok: verified, verified: verified });
+
+    return { code: 200, body: { ok: verified, verified: verified, paymentId: paymentId, txid: txid, amount: amount, uid: uid, network: net, build: BUILD, steps: steps } };
+  } catch (e) {
+    const msg = safeMsg(e);
+    if (paymentId) { try { await pi.cancelPayment(paymentId); } catch (e2) {} }
+    steps.push({ step: "error", ok: false, message: msg });
+    return { code: 502, body: { ok: false, error: "payout_failed", message: msg, paymentId: paymentId, txid: txid, build: BUILD, steps: steps } };
+  }
+}
+
+module.exports = async function handler(req, res) {  const g = guard(req);
   if (!g.ok) return U.send(res, 403, Object.assign({ build: BUILD }, g));
 
   const who = await ownerCheck(req);
@@ -198,72 +265,26 @@ module.exports = async function handler(req, res) {
   if (badUid(uid)) return U.send(res, 400, { ok: false, error: "bad_uid", build: BUILD });
   if (!(amount > 0) || amount > MAX_AMOUNT) return U.send(res, 400, { ok: false, error: "bad_amount", maxAmount: MAX_AMOUNT, build: BUILD });
 
-  const steps = [];
-  let client = null;
-  try {
-    client = getPi();
-  } catch (e) {
-    return U.send(res, 500, { ok: false, error: "sdk_unavailable", message: safeMsg(e), build: BUILD, steps: steps });
-  }
-  const pi = client.pi, StellarSdk = client.StellarSdk;
-
-  let paymentId = "";
-  let txid = "";
-  let net = "";
-  try {
-    /* 1) إنشاء الدفعة عند Pi (لسه مفيش أي معاملة على الشبكة) */
-    paymentId = await pi.createPayment({
-      amount: amount,
-      memo: "ATI test payout",
-      metadata: { app: "ati", kind: "test_payout", by: who.username || "owner" },
-      uid: uid
-    });
-    steps.push({ step: "create", ok: true, paymentId: paymentId });
-
-    /* 2) تأكيد الشبكة قبل أي توقيع أو إرسال */
-    const dto = await pi.getPayment(paymentId);
-    net = String((dto && dto.network) || "");
-    if (net !== TESTNET_NAME) {
-      try { await pi.cancelPayment(paymentId); } catch (e) {}
-      steps.push({ step: "network", ok: false, network: net });
-      return U.send(res, 403, { ok: false, error: "not_testnet_payment", network: net, paymentId: paymentId, build: BUILD, steps: steps });
-    }
-    steps.push({ step: "network", ok: true, network: net });
-
-    /* 3) رصيد المحفظة قبل الإرسال */
-    const wallet = await walletInfo(pi, StellarSdk);
-    const balance = wallet.ok ? Number(wallet.balance) : 0;
-    if (!(balance >= amount)) {
-      try { await pi.cancelPayment(paymentId); } catch (e) {}
-      steps.push({ step: "balance", ok: false, balance: balance, needed: amount });
-      return U.send(res, 409, { ok: false, error: "insufficient_balance", balance: balance, needed: amount, wallet: wallet.publicKey || "", build: BUILD, steps: steps });
-    }
-    steps.push({ step: "balance", ok: true, balance: balance });
-
-    /* 4) توقيع وإرسال المعاملة */
-    txid = await pi.submitPayment(paymentId);
-    steps.push({ step: "submit", ok: true, txid: txid });
-
-    /* 5) إكمال الدفعة */
-    await pi.completePayment(paymentId, txid);
-    steps.push({ step: "complete", ok: true });
-
-    /* 6) قراءة أخيرة للتأكيد */
-    const fin = await pi.getPayment(paymentId);
-    const verified = !!(fin && fin.transaction && fin.transaction.verified);
-    steps.push({ step: "verify", ok: verified, verified: verified });
-
-    return U.send(res, 200, {
-      ok: verified, verified: verified, paymentId: paymentId, txid: txid,
-      amount: amount, uid: uid, network: net, build: BUILD, steps: steps
-    });
-  } catch (e) {
-    const msg = safeMsg(e);
-    if (paymentId) { try { await pi.cancelPayment(paymentId); } catch (e2) {} }
-    steps.push({ step: "error", ok: false, message: msg });
-    return U.send(res, 502, { ok: false, error: "payout_failed", message: msg, paymentId: paymentId, txid: txid, build: BUILD, steps: steps });
-  }
+  const out = await sendTestPayout({
+    uid: uid, amount: amount, memo: "ATI test payout",
+    metadata: { app: "ati", kind: "test_payout", by: who.username || "owner" }
+  });
+  return U.send(res, out.code, out.body);
 };
 
 module.exports.__setPiFactory = setPiFactory;
 module.exports.BUILD = BUILD;
+module.exports.__internal = {
+  sendTestPayout: sendTestPayout,
+  walletInfo: walletInfo,
+  guard: guard,
+  networkValue: networkValue,
+  keyValue: keyValue,
+  seedValue: seedValue,
+  ownerName: ownerName,
+  piMe: piMe,
+  tokenFrom: tokenFrom,
+  safeMsg: safeMsg,
+  TESTNET_NAME: TESTNET_NAME,
+  MAX_AMOUNT: MAX_AMOUNT
+};
