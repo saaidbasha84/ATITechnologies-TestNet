@@ -94,7 +94,8 @@
     not_testnet_project: ["الإرسال مقفول على المشروع ده.", "err"],
     mainnet_blocked: ["الإرسال مقفول على المشروع ده.", "err"],
     sdk_unavailable: ["السيرفر مش جاهز دلوقتي. جرّب تاني بعد شوية.", "warn"],
-    payout_failed: ["ما تمّتش. جرّب تاني.", "err"]
+    payout_failed: ["ما تمّتش. جرّب تاني.", "err"],
+    app_address: ["الصفحة دي لازم تتفتح من عنوان التطبيق: <bdi dir=\"ltr\">atitechnologies-testnet.vercel.app/claim/</bdi>", "warn"]
   };
 
   function fail(j) {
@@ -113,7 +114,13 @@
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
       body: JSON.stringify({})
     }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j || {} }; });
+      return r.text().then(function (t) {
+        var j = null;
+        try { j = JSON.parse(t); } catch (e) { j = null; }
+        return { status: r.status, body: j || {}, notJson: j === null };
+      });
+    }).catch(function () {
+      return { status: 0, body: {}, notJson: true };
     });
   }
 
@@ -134,6 +141,7 @@
       setWho(me.username || "", me.uid || "");
 
       var out = await post(token);
+      if (out.notJson) { show(ERR.app_address[0], ERR.app_address[1]); return; }
       var j = out.body || {};
       if (out.status === 200 && j.ok) {
         show(
