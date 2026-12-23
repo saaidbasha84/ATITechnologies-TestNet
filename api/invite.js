@@ -18,7 +18,7 @@ const MAX_TOKEN = 4000;           /* أقصى طول للينك */
 const FIELDS = { t: 40, n: 80, d: 20, h: 12, p: 120, m: 220, c: 12 };
 
 function secret() {
-  return String(process.env.INVITE_SECRET || process.env.PI_API_KEY || "").trim();
+  return String(process.env.INVITE_SECRET || "").trim() || U.piKey();
 }
 
 function b64url(buf) {

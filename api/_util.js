@@ -31,7 +31,10 @@ function readBody(req) {
 }
 
 function piKey() {
-  return String(process.env.PI_API_KEY || "").trim();
+  /* المفتاح على Vercel متسجل باسم PI_SECRET_KEY، فبنجرب الاسمين.
+     وبنشيل أي حروف مش ASCII لأن اللصق من الموبايل بيجيب علامات بتكسر الهيدر. */
+  var k = process.env.PI_API_KEY || process.env.PI_SECRET_KEY || "";
+  return String(k).replace(/[^\x20-\x7E]/g, "").trim();
 }
 
 async function piGet(path) {
