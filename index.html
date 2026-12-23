@@ -2259,12 +2259,30 @@ var ATIInv = (function () {
   }
 
   function preview() { if (state.link) location.hash = "i=" + state.token; }
-  function close() { $("invOverlay").classList.add("hide"); }
+
+  /* زرار الرجوع بتاع الموبايل: بنحط حالة في الهيستوري بنفس العنوان وقت الفتح،
+     فالرجوع بيقفل الشاشة وبس ومش بيخرج من الموقع. */
+  var invPushed = false;
+  function close() {
+    var o = $("invOverlay");
+    if (!o || o.classList.contains("hide")) return;
+    o.classList.add("hide");
+    if (invPushed) { invPushed = false; try { history.back(); } catch (e) {} }
+  }
 
   function open() {
-    $("invOverlay").classList.remove("hide");
+    var o = $("invOverlay");
+    o.classList.remove("hide");
+    if (!invPushed) {
+      try { history.pushState({ atiInvite: 1 }, "", location.href); invPushed = true; } catch (e) { invPushed = false; }
+    }
     render(); renderMine();
   }
+
+  window.addEventListener("popstate", function () {
+    var o = document.getElementById("invOverlay");
+    if (o && !o.classList.contains("hide")) { o.classList.add("hide"); invPushed = false; }
+  });
 
   /* عرض الدعوة من اللينك */
   async function viewToken(token) {
@@ -2462,8 +2480,28 @@ var ATIClaim = (function () {
       lock(false);
     }
   }
-  function open() { $("clmOverlay").classList.remove("hide"); clearMsg(); }
-  function close() { $("clmOverlay").classList.add("hide"); }
+  /* زرار الرجوع بتاع الموبايل: بنحط حالة في الهيستوري وقت الفتح،
+     فالرجوع بيقفل الشاشة وبس ومش بيخرج من الموقع. */
+  var pushed = false;
+  function hide() { var o = $("clmOverlay"); if (o) o.classList.add("hide"); }
+  function open() {
+    var o = $("clmOverlay");
+    if (!o || !o.classList.contains("hide")) return;
+    o.classList.remove("hide");
+    if (!pushed) {
+      try { history.pushState({ atiClaim: 1 }, "", location.href); pushed = true; } catch (e) { pushed = false; }
+    }
+  }
+  function close() {
+    var o = $("clmOverlay");
+    if (!o || o.classList.contains("hide")) return;
+    hide();
+    if (pushed) { pushed = false; try { history.back(); } catch (e) {} }
+  }
+  window.addEventListener("popstate", function () {
+    var o = document.getElementById("clmOverlay");
+    if (o && !o.classList.contains("hide")) { o.classList.add("hide"); pushed = false; }
+  });
   var b = $("clmGo");
   if (b) b.addEventListener("click", claim);
   return { open: open, close: close, claim: claim };
