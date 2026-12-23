@@ -1,48 +1,29 @@
-// Vercel Serverless Function — ATI Technologies
-// Route: POST /api/pi/complete
-// Env: PI_SECRET_KEY (the Pi app's server API key, set in Vercel — never in the repo)
-// Body: { paymentId, txid }
-// The ATI app takes no payments today and stores nothing on a server, so this
-// completes the payment with Pi and returns Pi's own answer. Nothing else is
-// recorded anywhere.
+/* ATI — إكمال الدفعة بعد ما المعاملة تتأكد على الشبكة. */
 
-const PI_API_BASE = 'https://api.minepi.com/v2';
+const U = require("../_util");
 
-export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method Not Allowed' });
-  }
+module.exports = async function handler(req, res) {
+  if (req.method !== "POST") return U.send(res, 405, { ok: false, error: "method_not_allowed" });
+  if (!U.piKey()) return U.send(res, 500, { ok: false, error: "pi_key_missing" });
 
-  const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
-  const { paymentId, txid } = body;
-
-  if (!paymentId || !txid) {
-    return res.status(400).json({ error: 'Missing paymentId or txid' });
-  }
-
-  const PI_SECRET_KEY = (process.env.PI_SECRET_KEY || '').replace(/[^\x20-\x7E]/g, '').trim();
-  if (!PI_SECRET_KEY) {
-    return res.status(500).json({ error: 'PI_SECRET_KEY is not configured' });
-  }
+  const body = U.readBody(req);
+  const paymentId = U.str(body.paymentId, 80);
+  const txid = U.str(body.txid, 120);
+  if (!paymentId) return U.send(res, 400, { ok: false, error: "missing_paymentId" });
+  if (!txid) return U.send(res, 400, { ok: false, error: "missing_txid" });
 
   try {
-    const response = await fetch(`${PI_API_BASE}/payments/${paymentId}/complete`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Key ${PI_SECRET_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ txid }),
-    });
-
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({ message: 'Pi API error' }));
-      return res.status(response.status).json({ error });
+    const p = await U.piGet("/v2/payments/" + encodeURIComponent(paymentId));
+    if (!p || !p.identifier) return U.send(res, 404, { ok: false, error: "payment_not_found" });
+    const tx = p.transaction || null;
+    if (!tx || tx.txid !== txid || tx.verified !== true) {
+      return U.send(res, 409, { ok: false, error: "txid_not_verified" });
     }
-
-    const data = await response.json().catch(() => ({}));
-    return res.status(200).json({ completed: true, data });
-  } catch (err) {
-    return res.status(500).json({ error: err.message });
+    const out = await U.piPost("/v2/payments/" + encodeURIComponent(paymentId) + "/complete", { txid: txid });
+    return U.send(res, 200, { ok: true, paymentId: paymentId, txid: txid, status: out && out.status });
+  } catch (e) {
+    const m = String((e && e.message) || e);
+    if (m.indexOf("pi_error:404") === 0) return U.send(res, 404, { ok: false, error: "payment_not_found" });
+    return U.send(res, 502, { ok: false, error: "complete_failed", message: m.slice(0, 200) });
   }
-}
+};

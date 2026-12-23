@@ -1,44 +1,27 @@
-// Vercel Serverless Function — ATI Technologies
-// Route: POST /api/pi/approve
-// Env: PI_SECRET_KEY (the Pi app's server API key, set in Vercel — never in the repo)
-// Body: { paymentId }
-// Nothing in the ATI app calls this yet; it exists so the payment flow can be
-// wired later without touching the front end's shape.
+/* ATI — موافقة السيرفر على دفعة Pi (U2A).
+   العميل بيعمل createPayment، وبعدها بينادي هنا بـ paymentId.
+   إحنا بنتأكد من Pi نفسها إن الدفعة موجودة وبتاعت التطبيق، وبعدها نوافق. */
 
-export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method Not Allowed' });
-  }
+const U = require("../_util");
 
-  const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
-  const { paymentId } = body;
+module.exports = async function handler(req, res) {
+  if (req.method !== "POST") return U.send(res, 405, { ok: false, error: "method_not_allowed" });
+  if (!U.piKey()) return U.send(res, 500, { ok: false, error: "pi_key_missing" });
 
-  if (!paymentId) {
-    return res.status(400).json({ error: 'Missing paymentId' });
-  }
-
-  // Keys pasted from a phone keyboard can carry invisible right-to-left marks,
-  // which break fetch() headers. Strip anything outside printable ASCII.
-  const PI_SECRET_KEY = (process.env.PI_SECRET_KEY || '').replace(/[^\x20-\x7E]/g, '').trim();
-  if (!PI_SECRET_KEY) {
-    return res.status(500).json({ error: 'PI_SECRET_KEY is not configured' });
-  }
+  const body = U.readBody(req);
+  const paymentId = U.str(body.paymentId, 80);
+  if (!paymentId) return U.send(res, 400, { ok: false, error: "missing_paymentId" });
 
   try {
-    const response = await fetch(`https://api.minepi.com/v2/payments/${paymentId}/approve`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Key ${PI_SECRET_KEY}`,
-        'Content-Type': 'application/json',
-      },
-    });
+    const p = await U.piGet("/v2/payments/" + encodeURIComponent(paymentId));
+    if (!p || !p.identifier) return U.send(res, 404, { ok: false, error: "payment_not_found" });
+    if (p.status && p.status.cancelled) return U.send(res, 409, { ok: false, error: "payment_cancelled" });
 
-    if (response.ok) {
-      return res.status(200).json({ approved: true });
-    }
-    const error = await response.json().catch(() => ({ message: 'Pi API error' }));
-    return res.status(response.status).json({ error });
-  } catch (err) {
-    return res.status(500).json({ error: err.message });
+    const out = await U.piPost("/v2/payments/" + encodeURIComponent(paymentId) + "/approve", {});
+    return U.send(res, 200, { ok: true, paymentId: paymentId, amount: out && out.amount, status: out && out.status });
+  } catch (e) {
+    const m = String((e && e.message) || e);
+    if (m.indexOf("pi_error:404") === 0) return U.send(res, 404, { ok: false, error: "payment_not_found" });
+    return U.send(res, 502, { ok: false, error: "approve_failed", message: m.slice(0, 200) });
   }
-}
+};
