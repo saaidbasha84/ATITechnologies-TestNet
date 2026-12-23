@@ -77,7 +77,8 @@ function guard(req) {
 }
 
 function defaultPi() {
-  const PiNetwork = require("pi-backend");
+  const piBackend = require("pi-backend");
+  const PiNetwork = piBackend && piBackend.default ? piBackend.default : piBackend;
   const StellarSdk = require("stellar-sdk");
   const pi = new PiNetwork(keyValue(), seedValue());
   return { pi: pi, StellarSdk: StellarSdk };
