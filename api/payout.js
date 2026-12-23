@@ -191,10 +191,17 @@ async function keyProbe() {
   try {
     const key = keyValue();
     if (!key) return { ok: false, status: 0, error: "pi_key_missing" };
-    const r = await fetch(PI_BASE + "/payments/ati-keycheck-" + Date.now(), {
-      headers: { Authorization: "Key " + key }
-    });
-    return { ok: r.status !== 401, status: r.status };
+    const hdr = { Authorization: "Key " + key };
+    const r = await fetch(PI_BASE + "/payments/ati-keycheck-" + Date.now(), { headers: hdr });
+    /* فحص تاني قراءة فقط: قايمة دفعات A2U الناقصة. لو المفتاح مش مسموح له
+       بدفعات السيرفر، Pi بترد 401 هنا. مفيش أي دفعة بتتعمل. */
+    const r2 = await fetch(PI_BASE + "/payments/incomplete_server_payments", { headers: hdr });
+    let list = null;
+    try { list = await r2.json(); } catch (e) {}
+    let count = null;
+    if (Array.isArray(list)) count = list.length;
+    else if (list && Array.isArray(list.payments)) count = list.payments.length;
+    return { ok: r.status !== 401, status: r.status, a2u: { status: r2.status, count: count } };
   } catch (e) {
     return { ok: false, status: 0, error: safeMsg(e) };
   }
