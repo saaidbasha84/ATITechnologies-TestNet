@@ -92,7 +92,83 @@ function pickStellar(m) {
   return m;
 }
 
+/* ===== تسجيل نداءات Pi =====
+   بنلف axios.create قبل ما pi-backend يشتغل، فكل نداء لـ Pi بيتسجل:
+   الطريقة، المسار، حالة الرد، جسم الرد، والجسم اللي اتبعت (uid مقصوص).
+   المفتاح والـ seed بيتشالوا من أي نص قبل ما يتسجل أو يترجع. */
+let lastPiCall = null;
+
+function scrubText(v) {
+  var t = String(v == null ? "" : v);
+  var k = keyValue(), sd = seedValue();
+  if (k) t = t.split(k).join("[redacted-key]");
+  if (sd) t = t.split(sd).join("[redacted-seed]");
+  return t;
+}
+
+function clip(v, max) { return scrubText(v).slice(0, max || 300); }
+
+function sentBody(cfg) {
+  try {
+    var d = cfg && cfg.data;
+    if (!d) return "";
+    var o = typeof d === "string" ? JSON.parse(d) : d;
+    var j = JSON.parse(JSON.stringify(o));
+    if (j && j.payment && typeof j.payment.uid === "string") {
+      j.payment.uid = j.payment.uid.slice(0, 8) + "…";
+    }
+    return clip(JSON.stringify(j), 400);
+  } catch (e) { return ""; }
+}
+
+function instrumentAxios() {
+  try {
+    var axios = require("axios");
+    if (!axios || axios.__atiInstrumented) return;
+    var orig = axios.create.bind(axios);
+    axios.create = function (cfg) {
+      var c = orig(cfg);
+      try {
+        c.interceptors.response.use(
+          function (r) {
+            var rec = {
+              ok: true,
+              method: String((r.config && r.config.method) || "").toUpperCase(),
+              url: String((r.config && r.config.url) || ""),
+              status: r.status,
+              sent: sentBody(r.config),
+              body: clip(JSON.stringify(r.data))
+            };
+            lastPiCall = rec;
+            try { console.log("[pi] " + JSON.stringify(rec)); } catch (e) {}
+            return r;
+          },
+          function (err) {
+            var cfg2 = (err && err.config) || {};
+            var res = err && err.response;
+            var rec = {
+              ok: false,
+              method: String(cfg2.method || "").toUpperCase(),
+              url: String(cfg2.url || ""),
+              status: res ? res.status : 0,
+              sent: sentBody(cfg2),
+              body: clip(res ? JSON.stringify(res.data) : (err && err.message))
+            };
+            lastPiCall = rec;
+            try { console.log("[pi] " + JSON.stringify(rec)); } catch (e) {}
+            return Promise.reject(err);
+          }
+        );
+      } catch (e) {}
+      return c;
+    };
+    axios.__atiInstrumented = true;
+  } catch (e) {}
+}
+
 function defaultPi() {
+
+  instrumentAxios();
   const PiNetwork = pickPiCtor(require("pi-backend"));
   if (!PiNetwork) throw new Error("pi_backend_unavailable");
   const StellarSdk = pickStellar(require("stellar-sdk"));
@@ -239,10 +315,12 @@ async function sendTestPayout(o) {
   try {
     client = getPi();
   } catch (e) {
-    return { code: 500, body: { ok: false, error: "sdk_unavailable", message: safeMsg(e), build: BUILD, steps: steps } };
+    return { code: 500, body: { ok: false, error: "sdk_unavailable", message: safeMsg(e), build: BUILD, steps: steps, pi: lastPiCall } };
   }
   const pi = client.pi, StellarSdk = client.StellarSdk;
 
+  lastPiCall = null;
+  try { console.log("[payout] start amount=" + amount + " uid=" + String(uid).slice(0, 8) + "..."); } catch (e) {}
   let paymentId = "";
   let txid = "";
   let net = "";
