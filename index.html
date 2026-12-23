@@ -838,6 +838,11 @@ html[dir="rtl"] .go svg{transform:scaleX(-1)}
         <b data-i18n="t6">PDF إلى نص</b>
         <small data-i18n="t6s">اقرأ النص اللي جوه أي PDF، عربي أو إنجليزي، وانسخه أو نزّله ملف نصي</small>
       </button>
+      <button class="tool" onclick="openInvite()">
+        <div class="well w-e"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="M4 9l8 5 8-5"/></svg></div>
+        <b>دعوة إلكترونية</b>
+        <small>اعمل دعوة مناسبة باسمك ومكانك وابعت اللينك</small>
+      </button>
       <button class="tool" onclick="openTool('bills')">
         <div class="well w-d"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div>
         <b data-i18n="t5">الفواتير</b>
@@ -1998,5 +2003,314 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
 #gate .legal-links,#gate .legal-links a{color:var(--cream-muted)}
 #gate .lang{background:var(--cream-chip);border-color:var(--cream-line);color:var(--cream-ink)}
 </style>
+<!-- ============ ATI — دعوات إلكترونية ============ -->
+<style>
+.inv-overlay{position:fixed;inset:0;z-index:80;background:var(--bg);overflow:auto;padding:14px 14px 40px}
+.inv-overlay.hide{display:none}
+.inv-top{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
+.inv-top h2{font-size:17px;margin:0;flex:1}
+.inv-x{border:1px solid var(--line);background:var(--card);color:var(--ink);width:36px;height:36px;border-radius:12px;font-size:18px;line-height:1}
+.inv-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--sh);margin-bottom:12px}
+.inv-card h3{margin:0 0 10px;font-size:14px}
+.inv-lbl{display:block;font-size:12px;color:var(--muted);margin:10px 0 6px}
+.inv-grid2{display:flex;gap:8px}
+.inv-grid2>*{flex:1;min-width:0}
+.inv-chips{display:flex;gap:6px;flex-wrap:wrap}
+.inv-chip{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 11px;border-radius:999px;font-size:12.5px;font-family:inherit}
+.inv-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.inv-btn{width:100%;border:0;border-radius:14px;padding:14px;font-size:15px;font-weight:800;font-family:inherit;background:var(--accent);color:#fff;margin-top:12px}
+.inv-btn[disabled]{opacity:.6}
+.inv-btn-line{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.inv-msg{font-size:12.5px;margin:10px 0 0;line-height:1.6}
+.inv-msg.err{color:var(--err)}
+.inv-msg.ok{color:var(--ok)}
+.inv-prev{border-radius:18px;padding:26px 18px;text-align:center;color:#fff;background:linear-gradient(160deg,#0f766e,#134e4a)}
+.inv-prev.c-gold{background:linear-gradient(160deg,#8a6a1f,#4a3510)}
+.inv-prev.c-rose{background:linear-gradient(160deg,#9d174d,#4c0519)}
+.inv-prev.c-teal{background:linear-gradient(160deg,#0f766e,#134e4a)}
+.inv-prev .k{font-size:11px;letter-spacing:3px;opacity:.85;text-transform:uppercase}
+.inv-prev .nm{font-size:26px;font-weight:800;margin:12px 0 6px;line-height:1.35}
+.inv-prev .occ{font-size:13px;opacity:.9;margin-bottom:14px}
+.inv-prev .ln{width:56px;height:2px;background:rgba(255,255,255,.6);margin:14px auto}
+.inv-prev .dt{font-size:14px;font-weight:700}
+.inv-prev .pl{font-size:13px;opacity:.9;margin-top:6px}
+.inv-prev .ms{font-size:13px;opacity:.92;margin-top:14px;line-height:1.7}
+.inv-prev .ft{margin-top:18px;font-size:10px;opacity:.65;letter-spacing:1px}
+.inv-link{width:100%;font-size:12px;padding:10px;border:1px dashed var(--line);border-radius:12px;background:var(--bg);color:var(--ink);direction:ltr;text-align:left;word-break:break-all;font-family:inherit}
+.inv-row2{display:flex;gap:8px;margin-top:10px}
+.inv-row2 .inv-btn{margin-top:0}
+.inv-item{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+.inv-item b{flex:1;font-weight:700}
+.inv-tag{font-size:10.5px;padding:3px 8px;border-radius:999px;background:var(--teal-50);color:var(--teal-700);border:1px solid var(--line)}
+.inv-tag.off{background:#fff7ed;color:#9a3412;border-color:#fed7aa}
+.inv-mini{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 10px;font-size:12px;font-family:inherit}
+.inv-view{position:fixed;inset:0;z-index:90;overflow:auto;background:#0b1a19;padding:22px 16px 40px;display:flex;align-items:center;justify-content:center}
+.inv-view .inv-prev{max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.inv-view .bad{margin-top:14px;color:#fca5a5;font-size:12px;text-align:center}
+</style>
+
+<div class="inv-overlay hide" id="invOverlay">
+  <div class="inv-top">
+    <h2>دعوة إلكترونية</h2>
+    <button class="inv-x" type="button" onclick="ATIInv.close()">✕</button>
+  </div>
+
+  <div class="inv-card">
+    <h3>بيانات الدعوة</h3>
+    <label class="inv-lbl">نوع المناسبة</label>
+    <div class="inv-chips" id="invOcc">
+      <button class="inv-chip on" type="button" data-occ="زفاف">زفاف</button>
+      <button class="inv-chip" type="button" data-occ="خطوبة">خطوبة</button>
+      <button class="inv-chip" type="button" data-occ="عيد ميلاد">عيد ميلاد</button>
+      <button class="inv-chip" type="button" data-occ="عقيقة">عقيقة</button>
+      <button class="inv-chip" type="button" data-occ="افتتاح">افتتاح</button>
+    </div>
+
+    <label class="inv-lbl" for="invNames">الأسماء</label>
+    <input class="field" id="invNames" maxlength="80" placeholder="مثال: أحمد و سارة">
+
+    <div class="inv-grid2">
+      <div>
+        <label class="inv-lbl" for="invDate">التاريخ</label>
+        <input class="field" id="invDate" type="date">
+      </div>
+      <div>
+        <label class="inv-lbl" for="invTime">الوقت</label>
+        <input class="field" id="invTime" type="time">
+      </div>
+    </div>
+
+    <label class="inv-lbl" for="invPlace">المكان</label>
+    <input class="field" id="invPlace" maxlength="120" placeholder="مثال: قاعة النيل — سموحة، الإسكندرية">
+
+    <label class="inv-lbl" for="invMsg">رسالة قصيرة (اختياري)</label>
+    <textarea class="field" id="invMsg" rows="3" maxlength="220" placeholder="مثال: يشرفنا حضوركم لمشاركتنا فرحتنا"></textarea>
+
+    <label class="inv-lbl">اللون</label>
+    <div class="inv-chips" id="invColor">
+      <button class="inv-chip on" type="button" data-c="teal">أخضر</button>
+      <button class="inv-chip" type="button" data-c="gold">ذهبي</button>
+      <button class="inv-chip" type="button" data-c="rose">وردي</button>
+    </div>
+  </div>
+
+  <div class="inv-card">
+    <h3>شكل الدعوة</h3>
+    <div id="invPreview"></div>
+    <button class="inv-btn" type="button" id="invPay">ادفع 1 Pi وانشر الدعوة</button>
+    <p class="inv-msg" id="invMsgLine"></p>
+    <div id="invResult"></div>
+  </div>
+
+  <div class="inv-card" id="invMineCard">
+    <h3>دعواتي</h3>
+    <div id="invMine"></div>
+  </div>
+</div>
+
+<div class="inv-view hide" id="invView"></div>
+
+<script>
+/* ATI — دعوات إلكترونية: النموذج، الدفع، واللينك اللي هو الدعوة نفسها. */
+var ATIInv = (function () {
+  var PRICE = 1;
+  var state = { occ: "زفاف", color: "teal", link: "", token: "", busy: false, done: false };
+  var LS = "ati.invites.v1";
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function val(id) { var e = $(id); return e ? String(e.value || "").trim() : ""; }
+
+  function data() {
+    return { t: state.occ, n: val("invNames"), d: val("invDate"), h: val("invTime"), p: val("invPlace"), m: val("invMsg"), c: state.color };
+  }
+  function niceDate(d) {
+    if (!d) return "";
+    try {
+      var p = d.split("-");
+      var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      var days = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+      var months = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+      return days[dt.getDay()] + " " + dt.getDate() + " " + months[dt.getMonth()] + " " + dt.getFullYear();
+    } catch (e) { return d; }
+  }
+  function niceTime(h) {
+    if (!h) return "";
+    var p = h.split(":"), hh = Number(p[0]), mm = p[1] || "00";
+    var ap = hh >= 12 ? "م" : "ص";
+    var h12 = hh % 12; if (h12 === 0) h12 = 12;
+    return h12 + ":" + mm + " " + ap;
+  }
+  function cardHtml(d) {
+    var when = [niceDate(d.d), niceTime(d.h)].filter(Boolean).join(" — ");
+    return '<div class="inv-prev c-' + esc(d.c || "teal") + '">'
+      + '<div class="k">دعوة</div>'
+      + '<div class="nm">' + esc(d.n || "الاسم هنا") + '</div>'
+      + '<div class="occ">' + esc(d.t || "مناسبة") + '</div>'
+      + '<div class="ln"></div>'
+      + (when ? '<div class="dt">' + esc(when) + '</div>' : '')
+      + (d.p ? '<div class="pl">' + esc(d.p) + '</div>' : '')
+      + (d.m ? '<div class="ms">' + esc(d.m) + '</div>' : '')
+      + '<div class="ft">ATI TECHNOLOGIES</div>'
+      + '</div>';
+  }
+  function render() {
+    var d = data();
+    $("invPreview").innerHTML = cardHtml(d);
+    var ok = d.n && d.p;
+    $("invPay").disabled = !ok || state.busy || state.done;
+    $("invPay").textContent = state.done ? "تم الدفع ✓" : (state.busy ? "جاري الدفع…" : ("ادفع " + PRICE + " Pi وانشر الدعوة"));
+  }
+
+  function list() { try { return JSON.parse(localStorage.getItem(LS) || "[]"); } catch (e) { return []; } }
+  function save(arr) { try { localStorage.setItem(LS, JSON.stringify(arr)); } catch (e) {} }
+  function renderMine() {
+    var arr = list();
+    if (!arr.length) { $("invMine").innerHTML = '<p class="inv-msg">مفيش دعوات لسه.</p>'; return; }
+    $("invMine").innerHTML = arr.map(function (x, i) {
+      return '<div class="inv-item"><b>' + esc(x.n || x.t) + '</b>'
+        + '<span class="inv-tag' + (x.published ? '' : ' off') + '">' + (x.published ? "منشورة" : "موقوفة") + '</span>'
+        + '<button class="inv-mini" type="button" data-toggle="' + i + '">' + (x.published ? "إلغاء نشر" : "نشر") + '</button>'
+        + '<button class="inv-mini" type="button" data-open="' + i + '">فتح</button></div>';
+    }).join("");
+  }
+
+  function msg(text, cls) {
+    var e = $("invMsgLine");
+    e.className = "inv-msg" + (cls ? " " + cls : "");
+    e.textContent = text || "";
+  }
+
+  async function post(url, body) {
+    var r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+    var j = await r.json().catch(function () { return {}; });
+    if (!r.ok || j.ok === false) throw j;
+    return j;
+  }
+
+  async function pay() {
+    if (state.busy) return;
+    var d = data();
+    if (!d.n || !d.p) { msg("اكتب الأسماء والمكان الأول.", "err"); return; }
+    state.busy = true; render(); msg("بنجهّز الدفع…");
+    try {
+      if (!(window.Pi && typeof window.Pi.createPayment === "function")) throw { error: "pi_unavailable" };
+      var sandbox = (typeof ATI_CONFIG !== "undefined") ? !!ATI_CONFIG.sandbox : true;
+      await Pi.init({ version: "2.0", sandbox: sandbox });
+      await Pi.authenticate(["username", "payments"], function (p) { console.log("incomplete", p); });
+      var paymentId = "";
+      await new Promise(function (resolve, reject) {
+        Pi.createPayment({
+          amount: PRICE,
+          memo: "ATI invitation",
+          metadata: { kind: "invite", occ: d.t }
+        }, {
+          onReadyForServerApproval: async function (pid) {
+            paymentId = pid;
+            try { await post("/api/pi/approve", { paymentId: pid }); msg("اتوافق على الدفعة…"); }
+            catch (e) { reject(e); }
+          },
+          onReadyForServerCompletion: async function (pid, txid) {
+            paymentId = pid;
+            try {
+              await post("/api/pi/complete", { paymentId: pid, txid: txid });
+              msg("الدفعة تمت، بنجهّز اللينك…");
+              var j = await post("/api/invite", { data: d, paymentId: pid });
+              var arr = list();
+              arr.unshift({ n: d.n, t: d.t, token: j.token, url: j.url, published: true, at: Date.now() });
+              save(arr);
+              state.token = j.token; state.link = j.url;
+              showLink(j.url);
+              renderMine();
+              resolve();
+            } catch (e) { reject(e); }
+          },
+          onCancel: function () { reject({ error: "cancelled" }); },
+          onError: function (e) { reject(e || { error: "payment_error" }); }
+        });
+      });
+    } catch (e) {
+      var code = (e && (e.error || e.message)) || "fail";
+      var text = code === "cancelled" ? "اتلغى الدفع." : (code === "pi_unavailable" ? "الدفع بالـ Pi شغال جوه Pi Browser بس." : "الدفع ما تمش. جرّب تاني.");
+      msg(text, "err");
+    } finally {
+      state.busy = false; render();
+    }
+  }
+
+  function showLink(url) {
+    state.done = true; render();
+    msg("الدعوة جاهزة. اللينك ده هو الدعوة نفسها — ابعته لأي حد.", "ok");
+    $("invResult").innerHTML = '<input class="inv-link" id="invLinkBox" readonly value="' + esc(url) + '">'
+      + '<div class="inv-row2"><button class="inv-btn inv-btn-line" type="button" onclick="ATIInv.copy()">انسخ اللينك</button>'
+      + '<button class="inv-btn" type="button" onclick="ATIInv.preview()">اعرض الدعوة</button></div>';
+  }
+
+  function copy() {
+    var b = $("invLinkBox"); if (!b) return;
+    b.select(); b.setSelectionRange(0, 9999);
+    try { document.execCommand("copy"); msg("اتنسخ.", "ok"); } catch (e) {}
+    if (navigator.clipboard) navigator.clipboard.writeText(b.value).catch(function () {});
+  }
+
+  function preview() { if (state.link) location.hash = "i=" + state.token; }
+  function close() { $("invOverlay").classList.add("hide"); }
+
+  function open() {
+    $("invOverlay").classList.remove("hide");
+    render(); renderMine();
+  }
+
+  /* عرض الدعوة من اللينك */
+  async function viewToken(token) {
+    var box = $("invView");
+    /* الدعوة بتتفتح لأي حد من غير تسجيل دخول، فبنشيل شاشة الدخول والصفحة الرئيسية من ورا */
+    var g = document.getElementById("gate"); if (g) g.classList.add("hide");
+    var sh = document.getElementById("shell"); if (sh) sh.classList.add("hide");
+    box.classList.remove("hide");
+    box.innerHTML = '<div class="inv-prev c-teal"><div class="k">دعوة</div><div class="nm">…</div></div>';
+    try {
+      var r = await fetch("/api/invite?d=" + encodeURIComponent(token));
+      var j = await r.json();
+      if (!r.ok || j.ok === false) throw j;
+      box.innerHTML = cardHtml(j.data);
+      document.title = (j.data.n || "دعوة") + " — ATI";
+    } catch (e) {
+      box.innerHTML = '<div><div class="inv-prev c-teal"><div class="k">دعوة</div><div class="nm">اللينك مش صحيح</div><div class="ms">مقدرناش نفتح الدعوة دي.</div></div><div class="bad">اللينك ناقص أو مش متوقّع من ATI.</div></div>';
+    }
+  }
+
+  function boot() {
+    var h = String(location.hash || "");
+    if (h.indexOf("#i=") === 0) { viewToken(h.slice(3)); return; }
+    document.addEventListener("click", function (e) {
+      var t = e.target.closest ? e.target.closest("[data-occ]") : null;
+      if (t) { state.occ = t.getAttribute("data-occ"); Array.prototype.forEach.call(document.querySelectorAll("[data-occ]"), function (b) { b.classList.toggle("on", b === t); }); render(); return; }
+      var c = e.target.closest ? e.target.closest("[data-c]") : null;
+      if (c) { state.color = c.getAttribute("data-c"); Array.prototype.forEach.call(document.querySelectorAll("[data-c]"), function (b) { b.classList.toggle("on", b === c); }); render(); return; }
+      var tg = e.target.closest ? e.target.closest("[data-toggle]") : null;
+      if (tg) {
+        var arr = list(), i = Number(tg.getAttribute("data-toggle"));
+        if (arr[i]) { arr[i].published = !arr[i].published; save(arr); renderMine(); }
+        return;
+      }
+      var op = e.target.closest ? e.target.closest("[data-open]") : null;
+      if (op) { var a2 = list(), k = Number(op.getAttribute("data-open")); if (a2[k]) { close(); location.hash = "i=" + a2[k].token; } }
+    });
+    ["invNames", "invDate", "invTime", "invPlace", "invMsg"].forEach(function (id) {
+      var e = $(id); if (e) e.addEventListener("input", function () { state.done = false; render(); });
+    });
+    $("invPay").addEventListener("click", pay);
+    render(); renderMine();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+
+  return { open: open, close: close, copy: copy, preview: preview, render: render };
+})();
+function openInvite() { ATIInv.open(); }
+</script>
+
 </body>
 </html>
