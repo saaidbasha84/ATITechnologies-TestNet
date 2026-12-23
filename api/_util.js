@@ -30,11 +30,15 @@ function readBody(req) {
   return {};
 }
 
+/* المفتاح بتيجي من البيئة، وبنشيل أي حرف مش ASCII
+   (لصق المفتاح من كيبورد عربي بيدخّل حروف مخفية بتخلي Pi ترفضه).
+   ATI بيستخدم PI_SECRET_KEY، وبنقبل PI_API_KEY كمان لو المشروع متظبط بيه. */
+function asciiOnly(v) {
+  return String(v == null ? "" : v).replace(/[^\x20-\x7E]/g, "").trim();
+}
+
 function piKey() {
-  /* المفتاح على Vercel متسجل باسم PI_SECRET_KEY، فبنجرب الاسمين.
-     وبنشيل أي حروف مش ASCII لأن اللصق من الموبايل بيجيب علامات بتكسر الهيدر. */
-  var k = process.env.PI_API_KEY || process.env.PI_SECRET_KEY || "";
-  return String(k).replace(/[^\x20-\x7E]/g, "").trim();
+  return asciiOnly(process.env.PI_SECRET_KEY || process.env.PI_API_KEY || "");
 }
 
 async function piGet(path) {
@@ -63,5 +67,5 @@ async function piPost(path, body) {
 
 module.exports = {
   send: send, str: str, round2: round2, readBody: readBody,
-  piKey: piKey, piGet: piGet, piPost: piPost
+  asciiOnly: asciiOnly, piKey: piKey, piGet: piGet, piPost: piPost
 };

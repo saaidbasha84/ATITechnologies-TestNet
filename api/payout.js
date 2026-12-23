@@ -1,0 +1,269 @@
+/* ATI — دفعات تجريبية من التطبيق للمستخدم (A2U).
+
+   TestNet بس، ومفيش أي طريقة يبعت مين نت من هنا:
+   1) الشبكة بتيجي من PI_NETWORK، ولو مش متحددة بنفترض testnet
+   2) لو PI_NETWORK أي حاجة تانية غير testnet، البوابة بترفض من غير ما تعمل حاجة
+   3) الهوست بتاع مشروع المين نت مرفوض كمان
+   4) بعد إنشاء الدفعة، لو Pi رجّعت الشبكة مش "Pi Testnet" بنلغي الدفعة فورًا قبل أي توقيع
+
+   المالك بس اللي يقدر يستخدمها: التوكن بيتأكد من سيرفر Pi نفسه (GET /v2/me)،
+   ومفيش أي حاجة جاية من المتصفح بتقول مين المستخدم.
+   الـ seed بيتقري من البيئة وعمره ما بيرجع في أي رد ولا بيتكتب في أي لوج.
+
+   GET  /api/payout?action=info   جاهزية الإعداد + عنوان المحفظة + الرصيد (من غير أي دفع)
+   POST /api/payout  {uid, amount}  ينشئ الدفعة، يوقعها، يبعت المعاملة، يكملها، ويرجّع الـ txid
+
+   الهيدرز المقبولة للمالك:
+     Authorization: Bearer <Pi access token>   (الطريقة الأساسية)
+     x-payout-key: <PAYOUT_KEY>                (لو المتغير متظبط، للاستدعاء من الطرفية) */
+
+const U = require("./_util");
+
+const BUILD = "ati-payout-2026-12-23";
+const MAX_AMOUNT = 100;
+const TESTNET_NAME = "Pi Testnet";
+const MAINNET_HOST = /(mainnet|\.pinet\.com$|^pinet\.com$)/i;
+const PI_BASE = "https://api.minepi.com/v2";
+
+/* بنسمح للاختبارات تحط عميل Pi وهمي */
+let piFactory = null;
+function setPiFactory(fn) { piFactory = fn; }
+
+/* المفاتيح بتيجي من البيئة، وبنشيل أي حرف مش ASCII
+   (لصق المفتاح من كيبورد عربي بيدخّل حروف مخفية بتخلي Pi ترفضه). */
+function asciiOnly(v) {
+  return String(v == null ? "" : v).replace(/[^\x20-\x7E]/g, "").trim();
+}
+
+function keyValue() {
+  return asciiOnly(process.env.PI_SECRET_KEY || process.env.PI_API_KEY || "");
+}
+
+function seedValue() {
+  return asciiOnly(process.env.PI_WALLET_SEED || process.env.PIWALLETSEED || "");
+}
+
+function networkValue() {
+  const v = asciiOnly(process.env.PI_NETWORK).toLowerCase();
+  return v || "testnet";
+}
+
+function ownerName() {
+  return asciiOnly(process.env.PI_OWNER_USERNAME || process.env.OWNER_USERNAME || "saaid1984").toLowerCase();
+}
+
+function envProblem() {
+  if (networkValue() !== "testnet") {
+    return { ok: false, error: "not_testnet_project", detail: "PI_NETWORK must be testnet (or unset)" };
+  }
+  if (!keyValue()) return { ok: false, error: "pi_key_missing", detail: "PI_SECRET_KEY is not set" };
+  if (!seedValue()) return { ok: false, error: "wallet_seed_missing", detail: "PI_WALLET_SEED is not set" };
+  return { ok: true };
+}
+
+function hostOf(req) {
+  const h = (req && req.headers) || {};
+  return String(h.host || h["x-forwarded-host"] || "").toLowerCase().split(",")[0].trim();
+}
+
+function guard(req) {
+  const env = envProblem();
+  if (!env.ok) return env;
+  const host = hostOf(req);
+  if (host && MAINNET_HOST.test(host)) {
+    return { ok: false, error: "mainnet_blocked", detail: "this endpoint only runs on the testnet project", host: host };
+  }
+  return { ok: true, host: host };
+}
+
+function defaultPi() {
+  const PiNetwork = require("pi-backend");
+  const StellarSdk = require("stellar-sdk");
+  const pi = new PiNetwork(keyValue(), seedValue());
+  return { pi: pi, StellarSdk: StellarSdk };
+}
+
+function getPi() {
+  if (piFactory) return piFactory();
+  return defaultPi();
+}
+
+function safeMsg(e) {
+  /* من غير أي تفاصيل ممكن تحتوي على الـ seed */
+  const m = String((e && e.message) || e || "");
+  if (/^S[A-Z0-9]{55}$/.test(m)) return "sdk_error";
+  return m.replace(/S[A-Z0-9]{55}/g, "[seed]").slice(0, 200);
+}
+
+/* ---------- مين اللي بيكلم ---------- */
+
+function tokenFrom(req) {
+  const h = (req && req.headers) || {};
+  const raw = h.authorization || h.Authorization || "";
+  const m = /^Bearer\s+(.+)$/i.exec(String(raw).trim());
+  return m ? m[1].trim() : "";
+}
+
+async function piMe(token) {
+  if (!token) return null;
+  const r = await fetch(PI_BASE + "/me", { headers: { Authorization: "Bearer " + token } });
+  if (!r || !r.ok) return null;
+  let j = null;
+  try { j = await r.json(); } catch (e) { return null; }
+  if (!j || !j.uid) return null;
+  return { uid: String(j.uid), username: j.username ? String(j.username) : "" };
+}
+
+function timingSafeEq(a, b) {
+  const A = Buffer.from(String(a)), B = Buffer.from(String(b));
+  if (A.length !== B.length) return false;
+  try { return require("crypto").timingSafeEqual(A, B); } catch (e) { return false; }
+}
+
+async function whoami(req) {
+  const token = tokenFrom(req);
+  if (!token) return null;
+  try { return await piMe(token); } catch (e) { return null; }
+}
+
+/* المالك: يا توكن Pi متأكد من سيرفر Pi واسمه هو اسم المالك،
+   يا إما مفتاح PAYOUT_KEY متظبط في البيئة والهيدر بيطابقه. */
+async function ownerCheck(req) {
+  const keyHeader = String(((req && req.headers) || {})["x-payout-key"] || "").trim();
+  const envKey = asciiOnly(process.env.PAYOUT_KEY);
+  if (envKey && keyHeader && timingSafeEq(keyHeader, envKey)) {
+    return { ok: true, via: "payout_key", username: ownerName() };
+  }
+  const user = await whoami(req);
+  if (!user) return { ok: false, code: 401, error: "not_signed_in" };
+  if (!user.username || String(user.username).trim().toLowerCase() !== ownerName()) {
+    return { ok: false, code: 403, error: "not_owner", username: user.username || "" };
+  }
+  return { ok: true, via: "pi_token", username: user.username, uid: user.uid };
+}
+
+/* ---------- المحفظة ---------- */
+
+async function walletInfo(pi, StellarSdk) {
+  const seed = seedValue();
+  if (!seed) return { ok: false, error: "wallet_seed_missing" };
+  let publicKey = "";
+  try { publicKey = StellarSdk.Keypair.fromSecret(seed).publicKey(); } catch (e) { return { ok: false, error: "bad_wallet_seed" }; }
+  try {
+    const horizon = pi.getHorizonClient(TESTNET_NAME);
+    const acct = await horizon.loadAccount(publicKey);
+    const native = (acct.balances || []).filter(function (b) { return b.asset_type === "native"; })[0];
+    return { ok: true, publicKey: publicKey, balance: native ? U.round2(native.balance) : 0 };
+  } catch (e) {
+    return { ok: true, publicKey: publicKey, balance: 0, warning: "wallet_not_funded_or_unreachable" };
+  }
+}
+
+function badUid(uid) {
+  return !/^[A-Za-z0-9_-]{8,64}$/.test(uid);
+}
+
+module.exports = async function handler(req, res) {
+  const g = guard(req);
+  if (!g.ok) return U.send(res, 403, Object.assign({ build: BUILD }, g));
+
+  const who = await ownerCheck(req);
+  if (!who.ok) return U.send(res, who.code, { ok: false, error: who.error, build: BUILD });
+
+  if (req.method === "GET") {
+    const q = req.query || {};
+    if (q.action === "info" || q.action === "list") {
+      let wallet = { ok: false };
+      try {
+        const c = getPi();
+        wallet = await walletInfo(c.pi, c.StellarSdk);
+      } catch (e) {
+        wallet = { ok: false, error: safeMsg(e) };
+      }
+      return U.send(res, 200, {
+        ok: true, build: BUILD, testnet: true, network: networkValue(),
+        owner: ownerName(), by: who.via, wallet: wallet,
+        limits: { maxAmount: MAX_AMOUNT }
+      });
+    }
+    return U.send(res, 400, { ok: false, error: "bad_request", build: BUILD });
+  }
+
+  if (req.method !== "POST") return U.send(res, 405, { ok: false, error: "method_not_allowed", build: BUILD });
+
+  const body = U.readBody(req);
+  const uid = U.str(body.uid, 80);
+  const amount = U.round2(body.amount);
+  if (!uid) return U.send(res, 400, { ok: false, error: "missing_uid", build: BUILD });
+  if (badUid(uid)) return U.send(res, 400, { ok: false, error: "bad_uid", build: BUILD });
+  if (!(amount > 0) || amount > MAX_AMOUNT) return U.send(res, 400, { ok: false, error: "bad_amount", maxAmount: MAX_AMOUNT, build: BUILD });
+
+  const steps = [];
+  let client = null;
+  try {
+    client = getPi();
+  } catch (e) {
+    return U.send(res, 500, { ok: false, error: "sdk_unavailable", message: safeMsg(e), build: BUILD, steps: steps });
+  }
+  const pi = client.pi, StellarSdk = client.StellarSdk;
+
+  let paymentId = "";
+  let txid = "";
+  let net = "";
+  try {
+    /* 1) إنشاء الدفعة عند Pi (لسه مفيش أي معاملة على الشبكة) */
+    paymentId = await pi.createPayment({
+      amount: amount,
+      memo: "ATI test payout",
+      metadata: { app: "ati", kind: "test_payout", by: who.username || "owner" },
+      uid: uid
+    });
+    steps.push({ step: "create", ok: true, paymentId: paymentId });
+
+    /* 2) تأكيد الشبكة قبل أي توقيع أو إرسال */
+    const dto = await pi.getPayment(paymentId);
+    net = String((dto && dto.network) || "");
+    if (net !== TESTNET_NAME) {
+      try { await pi.cancelPayment(paymentId); } catch (e) {}
+      steps.push({ step: "network", ok: false, network: net });
+      return U.send(res, 403, { ok: false, error: "not_testnet_payment", network: net, paymentId: paymentId, build: BUILD, steps: steps });
+    }
+    steps.push({ step: "network", ok: true, network: net });
+
+    /* 3) رصيد المحفظة قبل الإرسال */
+    const wallet = await walletInfo(pi, StellarSdk);
+    const balance = wallet.ok ? Number(wallet.balance) : 0;
+    if (!(balance >= amount)) {
+      try { await pi.cancelPayment(paymentId); } catch (e) {}
+      steps.push({ step: "balance", ok: false, balance: balance, needed: amount });
+      return U.send(res, 409, { ok: false, error: "insufficient_balance", balance: balance, needed: amount, wallet: wallet.publicKey || "", build: BUILD, steps: steps });
+    }
+    steps.push({ step: "balance", ok: true, balance: balance });
+
+    /* 4) توقيع وإرسال المعاملة */
+    txid = await pi.submitPayment(paymentId);
+    steps.push({ step: "submit", ok: true, txid: txid });
+
+    /* 5) إكمال الدفعة */
+    await pi.completePayment(paymentId, txid);
+    steps.push({ step: "complete", ok: true });
+
+    /* 6) قراءة أخيرة للتأكيد */
+    const fin = await pi.getPayment(paymentId);
+    const verified = !!(fin && fin.transaction && fin.transaction.verified);
+    steps.push({ step: "verify", ok: verified, verified: verified });
+
+    return U.send(res, 200, {
+      ok: verified, verified: verified, paymentId: paymentId, txid: txid,
+      amount: amount, uid: uid, network: net, build: BUILD, steps: steps
+    });
+  } catch (e) {
+    const msg = safeMsg(e);
+    if (paymentId) { try { await pi.cancelPayment(paymentId); } catch (e2) {} }
+    steps.push({ step: "error", ok: false, message: msg });
+    return U.send(res, 502, { ok: false, error: "payout_failed", message: msg, paymentId: paymentId, txid: txid, build: BUILD, steps: steps });
+  }
+};
+
+module.exports.__setPiFactory = setPiFactory;
+module.exports.BUILD = BUILD;
