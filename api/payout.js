@@ -22,7 +22,9 @@ const U = require("./_util");
 const BUILD = "ati-payout-2026-12-23";
 const MAX_AMOUNT = 100;
 const TESTNET_NAME = "Pi Testnet";
-const MAINNET_HOST = /(mainnet|\.pinet\.com$|^pinet\.com$)/i;
+/* بنمنع هوست المين نت بالاسم بس. ممنوع نمنع *.pinet.com:
+   تطبيق التيست نفسه بيشتغل على دومين pinet.com، والقفل ده كان بيرفضه. */
+const MAINNET_HOST = /mainnet/i;
 const PI_BASE = "https://api.minepi.com/v2";
 
 /* بنسمح للاختبارات تحط عميل Pi وهمي */
