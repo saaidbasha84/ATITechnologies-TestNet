@@ -184,6 +184,22 @@ function badUid(uid) {
 /* ---------- القلب: إرسال دفعة A2U واحدة ----------
    كل حاجة بتبعت فلوس بتعدي من هنا: api/payout.js و api/claim.js.
    مصدر واحد لتعامل الـ seed، ومفيش أي مكان بيرجّع الـ seed ولا بيكتبه في لوج. */
+/* فحص قراءة فقط للمفتاح: بنسأل Pi عن دفعة مش موجودة.
+   404 معناها المفتاح مقبول، 401 معناها مرفوض. مفيش أي دفعة بتتعمل،
+   والمفتاح عمره ما بيرجع في الرد - الحالة بس. */
+async function keyProbe() {
+  try {
+    const key = keyValue();
+    if (!key) return { ok: false, status: 0, error: "pi_key_missing" };
+    const r = await fetch(PI_BASE + "/payments/ati-keycheck-" + Date.now(), {
+      headers: { Authorization: "Key " + key }
+    });
+    return { ok: r.status !== 401, status: r.status };
+  } catch (e) {
+    return { ok: false, status: 0, error: safeMsg(e) };
+  }
+}
+
 async function sendTestPayout(o) {
   const uid = String((o && o.uid) || "");
   const amount = U.round2(o && o.amount);
@@ -265,11 +281,13 @@ module.exports = async function handler(req, res) {  const g = guard(req);
       } catch (e) {
         wallet = { ok: false, error: safeMsg(e) };
       }
-      return U.send(res, 200, {
+      const out = {
         ok: true, build: BUILD, testnet: true, network: networkValue(),
         owner: ownerName(), by: who.via, wallet: wallet,
         limits: { maxAmount: MAX_AMOUNT }
-      });
+      };
+      if (q.probe === "1") out.pi = await keyProbe();
+      return U.send(res, 200, out);
     }
     return U.send(res, 400, { ok: false, error: "bad_request", build: BUILD });
   }
