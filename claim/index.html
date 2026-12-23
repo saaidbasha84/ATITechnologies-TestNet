@@ -119,7 +119,22 @@
     if (code === "insufficient_balance" && j && typeof j.balance === "number") {
       extra = '<div style="margin-top:8px;font-size:12px;opacity:.85">الرصيد الحالي: ' + j.balance + " Pi</div>";
     }
+    extra += serverDetail(j);
     show(e[0], e[1], extra + diag(status, code, raw));
+  }
+
+  /* تفاصيل السيرفر: رسالة Pi نفسها، والخطوة اللي فشلت، ورقم الدفعة */
+  function serverDetail(j) {
+    if (!j) return "";
+    var bits = [];
+    if (j.message) bits.push("message: " + String(j.message).slice(0, 200));
+    if (j.steps && j.steps.length) {
+      var last = j.steps[j.steps.length - 1] || {};
+      if (last.step) bits.push("step: " + String(last.step));
+    }
+    if (j.paymentId) bits.push("paymentId: " + String(j.paymentId));
+    if (!bits.length) return "";
+    return '<div class="diag" dir="ltr">' + esc(bits.join(" · ")) + "</div>";
   }
 
   function post(token) {
