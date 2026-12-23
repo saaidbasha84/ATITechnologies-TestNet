@@ -39,6 +39,8 @@
   .msg.warn{border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08);color:#fde68a}
   .txid{margin-top:10px;padding:10px;border-radius:10px;background:#06100e;border:1px solid var(--line);
     font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;direction:ltr;text-align:left;word-break:break-all;color:#cfe9e2}
+  .diag{margin-top:8px;padding:7px 9px;border-radius:8px;background:rgba(0,0,0,.38);border:1px dashed rgba(255,255,255,.18);
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;line-height:1.6;direction:ltr;text-align:left;word-break:break-all;color:#c3d2ce;opacity:.95}
   .foot{margin-top:16px;text-align:center;color:#6f8783;font-size:11.5px;line-height:1.9}
   .foot b{color:#8fa8a3;font-weight:700}
 </style>
@@ -73,6 +75,18 @@
     msg.innerHTML = "<div>" + text + "</div>" + (extraHtml || "");
   }
   function clearMsg() { msg.className = "msg"; msg.innerHTML = ""; }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  /* سطر تشخيص تقني: كود الحالة وكود الخطأ، أو أول 80 حرف من الرد لو مش JSON */
+  function diag(status, code, raw) {
+    var head = "HTTP " + (status === 0 || status == null ? "-" : status) + (code ? " · " + code : "");
+    var out = '<div class="diag" dir="ltr">' + esc(head) + "</div>";
+    if (raw) out += '<div class="diag" dir="ltr">' + esc(String(raw).slice(0, 80)) + "</div>";
+    return out;
+  }
   function setWho(name, uid) {
     if (!name && !uid) { who.className = "who"; who.textContent = ""; return; }
     who.className = "who on";
@@ -98,14 +112,14 @@
     app_address: ["الصفحة دي لازم تتفتح من عنوان التطبيق: <bdi dir=\"ltr\">atitechnologies-testnet.vercel.app/claim/</bdi>", "warn"]
   };
 
-  function fail(j) {
+  function fail(j, status, raw) {
     var code = (j && j.error) || "payout_failed";
     var e = ERR[code] || ERR.payout_failed;
     var extra = "";
     if (code === "insufficient_balance" && j && typeof j.balance === "number") {
       extra = '<div style="margin-top:8px;font-size:12px;opacity:.85">الرصيد الحالي: ' + j.balance + " Pi</div>";
     }
-    show(e[0], e[1], extra);
+    show(e[0], e[1], extra + diag(status, code, raw));
   }
 
   function post(token) {
@@ -117,10 +131,10 @@
       return r.text().then(function (t) {
         var j = null;
         try { j = JSON.parse(t); } catch (e) { j = null; }
-        return { status: r.status, body: j || {}, notJson: j === null };
+        return { status: r.status, body: j || {}, notJson: j === null, raw: t };
       });
-    }).catch(function () {
-      return { status: 0, body: {}, notJson: true };
+    }).catch(function (e) {
+      return { status: 0, body: {}, notJson: true, raw: "fetch failed: " + String((e && e.message) || e) };
     });
   }
 
@@ -128,7 +142,7 @@
     if (busy) return;
     clearMsg();
     if (!(window.Pi && typeof window.Pi.authenticate === "function")) {
-      show(ERR.pi_unavailable[0], "warn");
+      show(ERR.pi_unavailable[0], "warn", diag(0, "no_pi_sdk"));
       return;
     }
     lock(true);
@@ -136,12 +150,12 @@
       await Pi.init({ version: "2.0", sandbox: SANDBOX });
       var auth = await Pi.authenticate(["username", "payments"], function (p) { console.log("incomplete", p); });
       var token = auth && auth.accessToken;
-      if (!token) { show(ERR.not_signed_in[0], "err"); return; }
+      if (!token) { show(ERR.not_signed_in[0], "err", diag(0, "no_access_token")); return; }
       var me = (auth && auth.user) || {};
       setWho(me.username || "", me.uid || "");
 
       var out = await post(token);
-      if (out.notJson) { show(ERR.app_address[0], ERR.app_address[1]); return; }
+      if (out.notJson) { show(ERR.app_address[0], ERR.app_address[1], diag(out.status, "non-JSON reply", out.raw)); return; }
       var j = out.body || {};
       if (out.status === 200 && j.ok) {
         show(
@@ -151,12 +165,12 @@
         );
         done = true;
       } else {
-        fail(j);
+        fail(j, out.status);
       }
     } catch (e) {
       var c = (e && (e.error || e.message)) || "";
-      if (c === "cancelled") show("اتلغى الدخول.", "warn");
-      else fail({ error: "payout_failed" });
+      if (c === "cancelled") show("اتلغى الدخول.", "warn", diag(0, "cancelled"));
+      else fail({ error: "payout_failed" }, 0, "exception: " + (c || "unknown"));
     } finally {
       lock(false);
     }
