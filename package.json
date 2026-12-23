@@ -4,7 +4,7 @@
   "private": true,
   "description": "ATI Technologies — static front end + serverless functions",
   "engines": {
-    "node": "20.x"
+    "node": "26.x"
   },
   "dependencies": {
     "pi-backend": "0.1.3",
