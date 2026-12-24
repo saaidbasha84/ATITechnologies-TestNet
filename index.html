@@ -843,17 +843,47 @@ html[dir="rtl"] .go svg{transform:scaleX(-1)}
         <b data-i18n="t6">PDF إلى نص</b>
         <small data-i18n="t6s">اقرأ النص اللي جوه أي PDF، عربي أو إنجليزي، وانسخه أو نزّله ملف نصي</small>
       </button>
-      <button class="tool" onclick="openInvite()">
-        <div class="well w-e"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="M4 9l8 5 8-5"/></svg></div>
-        <b>دعوة إلكترونية</b>
-        <small>اعمل دعوة مناسبة باسمك ومكانك وابعت اللينك</small>
-      </button>
       <button class="tool" onclick="openTool('bills')">
         <div class="well w-d"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div>
         <b data-i18n="t5">الفواتير</b>
         <small data-i18n="t5s">اختصارات لمواقع الكهرباء والمياه والغاز الرسمية</small>
       </button>
     </div>
+<!-- ===== الخدمات المدفوعة (تتنقل هنا من الشبكة المجانية) ===== -->
+    <div class="section-t" data-nofoot="1">خدمات مدفوعة</div>
+    <div class="grid">
+      <button class="tool paid" onclick="openInvite()">
+        <span class="pay-badge">مدفوع</span>
+        <div class="well w-e"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="M4 9l8 5 8-5"/></svg></div>
+        <b>دعوة إلكترونية</b>
+        <small>اعمل دعوة مناسبة باسمك ومكانك وابعت اللينك</small>
+      </button>
+      <button class="tool paid" onclick="openTool('photos')">
+        <span class="pay-badge">مدفوع</span>
+        <div class="well w-a"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="9" r="1.6"/><path d="M21 16l-5-5-9 9"/></svg></div>
+        <b>صور المنتجات</b>
+        <small>خلفية بيضا وتحسين ألوان، والصورة جاهزة للنشر</small>
+      </button>
+      <button class="tool paid" onclick="openTool('study')">
+        <span class="pay-badge">مدفوع</span>
+        <div class="well w-c"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h7a3 3 0 0 1 3 3v11a3 3 0 0 0-3-3H4z"/><path d="M20 5h-3a3 3 0 0 0-3 3v11a3 3 0 0 1 3-3h3z"/></svg></div>
+        <b>مساعد المذاكرة</b>
+        <small>بطاقات مراجعة وأهم النقاط من نص الدرس</small>
+      </button>
+      <button class="tool paid" onclick="openTool('docs')">
+        <span class="pay-badge">مدفوع</span>
+        <div class="well w-b"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h5M10 17h5"/></svg></div>
+        <b>أدوات المستندات</b>
+        <small>صوّر الورق ورتّب الصفحات وطلّع PDF واحد</small>
+      </button>
+      <button class="tool paid" onclick="openTool('notes')">
+        <span class="pay-badge">مدفوع</span>
+        <div class="well w-d"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></div>
+        <b>تفريغ المحاضرات</b>
+        <small>سجّل المحاضرة والنص يتكتب، ومعاه أهم النقاط</small>
+      </button>
+    </div>
+    <div class="hint">الخدمات دي مش مجانية. التكلفة هتتحدد لما المحافظ تشغّل، ومفيش أي مبلغ بيتخصم دلوقتي.</div>
     <div class="foot">
       <div>© 2026 <b>ATI Technologies</b></div>
       <div data-i18n="footNote">الأدوات بتشتغل جوه الصفحة، والملفات مش بتترفع لأي سيرفر.</div>
@@ -972,6 +1002,122 @@ html[dir="rtl"] .go svg{transform:scaleX(-1)}
     </section>
 
     <section id="scr-company" class="hide"><div id="companyBody"></div></section>
+
+    <section id="scr-photos" class="hide">
+      <div class="paid-note"><b>خدمة مدفوعة.</b> الخدمة غير مجانية. التكلفة هتتحدد لما المحافظ تشغّل.</div>
+      <div class="card">
+        <h3>صورة منتج جاهزة للنشر</h3>
+        <label class="pick">
+          <input type="file" id="phIn" accept="image/*" onchange="ATIPhotos.pick(this)">
+          <span>اختار صورة المنتج من التليفون</span>
+        </label>
+        <div id="phMsg"></div>
+        <div id="phCtl" class="hide">
+          <div class="ph-grid">
+            <div><div class="ph-cap">قبل</div><img class="ph-img" id="phBefore" alt=""></div>
+            <div><div class="ph-cap">بعد</div><img class="ph-img" id="phAfter" alt=""></div>
+          </div>
+          <label class="lbl">الخلفية</label>
+          <div class="chips">
+            <button class="chip on" type="button" onclick="ATIPhotos.setBg(1,this)">بيضا</button>
+            <button class="chip" type="button" onclick="ATIPhotos.setBg(0,this)">زي ما هي</button>
+          </div>
+          <label class="lbl">مقاس الصورة</label>
+          <div class="chips">
+            <button class="chip on" type="button" onclick="ATIPhotos.setSize(1000,this)">1000</button>
+            <button class="chip" type="button" onclick="ATIPhotos.setSize(1500,this)">1500</button>
+            <button class="chip" type="button" onclick="ATIPhotos.setSize(2000,this)">2000</button>
+          </div>
+          <label class="lbl">تحسين الألوان</label>
+          <input class="ph-range" type="range" id="phBoost" min="0" max="100" value="35" oninput="ATIPhotos.boost(this.value)">
+          <button class="btn btn-teal" style="width:100%;margin-top:12px" onclick="ATIPhotos.go()">طلّع الصورة</button>
+          <div id="phOut"></div>
+        </div>
+      </div>
+      <div class="hint">الصورة بتتظبط جوه الصفحة، مش بتترفع لأي مكان. الخلفية البيضا بتطلع أحسن لما الخلفية الأصلية تكون سادة.</div>
+    </section>
+
+    <section id="scr-study" class="hide">
+      <div class="paid-note"><b>خدمة مدفوعة.</b> الخدمة غير مجانية. التكلفة هتتحدد لما المحافظ تشغّل.</div>
+      <div class="card">
+        <h3>مساعد المذاكرة</h3>
+        <p class="hint" style="margin:0 0 10px">الصق نص الدرس، وهو هيطلعلك بطاقات مراجعة وأهم النقاط. كله على جهازك.</p>
+        <textarea class="field" id="stIn" rows="6" placeholder="الصق نص الدرس هنا…"></textarea>
+        <button class="btn btn-teal" style="width:100%;margin-top:12px" onclick="ATIStudy.build()">جهّز البطاقات</button>
+        <div id="stMsg"></div>
+      </div>
+      <div class="card hide" id="stCards">
+        <div class="st-top"><span id="stCount">—</span><span id="stTimer" dir="ltr">00:00</span></div>
+        <div class="st-card">
+          <div class="st-q" id="stQ">—</div>
+          <div class="st-a hide" id="stA">—</div>
+        </div>
+        <button class="btn btn-line" style="width:100%" onclick="ATIStudy.flip()">اقلب البطاقة</button>
+        <div class="row" style="margin-top:8px">
+          <button class="btn btn-line" style="flex:1" onclick="ATIStudy.prev()">السابق</button>
+          <button class="btn btn-line" style="flex:1" onclick="ATIStudy.next()">التالي</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn btn-teal" style="flex:1" onclick="ATIStudy.mark(1)">عرفتها</button>
+          <button class="btn btn-line" style="flex:1" onclick="ATIStudy.mark(0)">مش عارفها</button>
+        </div>
+      </div>
+      <div class="card hide" id="stPoints">
+        <h3>أهم النقاط</h3>
+        <div id="stPts"></div>
+      </div>
+    </section>
+
+    <section id="scr-docs" class="hide">
+      <div class="paid-note"><b>خدمة مدفوعة.</b> الخدمة غير مجانية. التكلفة هتتحدد لما المحافظ تشغّل.</div>
+      <div class="card">
+        <h3>مستند من صور</h3>
+        <p class="hint" style="margin:0 0 10px">صوّر الورق بتليفونك، رتّب الصفحات، وطلّع PDF واحد.</p>
+        <label class="pick">
+          <input type="file" id="dcIn" accept="image/*" multiple onchange="ATIDocs.pick(this)">
+          <span>اختار صور المستند (أكتر من صورة)</span>
+        </label>
+        <div id="dcList" class="dc-list"></div>
+        <div id="dcMsg"></div>
+        <label class="lbl" style="margin-top:12px">مقاس الصفحة</label>
+        <div class="chips">
+          <button class="chip on" type="button" onclick="ATIDocs.size('a4',this)">A4</button>
+          <button class="chip" type="button" onclick="ATIDocs.size('letter',this)">Letter</button>
+        </div>
+        <label class="lbl">الهامش</label>
+        <div class="chips">
+          <button class="chip" type="button" onclick="ATIDocs.margin(0,this)">بدون</button>
+          <button class="chip on" type="button" onclick="ATIDocs.margin(24,this)">صغير</button>
+          <button class="chip" type="button" onclick="ATIDocs.margin(48,this)">كبير</button>
+        </div>
+        <button class="btn btn-teal" style="width:100%" onclick="ATIDocs.make()">طلّع PDF</button>
+        <div id="dcOut"></div>
+      </div>
+      <div class="hint">الصور بتتحوّل لصفحات جوه الصفحة، مش بتترفع لأي مكان.</div>
+    </section>
+
+    <section id="scr-notes" class="hide">
+      <div class="paid-note"><b>خدمة مدفوعة.</b> الخدمة غير مجانية. التكلفة هتتحدد لما المحافظ تشغّل.</div>
+      <div class="card">
+        <h3>تفريغ المحاضرات</h3>
+        <p class="hint" style="margin:0 0 10px">سجّل المحاضرة، والنص بيتكتب لوحده. التسجيل بيتحفظ على جهازك.</p>
+        <div class="tr-top"><span class="tr-dot" id="trDot"></span><span id="trTime" dir="ltr">00:00</span></div>
+        <div class="row">
+          <button class="btn btn-teal" style="flex:1" id="trStart" onclick="ATINotes.start()">ابدأ التسجيل</button>
+          <button class="btn btn-line" style="flex:1" id="trStop" onclick="ATINotes.stop()" disabled>وقف</button>
+        </div>
+        <div id="trMsg"></div>
+        <label class="lbl" style="margin-top:12px">النص</label>
+        <textarea class="field" id="trText" rows="8" placeholder="النص هيظهر هنا… وتقدر تعدّله."></textarea>
+        <div class="row" style="margin-top:10px">
+          <button class="btn btn-line" style="flex:1" onclick="ATINotes.points()">أهم النقاط</button>
+          <button class="btn btn-line" style="flex:1" onclick="ATINotes.save()">نزّل النص</button>
+        </div>
+        <div class="out hide" id="trPts"></div>
+      </div>
+      <div class="hint">التفريغ الحيّ بيستخدم محرك التعرف على الكلام بتاع المتصفح، مش سيرفراتنا. لو المتصفح مش بيدعمه، الصوت بيتسجّل وتقدر تنزّله.</div>
+    </section>
+
 
     <section id="scr-bills" class="hide">
       <div class="notice">
@@ -1138,7 +1284,7 @@ function enter(name,guest){
 
 /* ================= navigation ================= */
 const SCREENS={compress:['scr-compress','ttlCompress','subCompress'],pdf:['scr-pdf','ttlPdf','subPdf'],
-conv:['scr-conv','ttlConv','subConv'],pray:['scr-pray','ttlPray','subPray'],bills:['scr-bills','ttlBills','subBills'],pdftxt:['scr-pdftxt','ttlPdfTxt','subPdfTxt']};
+conv:['scr-conv','ttlConv','subConv'],pray:['scr-pray','ttlPray','subPray'],bills:['scr-bills','ttlBills','subBills'],pdftxt:['scr-pdftxt','ttlPdfTxt','subPdfTxt'],photos:['scr-photos','ttlPhotos','subPhotos'],study:['scr-study','ttlStudy','subStudy'],docs:['scr-docs','ttlDocs','subDocs'],notes:['scr-notes','ttlNotes','subNotes']};
 function showTool(name){
   const cfg=SCREENS[name]; if(!cfg) return;
   state.tool=name;
@@ -2053,6 +2199,41 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
 .inv-view{position:fixed;inset:0;z-index:90;overflow:auto;background:#0b1a19;padding:22px 16px 40px;display:flex;align-items:center;justify-content:center}
 .inv-view .inv-prev{max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.45)}
 .inv-view .bad{margin-top:14px;color:#fca5a5;font-size:12px;text-align:center}
+/* ===== ATI — الخدمات المدفوعة ===== */
+.paid-note{margin:0 0 12px;padding:11px 13px;border-radius:14px;border:1px solid rgba(var(--accent-soft-rgb),.38);
+  background:rgba(var(--accent-soft-rgb),.10);color:var(--ink);font-size:13.5px;line-height:1.85}
+.paid-note b{color:var(--accent-soft)}
+.tool.paid{position:relative}
+.pay-badge{position:absolute;top:10px;inset-inline-end:10px;font-size:10.5px;font-weight:700;padding:3px 9px;
+  border-radius:999px;background:rgba(var(--accent-soft-rgb),.16);border:1px solid rgba(var(--accent-soft-rgb),.5);
+  color:var(--accent-soft);letter-spacing:.2px}
+.ph-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}
+.ph-cap{font-size:11.5px;color:var(--muted);margin-bottom:6px;text-align:center}
+.ph-img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#fff;border-radius:12px;border:1px solid var(--line)}
+.ph-range{width:100%;margin:4px 0 2px;accent-color:var(--accent)}
+.st-top{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:10px}
+.st-card{background:var(--field);border:1px solid var(--line);border-radius:16px;padding:18px 15px;min-height:120px;
+  display:flex;flex-direction:column;gap:10px;justify-content:center;margin-bottom:12px}
+.st-q{font-size:16px;line-height:1.9;color:var(--ink)}
+.st-a{font-size:19px;font-weight:800;line-height:1.7;color:var(--accent-soft);border-top:1px dashed var(--line);padding-top:10px}
+.st-a.hide{display:none}
+.st-pt{font-size:13.5px;line-height:1.9;color:var(--ink);padding:8px 0;border-bottom:1px dashed var(--line)}
+.st-pt:last-child{border-bottom:0}
+.st-pt b{color:var(--accent-soft)}
+.dc-list{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.dc-item{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:6px;text-align:center}
+.dc-item img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block}
+.dc-cap{font-size:10.5px;color:var(--muted);margin:6px 0 4px}
+.dc-acts{display:flex;gap:4px;justify-content:center}
+.dc-btn{flex:1;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;
+  padding:4px 0;font-size:12px;font-family:inherit;line-height:1.4}
+.dc-del{color:#fca5a5;border-color:rgba(248,113,113,.4)}
+.tr-top{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink);margin-bottom:10px}
+.tr-dot{width:10px;height:10px;border-radius:50%;background:var(--muted);opacity:.5}
+.tr-dot.on{background:#ef4444;opacity:1;box-shadow:0 0 0 4px rgba(239,68,68,.18)}
+.tr-kw{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tr-tag{font-size:11.5px;padding:4px 9px;border-radius:999px;background:rgba(var(--accent-soft-rgb),.12);
+  border:1px solid rgba(var(--accent-soft-rgb),.35);color:var(--ink)}
 </style>
 
 <div class="inv-overlay hide" id="invOverlay">
@@ -2511,6 +2692,476 @@ var ATIClaim = (function () {
 })();
 function openClaim() { ATIClaim.open(); }
 </script>
+<script>
+/* عناوين الخدمات المدفوعة في قاموس الترجمة */
+try {
+  Object.assign(I18N.ar, {
+    ttlPhotos: "صور المنتجات", subPhotos: "خلفية بيضا وألوان أحسن، والصورة جاهزة للنشر",
+    ttlStudy: "مساعد المذاكرة", subStudy: "بطاقات مراجعة وأهم النقاط من نص الدرس",
+    ttlDocs: "أدوات المستندات", subDocs: "صور الورق تتحوّل PDF واحد بترتيبك",
+    ttlNotes: "تفريغ المحاضرات", subNotes: "تسجيل ونص مكتوب وأهم النقاط"
+  });
+  Object.assign(I18N.en, {
+    ttlPhotos: "Product photos", subPhotos: "White background, better colour, ready to publish",
+    ttlStudy: "Study assistant", subStudy: "Revision cards and key points from your notes",
+    ttlDocs: "Document tools", subDocs: "Photos of pages into one PDF, in your order",
+    ttlNotes: "Lecture notes", subNotes: "Record, get the text, and the key points"
+  });
+} catch (e) {}
 
+/* ===== ATI — الخدمات المدفوعة: صور المنتجات، مساعد المذاكرة، أدوات المستندات، تفريغ المحاضرات =====
+   كل الحسابات بتتم جوه الصفحة على الجهاز. مفيش رفع لأي سيرفر.
+   مفيش أي سعر في الكود: الخدمات معلّمة إنها مش مجانية، والسعر بيتحدد بعدين. */
+(function () {
+  "use strict";
+
+  var G = function (id) { return document.getElementById(id); };
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function say(id, text, cls) {
+    var e = G(id);
+    if (!e) return;
+    e.innerHTML = text ? '<div class="msg ' + (cls || "ok") + '">' + esc(text) + "</div>" : "";
+  }
+  function chip(btn) {
+    if (!btn || !btn.parentNode) return;
+    var kids = btn.parentNode.querySelectorAll(".chip");
+    for (var i = 0; i < kids.length; i++) kids[i].classList.remove("on");
+    btn.classList.add("on");
+  }
+  function dl(blob, name) {
+    var u = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = u;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 2000);
+  }
+  function loadImg(file) {
+    return new Promise(function (res, rej) {
+      var im = new Image();
+      im.onload = function () { res(im); };
+      im.onerror = function () { rej(new Error("الصورة مش مقروءة")); };
+      im.src = URL.createObjectURL(file);
+    });
+  }
+  function bytes(durl) {
+    var b = atob(String(durl).split(",")[1]);
+    var u = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return u;
+  }
+  function clock(sec) {
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  }
+
+  /* ---------- PDF: صفحة لكل صورة، بترتيب المقاس والهامش ---------- */
+  function atiPdf(pages, W, H) {
+    var enc = function (s) { return new TextEncoder().encode(s); };
+    var objs = [null];
+    objs[1] = enc("<< /Type /Catalog /Pages 2 0 R >>");
+    var kids = [];
+    for (var i = 0; i < pages.length; i++) kids.push((3 + i * 3) + " 0 R");
+    objs[2] = enc("<< /Type /Pages /Kids [" + kids.join(" ") + "] /Count " + pages.length + " >>");
+    for (var j = 0; j < pages.length; j++) {
+      var pg = pages[j], p = 3 + j * 3, c = p + 1, im = p + 2;
+      objs[p] = enc("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + W.toFixed(2) + " " + H.toFixed(2) +
+        "] /Resources << /XObject << /Im0 " + im + " 0 R >> >> /Contents " + c + " 0 R >>");
+      var cs = "q " + pg.w.toFixed(2) + " 0 0 " + pg.h.toFixed(2) + " " + pg.x.toFixed(2) + " " + pg.y.toFixed(2) + " cm /Im0 Do Q";
+      objs[c] = enc("<< /Length " + cs.length + " >>\nstream\n" + cs + "\nendstream");
+      var head = enc("<< /Type /XObject /Subtype /Image /Width " + pg.iw + " /Height " + pg.ih +
+        " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + pg.bytes.length + " >>\nstream\n");
+      var tail = enc("\nendstream");
+      var buf = new Uint8Array(head.length + pg.bytes.length + tail.length);
+      buf.set(head, 0);
+      buf.set(pg.bytes, head.length);
+      buf.set(tail, head.length + pg.bytes.length);
+      objs[im] = buf;
+    }
+    var parts = [], len = 0, offs = [];
+    var push = function (u) { parts.push(u); len += u.length; };
+    push(enc("%PDF-1.4\n"));
+    for (var id = 1; id < objs.length; id++) { offs[id] = len; push(enc(id + " 0 obj\n")); push(objs[id]); push(enc("\nendobj\n")); }
+    var xref = len;
+    var x = "xref\n0 " + objs.length + "\n0000000000 65535 f \n";
+    for (var k = 1; k < objs.length; k++) x += String(offs[k]).padStart(10, "0") + " 00000 n \n";
+    x += "trailer\n<< /Size " + objs.length + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF";
+    push(enc(x));
+    var total = new Uint8Array(len), o = 0;
+    parts.forEach(function (q) { total.set(q, o); o += q.length; });
+    return new Blob([total], { type: "application/pdf" });
+  }
+
+  /* ==================== 1) صور المنتجات ==================== */
+  var PH = { img: null, bg: 1, size: 1000, boost: 35 };
+
+  function whiten(ctx, W, H) {
+    var d = ctx.getImageData(0, 0, W, H), p = d.data;
+    var rs = 0, gs = 0, bs = 0, n = 0;
+    var step = Math.max(1, Math.round(W / 120));
+    function add(i) { rs += p[i]; gs += p[i + 1]; bs += p[i + 2]; n++; }
+    for (var x = 0; x < W; x += step) { add(x * 4); add(((H - 1) * W + x) * 4); }
+    for (var y = 0; y < H; y += step) { add(y * W * 4); add((y * W + W - 1) * 4); }
+    var br = rs / n, bg2 = gs / n, bb = bs / n;
+    var t1 = 44, t2 = 98;
+    for (var i = 0; i < p.length; i += 4) {
+      var dr = p[i] - br, dg = p[i + 1] - bg2, db = p[i + 2] - bb;
+      var dist = Math.sqrt(dr * dr + dg * dg + db * db);
+      if (dist <= t1) { p[i] = 255; p[i + 1] = 255; p[i + 2] = 255; }
+      else if (dist < t2) {
+        var t = (dist - t1) / (t2 - t1);
+        p[i] = Math.round(p[i] * t + 255 * (1 - t));
+        p[i + 1] = Math.round(p[i + 1] * t + 255 * (1 - t));
+        p[i + 2] = Math.round(p[i + 2] * t + 255 * (1 - t));
+      }
+    }
+    ctx.putImageData(d, 0, 0);
+  }
+
+  function renderProduct(S) {
+    var im = PH.img;
+    if (!im) return null;
+    var cv = document.createElement("canvas");
+    cv.width = S; cv.height = S;
+    var ctx = cv.getContext("2d", { willReadFrequently: true });
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, S, S);
+    var f = PH.boost / 100;
+    ctx.filter = "brightness(" + (1 + f * 0.14).toFixed(3) + ") contrast(" + (1 + f * 0.12).toFixed(3) +
+      ") saturate(" + (1 + f * 0.10).toFixed(3) + ")";
+    var pad = Math.round(S * 0.04);
+    var k = Math.min((S - pad * 2) / im.width, (S - pad * 2) / im.height);
+    var w = Math.max(1, Math.round(im.width * k)), h = Math.max(1, Math.round(im.height * k));
+    ctx.drawImage(im, Math.round((S - w) / 2), Math.round((S - h) / 2), w, h);
+    ctx.filter = "none";
+    if (PH.bg) { try { whiten(ctx, S, S); } catch (e) {} }
+    return cv;
+  }
+
+  window.ATIPhotos = {
+    pick: function (inp) {
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      loadImg(f).then(function (im) {
+        PH.img = im;
+        G("phBefore").src = im.src;
+        G("phCtl").classList.remove("hide");
+        say("phMsg", "");
+        G("phOut").innerHTML = "";
+        window.ATIPhotos.preview();
+      }).catch(function (e) { say("phMsg", e.message, "err"); });
+    },
+    setBg: function (v, btn) { PH.bg = v ? 1 : 0; chip(btn); window.ATIPhotos.preview(); },
+    setSize: function (v, btn) { PH.size = Number(v) || 1000; chip(btn); window.ATIPhotos.preview(); },
+    boost: function (v) { PH.boost = Number(v) || 0; window.ATIPhotos.preview(); },
+    preview: function () {
+      var cv = renderProduct(700);
+      if (!cv) return;
+      G("phAfter").src = cv.toDataURL("image/jpeg", 0.9);
+    },
+    go: function () {
+      if (!PH.img) { say("phMsg", "اختار صورة الأول.", "err"); return; }
+      say("phMsg", "بنجهّز الصورة…");
+      setTimeout(function () {
+        try {
+          var cv = renderProduct(PH.size);
+          cv.toBlob(function (b) {
+            if (!b) { say("phMsg", "الصورة مش طالعة، جرّب تاني.", "err"); return; }
+            var url = URL.createObjectURL(b);
+            say("phMsg", "الصورة جاهزة · " + PH.size + "×" + PH.size + " · " + fmt(b.size));
+            G("phOut").innerHTML = '<a class="btn btn-teal" style="width:100%;margin-top:10px" href="' + url +
+              '" download="ati-product-' + PH.size + '.jpg">نزّل الصورة</a>';
+          }, "image/jpeg", 0.92);
+        } catch (e) { say("phMsg", e.message || "حصلت مشكلة", "err"); }
+      }, 30);
+    }
+  };
+
+  /* ==================== 2) مساعد المذاكرة ==================== */
+  var ST = { cards: [], i: 0, t0: 0, timer: null, known: 0 };
+  var STOP = ("من|في|على|عن|إلى|الى|التي|الذي|الذين|هذه|هذا|ذلك|تلك|كان|كانت|يكون|ما|لا|لم|لن|قد|كل|بعض|أو|او|و|ثم|بل|لكن|حتى|بين|بعد|قبل|عند|مع|هو|هي|هم|هن|أنا|انا|أنت|انت|نحن|إن|ان|أن|أي|اي|كيف|لماذا|متى|أين|اين|كما|حيث|وهو|وهي|ولا|وما|إلا|الا|فيه|فيها|منه|منها|عليه|عليها|له|لها|به|بها|غير|جميع|كذلك|أيضا|ايضا|the|and|for|with|that|this|from|have|has|are|was|were|will|would|can|could|should|not|but|they|them|their|there|then|than|when|what|which|who|how|why|into|also|such|more|most|some|any|all|each|other|about|been|being|its|you|your|our|out|off|over|under|between|during|before|after|while|because|these|those").split("|");
+  function isStop(w) { return STOP.indexOf(w) !== -1; }
+  function words(s) { return String(s).toLowerCase().match(/[\u0621-\u064Aa-z]{4,}/g) || []; }
+  function freqOf(sentences) {
+    var f = {};
+    sentences.forEach(function (s) {
+      words(s).forEach(function (w) { if (!isStop(w)) f[w] = (f[w] || 0) + 1; });
+    });
+    return f;
+  }
+  function topSentenceTerm(s, f) {
+    var ws = words(s).filter(function (w) { return !isStop(w); });
+    var best = null, bestN = 0;
+    ws.forEach(function (w) { var n = f[w] || 0; if (n > bestN) { bestN = n; best = w; } });
+    return best && bestN > 1 ? best : null;
+  }
+  function blank(s, term) {
+    var re = new RegExp("(" + term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "i");
+    return s.replace(re, "______");
+  }
+  function paintCard() {
+    var c = ST.cards[ST.i];
+    if (!c) return;
+    G("stQ").textContent = c.q;
+    G("stA").textContent = c.a;
+    G("stA").classList.add("hide");
+    G("stCount").textContent = (ST.i + 1) + " / " + ST.cards.length + " · عرفت " + ST.known;
+  }
+  function tick() {
+    var s = Math.floor((Date.now() - ST.t0) / 1000);
+    G("stTimer").textContent = clock(s);
+  }
+
+  window.ATIStudy = {
+    build: function () {
+      var txt = (G("stIn").value || "").trim();
+      if (txt.length < 60) { say("stMsg", "الصق نص الدرس الأول (٦٠ حرف على الأقل).", "err"); return; }
+      var sentences = txt.split(/(?<=[.!?؟])\s+|\n+/).map(function (s) { return s.trim(); })
+        .filter(function (s) { return s.length >= 35; });
+      if (!sentences.length) sentences = [txt];
+      var f = freqOf(sentences);
+      var cards = [];
+      var used = {};
+      sentences.forEach(function (s) {
+        if (cards.length >= 16 || used[s]) return;
+        var term = topSentenceTerm(s, f);
+        if (!term) return;
+        used[s] = 1;
+        cards.push({ q: blank(s, term), a: term });
+      });
+      if (cards.length < 6) {
+        sentences.forEach(function (s) {
+          if (cards.length >= 12 || used[s]) return;
+          var ws = words(s).filter(function (w) { return !isStop(w); });
+          if (!ws.length) return;
+          used[s] = 1;
+          cards.push({ q: blank(s, ws[0]), a: ws[0] });
+        });
+      }
+      if (!cards.length) { say("stMsg", "النص مش كفاية لتوليد بطاقات. جرّب نص أطول.", "err"); return; }
+      ST.cards = cards; ST.i = 0; ST.known = 0;
+      ST.t0 = Date.now();
+      if (ST.timer) clearInterval(ST.timer);
+      ST.timer = setInterval(tick, 1000);
+      tick();
+      G("stCards").classList.remove("hide");
+      G("stPoints").classList.remove("hide");
+      say("stMsg", cards.length + " بطاقة جاهزة. اقرأ السؤال، افتكر الكلمة، واقلب البطاقة.");
+      paintCard();
+      var ranked = sentences.slice().sort(function (a, b) {
+        var sa = words(a).reduce(function (t, w) { return t + (f[w] || 0); }, 0);
+        var sb = words(b).reduce(function (t, w) { return t + (f[w] || 0); }, 0);
+        return sb - sa;
+      }).slice(0, 5);
+      G("stPts").innerHTML = ranked.map(function (s, i) {
+        return '<div class="st-pt"><b>' + (i + 1) + '.</b> ' + esc(s) + "</div>";
+      }).join("");
+    },
+    flip: function () { G("stA").classList.toggle("hide"); },
+    next: function () { if (!ST.cards.length) return; ST.i = (ST.i + 1) % ST.cards.length; paintCard(); },
+    prev: function () { if (!ST.cards.length) return; ST.i = (ST.i - 1 + ST.cards.length) % ST.cards.length; paintCard(); },
+    mark: function (ok) {
+      if (!ST.cards.length) return;
+      if (ok) ST.known++;
+      window.ATIStudy.next();
+    }
+  };
+
+  /* ==================== 3) أدوات المستندات ==================== */
+  var DC = { items: [], size: "a4", margin: 24 };
+  function paintDocs() {
+    var box = G("dcList");
+    if (!DC.items.length) { box.innerHTML = ""; return; }
+    box.innerHTML = DC.items.map(function (it, i) {
+      return '<div class="dc-item"><img src="' + it.url + '" alt="">' +
+        '<div class="dc-cap">صفحة ' + (i + 1) + '</div>' +
+        '<div class="dc-acts">' +
+        '<button type="button" class="dc-btn" onclick="ATIDocs.move(' + i + ',-1)">↑</button>' +
+        '<button type="button" class="dc-btn" onclick="ATIDocs.move(' + i + ',1)">↓</button>' +
+        '<button type="button" class="dc-btn dc-del" onclick="ATIDocs.del(' + i + ')">✕</button>' +
+        "</div></div>";
+    }).join("");
+  }
+
+  window.ATIDocs = {
+    pick: function (inp) {
+      var fs = inp.files ? Array.prototype.slice.call(inp.files) : [];
+      if (!fs.length) return;
+      say("dcMsg", "بنجهّز الصور…");
+      var jobs = fs.map(function (f) {
+        return loadImg(f).then(function (im) {
+          DC.items.push({ img: im, url: im.src, name: f.name || "scan" });
+        }).catch(function () {});
+      });
+      Promise.all(jobs).then(function () {
+        inp.value = "";
+        say("dcMsg", DC.items.length + " صفحة جاهزة. رتّبها وبعدين طلّع الـ PDF.");
+        paintDocs();
+      });
+    },
+    move: function (i, d) {
+      var j = i + d;
+      if (j < 0 || j >= DC.items.length) return;
+      var t = DC.items[i]; DC.items[i] = DC.items[j]; DC.items[j] = t;
+      paintDocs();
+    },
+    del: function (i) { DC.items.splice(i, 1); paintDocs(); },
+    size: function (v, btn) { DC.size = v; chip(btn); },
+    margin: function (v, btn) { DC.margin = Number(v) || 0; chip(btn); },
+    make: function () {
+      if (!DC.items.length) { say("dcMsg", "اختار صور المستند الأول.", "err"); return; }
+      say("dcMsg", "بنجهّز الـ PDF…");
+      setTimeout(function () {
+        try {
+          var P = DC.size === "a4" ? { w: 595.28, h: 841.89 } : { w: 612, h: 792 };
+          var m = DC.margin;
+          var pages = [];
+          DC.items.forEach(function (it) {
+            var im = it.img;
+            var k = Math.min((P.w - 2 * m) / im.width, (P.h - 2 * m) / im.height);
+            var w = im.width * k, h = im.height * k;
+            var cv = document.createElement("canvas");
+            cv.width = Math.max(1, Math.round(w * 2));
+            cv.height = Math.max(1, Math.round(h * 2));
+            var ctx = cv.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, cv.width, cv.height);
+            ctx.drawImage(im, 0, 0, cv.width, cv.height);
+            pages.push({
+              bytes: bytes(cv.toDataURL("image/jpeg", 0.85)),
+              iw: cv.width, ih: cv.height,
+              x: (P.w - w) / 2, y: (P.h - h) / 2, w: w, h: h
+            });
+          });
+          var blob = atiPdf(pages, P.w, P.h);
+          var url = URL.createObjectURL(blob);
+          say("dcMsg", "الملف جاهز · " + pages.length + " صفحة · " + fmt(blob.size));
+          G("dcOut").innerHTML = '<a class="btn btn-teal" style="width:100%;margin-top:10px" href="' + url +
+            '" download="ati-document.pdf">نزّل الـ PDF</a>';
+        } catch (e) { say("dcMsg", e.message || "حصلت مشكلة", "err"); }
+      }, 30);
+    }
+  };
+
+  /* ==================== 4) تفريغ المحاضرات ==================== */
+  var TR = { stream: null, rec: null, chunks: [], sr: null, t0: 0, timer: null, on: false };
+  function trTick() {
+    var s = Math.floor((Date.now() - TR.t0) / 1000);
+    G("trTime").textContent = clock(s);
+  }
+  function trAppend(txt) {
+    var t = G("trText");
+    t.value = (t.value ? t.value.replace(/\s+$/, "") + " " : "") + txt.trim();
+    t.scrollTop = t.scrollHeight;
+  }
+
+  window.ATINotes = {
+    start: function () {
+      if (TR.on) return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        say("trMsg", "المتصفح ده مش بيدعم التسجيل من الميكروفون.", "err");
+        return;
+      }
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        TR.stream = stream;
+        TR.chunks = [];
+        TR.on = true;
+        TR.t0 = Date.now();
+        if (TR.timer) clearInterval(TR.timer);
+        TR.timer = setInterval(trTick, 1000);
+        trTick();
+        G("trDot").classList.add("on");
+        G("trStart").disabled = true;
+        G("trStop").disabled = false;
+        try {
+          if (window.MediaRecorder) {
+            TR.rec = new MediaRecorder(stream);
+            TR.rec.ondataavailable = function (e) { if (e.data && e.data.size) TR.chunks.push(e.data); };
+            TR.rec.onstop = function () {
+              try {
+                var b = new Blob(TR.chunks, { type: "audio/webm" });
+                var u = URL.createObjectURL(b);
+                G("trMsg").innerHTML = '<div class="msg ok">التسجيل خلص · ' + fmt(b.size) +
+                  '</div><a class="btn btn-line" style="width:100%;margin-top:8px" href="' + u +
+                  '" download="ati-lecture.webm">نزّل الصوت</a>';
+              } catch (e) {}
+            };
+            TR.rec.start();
+          }
+        } catch (e) {}
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SR) {
+          TR.sr = new SR();
+          TR.sr.lang = "ar-EG";
+          TR.sr.continuous = true;
+          TR.sr.interimResults = true;
+          TR.sr.onresult = function (ev) {
+            var fin = "";
+            for (var i = ev.resultIndex; i < ev.results.length; i++) {
+              if (ev.results[i].isFinal) fin += ev.results[i][0].transcript + " ";
+            }
+            if (fin) trAppend(fin);
+          };
+          TR.sr.onerror = function (e) {
+            if (e && (e.error === "not-allowed" || e.error === "service-not-allowed")) {
+              say("trMsg", "التفريغ محتاج إذن الميكروفون. التسجيل الصوتي لسه شغّال.", "warn");
+            }
+          };
+          TR.sr.onend = function () {
+            if (TR.on && TR.sr) { try { TR.sr.start(); } catch (e) {} }
+          };
+          try { TR.sr.start(); } catch (e) {}
+          say("trMsg", "التسجيل شغّال، والنص بيتكتب لوحده. التفريغ بيستخدم محرك التعرف على الكلام بتاع المتصفح.");
+        } else {
+          say("trMsg", "المتصفح ده مش بيدعم التفريغ الحيّ. التسجيل الصوتي شغّال وتقدر تنزّله في الآخر.", "warn");
+        }
+      }).catch(function () {
+        say("trMsg", "محتاج إذن الميكروفون عشان التسجيل يشتغل.", "err");
+      });
+    },
+    stop: function () {
+      if (!TR.on) return;
+      TR.on = false;
+      G("trDot").classList.remove("on");
+      G("trStart").disabled = false;
+      G("trStop").disabled = true;
+      if (TR.timer) { clearInterval(TR.timer); TR.timer = null; }
+      if (TR.sr) { try { TR.sr.onend = null; TR.sr.stop(); } catch (e) {} TR.sr = null; }
+      if (TR.rec && TR.rec.state !== "inactive") { try { TR.rec.stop(); } catch (e) {} }
+      if (TR.stream) { try { TR.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} }
+    },
+    points: function () {
+      var txt = (G("trText").value || "").trim();
+      if (txt.length < 40) { say("trMsg", "لسه مفيش نص كفاية.", "err"); return; }
+      var sentences = txt.split(/(?<=[.!?؟])\s+/).filter(function (s) { return s.trim().length > 20; });
+      if (!sentences.length) sentences = [txt];
+      var f = freqOf(sentences);
+      var ranked = sentences.slice().sort(function (a, b) {
+        var sa = words(a).reduce(function (t, w) { return t + (f[w] || 0); }, 0);
+        var sb = words(b).reduce(function (t, w) { return t + (f[w] || 0); }, 0);
+        return sb - sa;
+      }).slice(0, 6);
+      var top = Object.keys(f).sort(function (a, b) { return f[b] - f[a]; }).slice(0, 8);
+      G("trPts").classList.remove("hide");
+      G("trPts").innerHTML = '<div class="tr-kw">' + top.map(function (w) {
+        return '<span class="tr-tag">' + esc(w) + "</span>";
+      }).join("") + "</div>" + ranked.map(function (s, i) {
+        return '<div class="st-pt"><b>' + (i + 1) + '.</b> ' + esc(s) + "</div>";
+      }).join("");
+    },
+    save: function () {
+      var txt = (G("trText").value || "").trim();
+      if (!txt) { say("trMsg", "مفيش نص تحفظه.", "err"); return; }
+      dl(new Blob([txt], { type: "text/plain;charset=utf-8" }), "ati-lecture.txt");
+    }
+  };
+})();
+
+</script>
 </body>
 </html>
