@@ -13,7 +13,12 @@
 const crypto = require("crypto");
 const U = require("./_util");
 
-const PRICE_PI = 1;               /* سعر الدعوة بالـ Pi */
+const PRICE_PI = (function () {   /* سعر الدعوة بالـ Pi، من متغير البيئة INVITE_PRICE_PI */
+  const raw = String(process.env.INVITE_PRICE_PI == null ? "" : process.env.INVITE_PRICE_PI).trim();
+  if (!raw) return null;
+  const n = Number(raw);
+  return isFinite(n) && n > 0 ? n : null;
+})();
 const MAX_TOKEN = 4000;           /* أقصى طول للينك */
 const FIELDS = { t: 40, n: 80, d: 20, h: 12, p: 120, m: 220, c: 12 };
 
@@ -66,6 +71,7 @@ module.exports = async function handler(req, res) {
   }
 
   if (req.method !== "POST") return U.send(res, 405, { ok: false, error: "method_not_allowed" });
+  if (PRICE_PI == null) return U.send(res, 409, { ok: false, error: "price_not_set" });
 
   const body = U.readBody(req);
   const paymentId = U.str(body.paymentId, 80);
