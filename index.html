@@ -2374,6 +2374,15 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
 
     <label class="inv-lbl" for="invMsg">رسالة قصيرة (اختياري)</label>
     <textarea class="field" id="invMsg" rows="3" maxlength="220" placeholder="مثال: يشرفنا حضوركم لمشاركتنا فرحتنا"></textarea>
+    <label class="inv-lbl">أو اختار جملة جاهزة</label>
+    <div class="inv-chips" id="invPhrases">
+      <button class="inv-chip" type="button" data-ph="يشرفنا حضوركم">يشرفنا حضوركم</button>
+      <button class="inv-chip" type="button" data-ph="نتشرف بحضوركم">نتشرف بحضوركم</button>
+      <button class="inv-chip" type="button" data-ph="يسعدنا مشاركتكم فرحتنا">يسعدنا مشاركتكم فرحتنا</button>
+      <button class="inv-chip" type="button" data-ph="حضوركم يزيدنا سعادة">حضوركم يزيدنا سعادة</button>
+      <button class="inv-chip" type="button" data-ph="بحضوركم تكتمل فرحتنا">بحضوركم تكتمل فرحتنا</button>
+      <button class="inv-chip" type="button" data-ph="يشرفنا وجودكم معانا في أجمل يوم">يشرفنا وجودكم معانا في أجمل يوم</button>
+    </div>
   </div>
 
   <div class="inv-card">
@@ -2389,13 +2398,7 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
       <button class="inv-chip" type="button" data-st="s8">إطار ذهبي</button>
       <button class="inv-chip" type="button" data-st="s9">قوس</button>
     </div>
-    <label class="inv-lbl">لون الزخرفة والإطار — بيغيّر شكل التصميم اللي فوق</label>
-    <div class="inv-swatches" id="invColor">
-      <button class="inv-sw on" type="button" data-c="teal" style="background:linear-gradient(160deg,#0f766e,#134e4a)" aria-label="أخضر"></button>
-      <button class="inv-sw" type="button" data-c="gold" style="background:linear-gradient(160deg,#8a6a1f,#4a3510)" aria-label="ذهبي"></button>
-      <button class="inv-sw" type="button" data-c="rose" style="background:linear-gradient(160deg,#9d174d,#4c0519)" aria-label="وردي"></button>
-      <button class="inv-sw" type="button" data-c="navy" style="background:linear-gradient(160deg,#1e3a8a,#0b1f3a)" aria-label="كحلي"></button>
-    </div>
+    
     <div style="margin-top:14px" id="invPreview"></div>
     <button class="inv-btn" type="button" id="invPay">انشر الدعوة</button>
     <p class="inv-note" id="invPriceNote">الخدمة غير مجانية. التكلفة هتتحدد لما المحافظ تشغّل. مجانًا لحد ٥٠ ضيف دلوقتي.</p>
@@ -2636,10 +2639,15 @@ var ATIInv = (function () {
         var dflt = { s2: "gold", s7: "teal", s8: "gold", s9: "gold" }[state.style];
         if (dflt) {
           state.color = dflt;
-          Array.prototype.forEach.call(document.querySelectorAll("[data-c]"), function (b) { b.classList.toggle("on", b.getAttribute("data-c") === dflt); });
         } Array.prototype.forEach.call(document.querySelectorAll("[data-st]"), function (b) { b.classList.toggle("on", b === s); }); render(); return; }
       var c = e.target.closest ? e.target.closest("[data-c]") : null;
       if (c) { state.color = c.getAttribute("data-c"); Array.prototype.forEach.call(document.querySelectorAll("[data-c]"), function (b) { b.classList.toggle("on", b === c); }); render(); return; }
+      var ph = e.target.closest ? e.target.closest("[data-ph]") : null;
+      if (ph) {
+        var box = $("invMsg"); if (box) box.value = ph.getAttribute("data-ph");
+        Array.prototype.forEach.call(document.querySelectorAll("[data-ph]"), function (b) { b.classList.toggle("on", b === ph); });
+        render(); return;
+      }
       var op = e.target.closest ? e.target.closest("[data-open]") : null;
       if (op) { var a2 = mine(), k = Number(op.getAttribute("data-open")); if (a2[k]) location.hash = "i/" + a2[k].id; return; }
       var db = e.target.closest ? e.target.closest("[data-dash]") : null;
