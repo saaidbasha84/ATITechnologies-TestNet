@@ -252,6 +252,9 @@ color:var(--ink-2);font-size:12.5px;font-weight:600;text-align:center}
 .govbtn.on{border-color:rgba(23,163,152,.45);background:var(--accent-tint);color:#a9f0e6}
 
 .owner-free .pay-badge{display:none}
+.stat-hero{background:var(--field);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center;margin:10px 0 8px}
+.stat-hero b{display:block;font-size:40px;line-height:1.1;font-weight:800}
+.stat-hero span{font-size:12.5px;color:var(--muted)}
 </style>
 <!-- Pi Network SDK: لازم يتحمّل قبل أي Pi.init. التطبيق بيشتغل من غيره كمان. -->
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
@@ -2806,6 +2809,7 @@ var ATIDash = (function () {
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   var data = null;
+  function toAr(n) { return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
   function show() {
     var g = document.getElementById("gate"); if (g) g.classList.add("hide");
     var sh = document.getElementById("shell"); if (sh) sh.classList.add("hide");
@@ -2832,26 +2836,28 @@ var ATIDash = (function () {
   function render() {
     var c = data.counts || {}, g = data.guests || [], cap = data.cap || 50;
     var sideG = (c.sides && c.sides.g) || { yes: 0, persons: 0 }, sideB = (c.sides && c.sides.b) || { yes: 0, persons: 0 };
+    var isSplit = (data.inv.mode || "all") === "split";
     var html = '<div class="inv-card"><h3>' + esc(data.inv.data.n || "دعوة") + '</h3>'
+      + '<div class="stat-hero"><b>' + (c.persons || 0) + '</b><span>هيحضروا — أفراد</span></div>'
       + '<div class="stat-grid">'
-      + '<div class="stat"><b>' + (c.persons || 0) + '</b><span>هيحضروا (أفراد)</span></div>'
-      + '<div class="stat"><b>' + (c.yes || 0) + '</b><span>ردوا بحضور</span></div>'
       + '<div class="stat"><b>' + (c.no || 0) + '</b><span>اعتذروا</span></div>'
       + '<div class="stat"><b>' + (c.wait || 0) + '</b><span>لسه مردوش</span></div>'
       + '</div>'
-      + '<div class="stat-grid">'
-      + '<div class="stat"><b>' + sideG.persons + '</b><span>جانب العريس (أفراد)</span></div>'
-      + '<div class="stat"><b>' + sideB.persons + '</b><span>جانب العروسة (أفراد)</span></div>'
-      + '<div class="stat"><b>' + (c.opens || 0) + '</b><span>فتحوا الدعوة</span></div>'
-      + '<div class="stat"><b>' + (c.total || 0) + '/' + cap + '</b><span>في الحد المجاني</span></div>'
-      + '</div>'
+      + (isSplit
+        ? '<div class="stat-grid">'
+          + '<div class="stat"><b>' + sideG.persons + '</b><span>جانب العريس — أفراد</span></div>'
+          + '<div class="stat"><b>' + sideB.persons + '</b><span>جانب العروسة — أفراد</span></div>'
+          + '</div>'
+        : '')
+      + '<p class="inv-note" style="text-align:start">استخدمت ' + (c.total || 0) + ' من ' + cap + '</p>'
       + '<div class="inv-row2"><button class="inv-btn inv-btn-line" type="button" onclick="ATIDash.csv()">نزّل CSV للإكسل</button>'
       + '<button class="inv-btn" type="button" onclick="ATIDash.reload()">حدّث الأرقام</button></div></div>';
 
     html += '<div class="inv-card"><h3>المدعوين</h3>';
     if (!g.length) html += '<p class="own-empty">مفيش أسماء لسه. الضيوف بيسجلوا نفسهم لما يفتحوا اللينك، أو ضيف قايمة متوقعة من الاستوديو.</p>';
     else html += g.map(function (x) {
-      var tag = x.rsvp === 1 ? '<span class="inv-tag">هيحضر' + (x.pax > 1 ? " +" + (x.pax - 1) : "") + '</span>'
+      var tag = x.rsvp === 1
+        ? '<span class="inv-tag">' + (x.pax > 1 ? ("جاي ومعاه " + toAr(x.pax - 1) + " — " + toAr(x.pax) + " أفراد") : "جاي لوحده — فرد واحد") + '</span>'
         : (x.rsvp === -1 ? '<span class="inv-tag off">معتذر</span>' : '<span class="inv-tag off">مردّش</span>');
       var rem = (x.rsvp === 0 && x.ph) ? '<button class="inv-mini" type="button" onclick="ATIDash.remind(\'' + esc(x.gid) + '\')">واتساب</button>' : '';
       return '<div class="inv-item"><b>' + esc(x.n) + '</b>' + tag + rem + '</div>';
