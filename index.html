@@ -805,6 +805,7 @@ html[dir="rtl"] .go svg{transform:scaleX(-1)}
         <span class="brand-txt"><b>ATI Technologies</b><span>DIGITAL TOOLBOX</span></span>
       </button>
       <div class="top-actions">
+        <button class="user-pill hide" id="ownEntry" type="button" onclick="location.hash='owner'" title="إدارة الموقع">إدارة الموقع</button>
         <button class="user-pill" id="userPill" onclick="openAcc()"><i></i><span class="uname" id="userName">—</span></button>
         <button class="lang" id="appLang" onclick="toggleLang()">EN</button>
       </div>
@@ -1289,6 +1290,13 @@ function applyOwnerFree(){
     n.innerHTML = '<b>مجاني لحساب المالك.</b> كل الخدمات مفتوحة ليك من غير حد ولا سعر.';
   });
 }
+function ownProbe(){
+  try{
+    var b=document.getElementById('ownEntry'); if(!b) return;
+    if(String((state.user||'')).toLowerCase()!=='saaid1984'){ b.classList.add('hide'); return; }
+    ATIOwner.verify().then(function(ok){ if(ok) b.classList.remove('hide'); else b.classList.add('hide'); }).catch(function(){ b.classList.add('hide'); });
+  }catch(e){}
+}
 function enter(name,guest){
   state.user=name;state.guest=false;
   saveSession(name,false);
@@ -1297,6 +1305,7 @@ function enter(name,guest){
   setUName(name);
   renderBills(); renderPrayer(); renderReminders();
   try{applyOwnerFree();}catch(e){}
+  try{ownProbe();}catch(e){}
 }
 
 /* ================= navigation ================= */
@@ -2572,7 +2581,7 @@ var ATIInv = (function () {
       var capG = Math.max(0, Number(val("invCapG")) || 0);
       var capB = Math.max(0, Number(val("invCapB")) || 0);
       if (mode === "split" && (capG + capB) < 1) { msg("اكتب عدد كل جانب الأول.", "err"); state.busy = false; render(); return; }
-      var j = await post("/api/invite", { action: "create", data: d, owner: ownerKey(), mode: mode, capG: capG, capB: capB });
+      var j = await post("/api/invite", { action: "create", data: d, owner: ownerKey(), mode: mode, capG: capG, capB: capB, by: String((typeof state !== "undefined" && state.user) || "") });
       var arr = mine();
       arr.unshift({ id: j.id, mk: j.mk, n: d.n, t: d.t, at: Date.now(), links: j.links });
       saveMine(arr);
@@ -2970,9 +2979,15 @@ var ATIOwner = (function () {
     var html = '<div class="own-empty" style="padding:0 0 10px">' + list.length + ' دعوة</div>';
     html += list.map(function (x) {
       var c = x.counts || {};
+      var st = x.state === "approved" ? "معتمدة" : (x.price ? "متسعّرة" : "جديدة");
       return '<div class="own-row"><div class="who"><b>' + esc(x.n || "—") + '</b>'
-        + '<small>' + esc(x.t || "مناسبة") + ' · ' + esc(x.d || "من غير تاريخ") + ' · ' + (x.paid ? "مدفوعة" : "مجاني") + '</small>'
-        + '<small>هيحضروا ' + (c.persons || 0) + ' فرد · اعتذروا ' + (c.no || 0) + ' · مردوش ' + (c.wait || 0) + '</small></div>'
+        + '<small>من: ' + esc(x.by || "من غير حساب") + ' · ' + esc(x.t || "مناسبة") + ' · ' + esc(x.d || "من غير تاريخ") + '</small>'
+        + '<small>طلب ' + (x.mode === "split" ? "جانبين" : "دعوة واحدة") + ' · هيحضروا ' + (c.persons || 0) + ' فرد · مردوش ' + (c.wait || 0) + ' · ' + st + (x.price ? " · " + esc(x.price) : "") + '</small>'
+        + '<div style="display:flex;gap:6px;margin-top:6px">'
+        + '<input class="inv-link" style="padding:6px;font-size:12px" id="pr_' + esc(x.id) + '" value="' + esc(x.price || "") + '" placeholder="السعر">'
+        + '<button class="inv-mini" type="button" onclick="ATIOwner.setPrice(\'' + esc(x.id) + '\', document.getElementById(\'pr_' + esc(x.id) + '\').value, \'priced\')">حفظ</button>'
+        + '<button class="inv-mini" type="button" onclick="ATIOwner.setPrice(\'' + esc(x.id) + '\', document.getElementById(\'pr_' + esc(x.id) + '\').value, \'approved\')">اعتماد</button>'
+        + '</div></div>'
         + '<button class="inv-mini" type="button" onclick="ATIOwner.exportCsv(\'' + esc(x.id) + '\')">CSV</button>'
         + '<button class="inv-mini" type="button" onclick="location.hash=\'i/' + esc(x.id) + '\'">فتح</button></div>';
     }).join("");
@@ -2988,9 +3003,29 @@ var ATIOwner = (function () {
       ATIDash.download(j);
     } catch (e) { note('<p class="own-empty">التصدير ما تمش. جرّب تاني.</p>'); }
   }
+  async function verify() {
+    var t = await piToken();
+    if (!t) return false;
+    try {
+      var r = await fetch("/api/invite?admin=1", { headers: { Authorization: "Bearer " + t }, cache: "no-store" });
+      return r.ok;
+    } catch (e) { return false; }
+  }
+  async function setPrice(id, price, state) {
+    var t = await piToken();
+    if (!t) return;
+    try {
+      await fetch("/api/invite", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + t },
+        body: JSON.stringify({ action: "admin-set", id: id, price: price, state: state })
+      });
+      load();
+    } catch (e) {}
+  }
   function open() { location.hash = "owner"; }
   function close() { if (location.hash === "#owner") { try { history.back(); } catch (e) { location.hash = ""; } } else location.hash = ""; }
-  return { open: open, close: close, load: load, hide: hide, exportCsv: exportCsv };
+  return { open: open, close: close, load: load, hide: hide, exportCsv: exportCsv, verify: verify, setPrice: setPrice };
 })();
 
 /* ===== التوجيه: #invite و #i/<id>[/g|b] و #dash/<id>/<mk> و #owner ===== */
