@@ -2457,7 +2457,7 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
 
 <div class="own-page hide" id="ownPage">
   <div class="inv-top">
-    <h2>لوحة المالك</h2>
+    <h2>إدارة الموقع</h2>
     <button class="inv-x" type="button" onclick="ATIOwner.close()">✕</button>
   </div>
   <div class="inv-card">
@@ -2648,7 +2648,7 @@ var ATIInv = (function () {
     var box = $("invMine");
     if (!box) return;
     var own = (String((typeof state !== "undefined" && state.user) || "").toLowerCase() === "saaid1984")
-      ? '<button class="inv-mini" type="button" style="margin-top:10px" onclick="location.hash=\'owner\'">لوحة المالك</button>' : '';
+      ? '<button class="inv-mini" type="button" style="margin-top:10px" onclick="location.hash=\'owner\'">إدارة الموقع</button>' : '';
     if (!arr.length) { box.innerHTML = '<p class="inv-msg">مفيش دعوات لسه. اعمل واحدة فوق وبتتحفظ هنا وفي السيرفر.</p>' + own; return; }
     box.innerHTML = arr.map(function (x, i) {
       return '<div class="inv-item"><b>' + esc(x.n || x.t) + '</b>'
