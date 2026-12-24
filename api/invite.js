@@ -113,9 +113,21 @@ async function blobList(prefix) {
 function configured() { return !!(token() && storeRaw()); }
 
 async function piMe(bearer) {
-  const r = await fetch("https://api.minepi.com/v2/me", { headers: { Authorization: "Bearer " + bearer } });
-  if (!r.ok) return null;
-  try { const j = await r.json(); return j && j.username ? j : null; } catch (e) { return null; }
+  if (!bearer) return { ok: false, step: "no_token", status: 0, username: null, detail: "" };
+  let r, text = "";
+  try {
+    r = await fetch("https://api.minepi.com/v2/me", {
+      headers: { Authorization: "Bearer " + bearer, Accept: "application/json" }
+    });
+  } catch (e) {
+    return { ok: false, step: "minepi_network", status: 0, username: null, detail: String((e && e.message) || e).slice(0, 140) };
+  }
+  try { text = await r.text(); } catch (e) { text = ""; }
+  let j = null;
+  try { j = JSON.parse(text); } catch (e) { j = null; }
+  if (!r.ok) return { ok: false, step: "minepi_http_" + r.status, status: r.status, username: null, detail: String(text).slice(0, 140) };
+  if (!j || !j.username) return { ok: false, step: "minepi_no_username", status: r.status, username: null, detail: String(text).slice(0, 140) };
+  return { ok: true, step: "ok", status: r.status, username: j.username, detail: "" };
 }
 
 async function loadGuests(id) {
@@ -179,14 +191,25 @@ module.exports = async function handler(req, res) {
     if (req.method === "GET") {
       const q = req.query || {};
 
+      if (q.whoami) {
+        const auth = String((req.headers && (req.headers.authorization || req.headers.Authorization)) || "");
+        const bearer = auth.replace(/^Bearer\s+/i, "").trim();
+        const me = await piMe(bearer);
+        return U.send(res, 200, {
+          ok: true, build: BUILD, step: me.step, status: me.status,
+          username: me.username || "", expected: ownerUser(), detail: me.detail || "",
+          token_len: bearer.length, owner: !!(me.ok && String(me.username || "").toLowerCase() === ownerUser())
+        });
+      }
+
       if (q.admin) {
         const auth = String((req.headers && (req.headers.authorization || req.headers.Authorization)) || "");
         const bearer = auth.replace(/^Bearer\s+/i, "").trim();
-        if (!bearer) return U.send(res, 401, { ok: false, error: "not_signed_in", build: BUILD });
+        if (!bearer) return U.send(res, 401, { ok: false, error: "not_signed_in", step: "no_token", build: BUILD });
         const me = await piMe(bearer);
-        if (!me) return U.send(res, 401, { ok: false, error: "bad_token", build: BUILD });
+        if (!me.ok) return U.send(res, 401, { ok: false, error: "bad_token", step: me.step, status: me.status, detail: me.detail, build: BUILD });
         if (String(me.username || "").toLowerCase() !== ownerUser()) {
-          return U.send(res, 403, { ok: false, error: "not_owner", build: BUILD });
+          return U.send(res, 403, { ok: false, error: "not_owner", step: "username_mismatch", username: me.username, expected: ownerUser(), build: BUILD });
         }
         const rows = await listAll();
         const withCounts = [];
@@ -221,14 +244,14 @@ module.exports = async function handler(req, res) {
           const auth = String((req.headers && (req.headers.authorization || req.headers.Authorization)) || "");
           const bearer = auth.replace(/^Bearer\s+/i, "").trim();
           const me = bearer ? await piMe(bearer) : null;
-          allowed = !!(me && String(me.username || "").toLowerCase() === ownerUser());
+          allowed = !!(me && me.ok && String(me.username || "").toLowerCase() === ownerUser());
         }
         if (!allowed) return U.send(res, 403, { ok: false, error: "bad_key", build: BUILD });
         const guests = await loadGuests(id);
         return U.send(res, 200, {
           ok: true, build: BUILD, cap: freeCap(),
-          inv: { id: meta.id, data: meta.data, at: meta.at, pub: meta.pub, mode: meta.mode || "all", capG: meta.capG || 0, capB: meta.capB || 0 },
-          guests: guests.map(function (g) { return { gid: g.gid, n: g.n, ph: g.ph || "", side: g.side || "", rsvp: g.rsvp, pax: g.pax || 1, at: g.at, upd: g.upd || g.at }; }),
+          inv: { id: meta.id, data: meta.data, at: meta.at, pub: meta.pub, mode: meta.mode || "all", capG: meta.capG || 0, capB: meta.capB || 0, want: meta.want || "" },
+          guests: guests.map(function (g) { return { gid: g.gid, n: g.n, ph: g.ph || "", side: g.side || "", rsvp: g.rsvp, pax: g.pax || 1, meal: g.meal || "", at: g.at, upd: g.upd || g.at }; }),
           counts: counts(guests, await countOpens(id))
         });
       }
@@ -266,7 +289,8 @@ module.exports = async function handler(req, res) {
         o: ownerKey ? sha(ownerKey).slice(0, 24) : "",
         at: Date.now(), paid: null, pub: 1,
         by: U.str(body.by, 40), price: null, state: "new",
-        mode: mode, capG: mode === "split" ? capG : 0, capB: mode === "split" ? capB : 0
+        mode: mode, capG: mode === "split" ? capG : 0, capB: mode === "split" ? capB : 0,
+        want: mode === "split" ? (capG + capB) : (U.str(body.want, 6) || "")
       };
       await blobPut("v3/" + id + "/m.json", JSON.stringify(meta));
       await blobPut("v3/_all/" + id + ".json", JSON.stringify({
@@ -279,7 +303,7 @@ module.exports = async function handler(req, res) {
         : { all: b + "/#i/" + id };
       return U.send(res, 200, {
         ok: true, build: BUILD, id: id, mk: mk, cap: freeCap(),
-        mode: mode, capG: meta.capG, capB: meta.capB, links: links
+        mode: mode, capG: meta.capG, capB: meta.capB, want: meta.want || "", links: links
       });
     }
 
@@ -287,8 +311,8 @@ module.exports = async function handler(req, res) {
       const auth = String((req.headers && (req.headers.authorization || req.headers.Authorization)) || "");
       const bearer = auth.replace(/^Bearer\s+/i, "").trim();
       const me = bearer ? await piMe(bearer) : null;
-      if (!me) return U.send(res, 401, { ok: false, error: "bad_token", build: BUILD });
-      if (String(me.username || "").toLowerCase() !== ownerUser()) return U.send(res, 403, { ok: false, error: "not_owner", build: BUILD });
+      if (!me || !me.ok) return U.send(res, 401, { ok: false, error: "bad_token", step: (me && me.step) || "no_token", status: (me && me.status) || 0, detail: (me && me.detail) || "", build: BUILD });
+      if (String(me.username || "").toLowerCase() !== ownerUser()) return U.send(res, 403, { ok: false, error: "not_owner", step: "username_mismatch", username: me.username, expected: ownerUser(), build: BUILD });
       const aid = U.str(body.id, 40);
       if (!/^[a-z0-9]{4,40}$/.test(aid)) return U.send(res, 400, { ok: false, error: "bad_id", build: BUILD });
       const m = await blobGet("v3/" + aid + "/m.json");
@@ -374,6 +398,7 @@ module.exports = async function handler(req, res) {
         gid: gid, n: name, ph: U.str(body.ph, 24) || (prev && prev.ph) || "",
         side: side || (prev && prev.side) || "",
         rsvp: coming, pax: coming === 1 ? pax : 0,
+        meal: U.str(body.meal, 20) || (prev && prev.meal) || "",
         at: (prev && prev.at) || Date.now(), upd: Date.now()
       };
       await blobPut("v3/" + id + "/g/" + gid + ".json", JSON.stringify(rec));
