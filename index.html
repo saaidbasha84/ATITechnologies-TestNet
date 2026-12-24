@@ -255,6 +255,9 @@ color:var(--ink-2);font-size:12.5px;font-weight:600;text-align:center}
 .stat-hero{background:var(--field);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center;margin:10px 0 8px}
 .stat-hero b{display:block;font-size:40px;line-height:1.1;font-weight:800}
 .stat-hero span{font-size:12.5px;color:var(--muted)}
+.icard .cd{font-size:12px;margin-top:6px;opacity:.75;letter-spacing:.5px}
+.live-note{max-width:420px;color:#9fb8b3;font-size:11.5px;text-align:center;line-height:1.8}
+.own-dbg{margin:10px 0;padding:10px;border:1px dashed #6b7f7a;border-radius:10px;color:#b9cfc9;font-size:11px;line-height:1.7;word-break:break-all;text-align:left;direction:ltr}
 </style>
 <!-- Pi Network SDK: لازم يتحمّل قبل أي Pi.init. التطبيق بيشتغل من غيره كمان. -->
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
@@ -1293,8 +1296,10 @@ function applyOwnerFree(){
 function ownProbe(){
   try{
     var b=document.getElementById('ownEntry'); if(!b) return;
-    if(String((state.user||'')).toLowerCase()!=='saaid1984'){ b.classList.add('hide'); return; }
-    ATIOwner.verify().then(function(ok){ if(ok) b.classList.remove('hide'); else b.classList.add('hide'); }).catch(function(){ b.classList.add('hide'); });
+    var who=String((typeof state!=='undefined' && state.user) || '');
+    if(!who){ b.classList.add('hide'); return; }
+    b.classList.remove('hide');
+    if(who.toLowerCase()!=='saaid1984'){ b.title='إدارة الموقع'; }
   }catch(e){}
 }
 function enter(name,guest){
@@ -2365,6 +2370,11 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
       <button class="inv-chip" type="button" data-occ="عيد ميلاد">عيد ميلاد</button>
       <button class="inv-chip" type="button" data-occ="عقيقة">عقيقة</button>
       <button class="inv-chip" type="button" data-occ="افتتاح">افتتاح</button>
+      <button class="inv-chip" type="button" data-occ="سبوع">سبوع</button>
+      <button class="inv-chip" type="button" data-occ="حنة">حنة</button>
+      <button class="inv-chip" type="button" data-occ="عقد قران">عقد قران</button>
+      <button class="inv-chip" type="button" data-occ="تخرج">تخرج</button>
+      <button class="inv-chip" type="button" data-occ="عزومة">عزومة</button>
     </div>
 
     <label class="inv-lbl" for="invNames">الأسماء</label>
@@ -2376,6 +2386,10 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
     <div class="inv-chips" id="invMode">
       <button class="inv-chip on" type="button" data-md="all">الكل مع بعض</button>
       <button class="inv-chip" type="button" data-md="split">قسّم على جانبين</button>
+    </div>
+    <div id="invAllBox">
+      <label class="inv-lbl" for="invWant">عدد الضيوف المتوقع</label>
+      <input class="field" id="invWant" type="number" min="1" max="1000" inputmode="numeric" placeholder="مثال: 120">
     </div>
     <div id="invSplitBox" class="hide">
       <div class="inv-grid2">
@@ -2499,6 +2513,16 @@ var ATIInv = (function () {
   function mine() { try { return JSON.parse(localStorage.getItem(LS) || "[]"); } catch (e) { return []; } }
   function saveMine(arr) { try { localStorage.setItem(LS, JSON.stringify(arr.slice(0, 100))); } catch (e) {} }
 
+  function arNum(n) { return String(n).replace(/[0-9]/g, function (x) { return "٠١٢٣٤٥٦٧٨٩"[x]; }); }
+  function daysLeft(d) {
+    if (!d) return null;
+    try {
+      var p = d.split("-");
+      var t = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])).getTime();
+      var now = new Date(); var today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      return Math.round((t - today) / 86400000);
+    } catch (e) { return null; }
+  }
   function niceDate(d) {
     if (!d) return "";
     try {
@@ -2528,6 +2552,7 @@ var ATIInv = (function () {
     var st = /^s[1-9]$/.test(d.s || "") ? d.s : "s1";
     var c = COLORS[d.c] || COLORS.teal;
     var when = [niceDate(d.d), niceTime(d.h)].filter(Boolean).join(" — ");
+    var days = daysLeft(d.d);
     var orn = st === "s3" ? '<span class="bloom tl">' + BLOOM + '</span><span class="bloom br">' + BLOOM + '</span>'
       : (st === "s9" ? '<span class="bloom2 tl">' + FLOWER('#c69a5e') + '</span><span class="bloom2 br">' + FLOWER('#c69a5e') + '</span>' : "");
     return '<div class="icard ' + st + '" style="--ic1:' + c[0] + ';--ic2:' + c[1] + '">' + orn
@@ -2536,6 +2561,7 @@ var ATIInv = (function () {
       + '<div class="occ">' + esc(d.t || "مناسبة") + '</div>'
       + '<div class="rule"></div>'
       + (when ? '<div class="dt">' + esc(when) + '</div>' : '')
+      + (days !== null ? '<div class="cd">' + (days > 0 ? "باقي " + arNum(days) + " يوم" : (days === 0 ? "النهاردة" : "")) + '</div>' : '')
       + (d.p ? '<div class="pl">' + esc(d.p) + '</div>' : '')
       + (d.m ? '<div class="ms">' + esc(d.m) + '</div>' : '')
       + '<div class="ft">ATI TECHNOLOGIES</div>'
@@ -2581,7 +2607,8 @@ var ATIInv = (function () {
       var capG = Math.max(0, Number(val("invCapG")) || 0);
       var capB = Math.max(0, Number(val("invCapB")) || 0);
       if (mode === "split" && (capG + capB) < 1) { msg("اكتب عدد كل جانب الأول.", "err"); state.busy = false; render(); return; }
-      var j = await post("/api/invite", { action: "create", data: d, owner: ownerKey(), mode: mode, capG: capG, capB: capB, by: String((typeof state !== "undefined" && state.user) || "") });
+      var want = mode === "split" ? (capG + capB) : Math.max(0, Number(val("invWant")) || 0);
+      var j = await post("/api/invite", { action: "create", data: d, owner: ownerKey(), mode: mode, capG: capG, capB: capB, want: want, by: String((typeof state !== "undefined" && state.user) || "") });
       var arr = mine();
       arr.unshift({ id: j.id, mk: j.mk, n: d.n, t: d.t, at: Date.now(), links: j.links });
       saveMine(arr);
@@ -2685,6 +2712,7 @@ var ATIInv = (function () {
         state.mode = md.getAttribute("data-md");
         Array.prototype.forEach.call(document.querySelectorAll("[data-md]"), function (b) { b.classList.toggle("on", b === md); });
         var sb = $("invSplitBox"); if (sb) sb.classList.toggle("hide", state.mode !== "split");
+        var ab = $("invAllBox"); if (ab) ab.classList.toggle("hide", state.mode === "split");
         render(); return;
       }
       var ph = e.target.closest ? e.target.closest("[data-ph]") : null;
@@ -2728,6 +2756,19 @@ var ATIGuest = (function () {
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function sideName(s) { return s === "g" ? "جانب العريس" : (s === "b" ? "جانب العروسة" : ""); }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function icsFor(d) {
+    try {
+      var p = (d.d || "").split("-"), t = (d.h || "19:00").split(":");
+      if (p.length !== 3) return "";
+      var start = p[0] + pad(Number(p[1])) + pad(Number(p[2])) + "T" + pad(Number(t[0] || 19)) + pad(Number(t[1] || 0)) + "00";
+      var end = p[0] + pad(Number(p[1])) + pad(Number(p[2])) + "T" + pad(Math.min(23, Number(t[0] || 19) + 3)) + pad(Number(t[1] || 0)) + "00";
+      return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//ATI Technologies//Invite//AR","BEGIN:VEVENT",
+        "UID:" + Date.now() + "@ati","DTSTART:" + start,"DTEND:" + end,
+        "SUMMARY:" + (d.n || "دعوة") + " — " + (d.t || ""),
+        "LOCATION:" + (d.p || ""),"DESCRIPTION:" + (d.m || ""),"END:VEVENT","END:VCALENDAR"].join("\r\n");
+    } catch (e) { return ""; }
+  }
   function remember(id, v) { try { localStorage.setItem("ati.rsvp." + id, JSON.stringify(v)); } catch (e) {} }
   function recall(id) { try { return JSON.parse(localStorage.getItem("ati.rsvp." + id) || "null"); } catch (e) { return null; } }
 
@@ -2754,6 +2795,8 @@ var ATIGuest = (function () {
       + '<input class="field" id="rsvpName" maxlength="60" placeholder="اسمك (زي ما هو في الدعوة)">'
       + '<label class="inv-lbl">معاك كام فرد؟</label>'
       + '<select class="field" id="rsvpPax">' + opts + '</select>'
+      + '<label class="inv-lbl">الأكل</label>'
+      + '<select class="field" id="rsvpMeal"><option value="">مش مهم</option><option value="لحوم">لحوم</option><option value="فراخ">فراخ</option><option value="سمك">سمك</option><option value="نباتي">نباتي</option></select>'
       + '<div class="inv-row2">'
       + '<button class="inv-btn" type="button" onclick="ATIGuest.send(true)">هحضر</button>'
       + '<button class="inv-btn inv-btn-line" type="button" onclick="ATIGuest.send(false)">مش هقدر</button>'
@@ -2770,7 +2813,18 @@ var ATIGuest = (function () {
       var j = await r.json();
       if (!r.ok || j.ok === false) throw j;
       box.dataset.id = id; box.dataset.side = side || "";
-      box.innerHTML = ATIInv.cardHtml(j.inv.data) + rsvpBox(id, side, j.counts);
+      var d0 = j.inv.data;
+      var mapQ = encodeURIComponent([d0.p, d0.n].filter(Boolean).join(" "));
+      var mapUrl = "https://www.google.com/maps/search/?api=1&query=" + mapQ;
+      var ics = icsFor(d0);
+      box.innerHTML = ATIInv.cardHtml(d0)
+        + '<div class="inv-row2" style="max-width:420px;width:100%">'
+        + '<button class="inv-btn inv-btn-line" type="button" onclick="window.open(\'' + mapUrl.replace(/'/g, "%27") + '\',\'_blank\')">الموقع على الخريطة</button>'
+        + '<button class="inv-btn inv-btn-line" type="button" onclick="ATIGuest.ics()">أضف للتقويم</button>'
+        + '</div>'
+        + '<div class="live-note">الصفحة شغالة من غير مدة — اللينك بيفضل يفتح في أي وقت.</div>'
+        + rsvpBox(id, side, j.counts);
+      window.__invData = d0;
       document.title = (j.inv.data.n || "دعوة") + " — ATI";
     } catch (e) {
       var gone = e && e.error === "unpublished";
@@ -2787,11 +2841,13 @@ var ATIGuest = (function () {
     var name = nameEl ? nameEl.value.trim() : "";
     if (!name) { if (m) { m.className = "inv-msg err"; m.textContent = "اكتب اسمك الأول."; } return; }
     var pax = coming ? (Number(paxEl && paxEl.value) || 0) + 1 : 1;
+    var mealEl = $("rsvpMeal");
+    var meal = mealEl ? mealEl.value : "";
     if (m) { m.className = "inv-msg"; m.textContent = "بنبعت ردك…"; }
     try {
       var r = await fetch("/api/invite", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "rsvp", id: id, side: side, name: name, coming: coming, pax: pax })
+        body: JSON.stringify({ action: "rsvp", id: id, side: side, name: name, coming: coming, pax: pax, meal: meal })
       });
       var j = await r.json();
       if (!r.ok || j.ok === false) throw j;
@@ -2811,7 +2867,18 @@ var ATIGuest = (function () {
     try { localStorage.removeItem("ati.rsvp." + box.dataset.id); } catch (e) {}
     load(box.dataset.id, box.dataset.side || "");
   }
-  return { load: load, hide: hide, send: send, again: again };
+  function ics() {
+    var d = window.__invData || {};
+    var body = icsFor(d);
+    if (!body) return;
+    var blob = new Blob([body], { type: "text/calendar;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ati-invite.ics";
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 3000);
+  }
+  return { load: load, hide: hide, send: send, again: again, ics: ics };
 })();
 
 var ATIDash = (function () {
@@ -2902,12 +2969,12 @@ var ATIDash = (function () {
     var src = data.guests || [];
     if (SIDE) src = src.filter(function (x) { return (x.side || "") === SIDE; });
     if (!data) return;
-    var rows = [["الاسم", "الموبايل", "الجانب", "الرد", "عدد الأفراد", "آخر تحديث"]];
+    var rows = [["الاسم", "الموبايل", "الجانب", "الرد", "عدد الأفراد", "الوجبة", "آخر تحديث"]];
     src.forEach(function (x) {
       rows.push([
         x.n, x.ph || "", x.side === "g" ? "العريس" : (x.side === "b" ? "العروسة" : ""),
         x.rsvp === 1 ? "هيحضر" : (x.rsvp === -1 ? "معتذر" : "مردّش"),
-        x.rsvp === 1 ? x.pax : "", x.upd ? new Date(x.upd).toISOString().slice(0, 16).replace("T", " ") : ""
+        x.rsvp === 1 ? x.pax : "", x.rsvp === 1 ? (x.meal || "") : "", x.upd ? new Date(x.upd).toISOString().slice(0, 16).replace("T", " ") : ""
       ]);
     });
     function sum(list) {
@@ -2959,21 +3026,54 @@ var ATIOwner = (function () {
     } catch (e) { return ""; }
   }
 
+  function dbg(title, obj) {
+    var d = "";
+    try { d = JSON.stringify(obj); } catch (e) { d = String(obj); }
+    if (d && d.length > 400) d = d.slice(0, 400) + "…";
+    return '<div class="own-dbg"><b>' + esc(title) + '</b><br>' + esc(d) + '</div>';
+  }
   async function load() {
     show();
     note('<p class="own-empty">بنجهّز القايمة…</p>');
     var t = await piToken();
-    if (!t) { note('<p class="own-empty">الصفحة دي لصاحب التطبيق. لازم تتفتح من جوه Pi Browser بحساب saaid1984، وبعدها هتطلب تسجيل دخول Pi.</p>'); return; }
+    if (!t) {
+      note('<p class="own-empty">مفيش توكن من Pi. الصفحة دي لازم تتفتح من جوه Pi Browser، والمستخدم لازم يكون عامل تسجيل دخول.</p>'
+        + dbg("السبب", { step: "no_token", piSdk: !!(window.Pi && window.Pi.authenticate) }));
+      return;
+    }
+    var who = null;
+    try {
+      var wr = await fetch("/api/invite?whoami=1", { headers: { Authorization: "Bearer " + t }, cache: "no-store" });
+      who = await wr.json();
+    } catch (e) { who = { step: "client_network", detail: String(e && e.message || e) }; }
+    if (!who || who.owner !== true) {
+      note('<p class="own-empty">التوكن اللي معاك مش متأكد منه على السيرفر، فمش هعرض القايمة.</p>'
+        + dbg("تفاصيل للسيرفر", who || { step: "empty" }));
+      if (who && (who.step === "minepi_http_401" || who.step === "minepi_http_403")) { try { sessionStorage.removeItem("ati.pitoken"); } catch (e) {} }
+      return;
+    }
     try {
       var r = await fetch("/api/invite?admin=1", { headers: { Authorization: "Bearer " + t }, cache: "no-store" });
       var j = await r.json();
-      if (r.status === 401) { try { sessionStorage.removeItem("ati.pitoken"); } catch (e) {} note('<p class="own-empty">تسجيل الدخول بالـ Pi مش مكتمل. اقفل الصفحة وافتحها تاني.</p>'); return; }
-      if (r.status === 403) { note('<p class="own-empty">الحساب اللي داخل مش saaid1984، فالصفحة دي مش ليه.</p>'); return; }
-      if (!r.ok || j.ok === false) throw j;
+      if (!r.ok || j.ok === false) {
+        note('<p class="own-empty">السيرفر رفض يفتح القايمة.</p>' + dbg("الرد", j));
+        return;
+      }
       render(j.list || []);
-    } catch (e) { note('<p class="own-empty">مقدرناش نجيب القايمة دلوقتي. جرّب تاني.</p>'); }
+    } catch (e) {
+      note('<p class="own-empty">مقدرناش نجيب القايمة دلوقتي.</p>' + dbg("السبب", { step: "client_fetch", detail: String(e && e.message || e) }));
+    }
   }
 
+  function arNum(n) { return String(n).replace(/[0-9]/g, function (x) { return "٠١٢٣٤٥٦٧٨٩"[x]; }); }
+  function askText(x) {
+    if (x.mode === "split") {
+      var g = Number(x.capG) || 0, b = Number(x.capB) || 0;
+      return "طلب " + arNum(g) + " + " + arNum(b) + " ضيف (جانبين) — " + arNum(g + b) + " ضيف";
+    }
+    var w = Number(x.want) || 0;
+    return w ? ("طلب " + arNum(w) + " ضيف") : "طلب غير محدد";
+  }
   function render(list) {
     if (!list.length) { note('<p class="own-empty">مفيش دعوات متعملة لسه.</p>'); return; }
     var html = '<div class="own-empty" style="padding:0 0 10px">' + list.length + ' دعوة</div>';
@@ -2982,7 +3082,7 @@ var ATIOwner = (function () {
       var st = x.state === "approved" ? "معتمدة" : (x.price ? "متسعّرة" : "جديدة");
       return '<div class="own-row"><div class="who"><b>' + esc(x.n || "—") + '</b>'
         + '<small>من: ' + esc(x.by || "من غير حساب") + ' · ' + esc(x.t || "مناسبة") + ' · ' + esc(x.d || "من غير تاريخ") + '</small>'
-        + '<small>طلب ' + (x.mode === "split" ? "جانبين" : "دعوة واحدة") + ' · هيحضروا ' + (c.persons || 0) + ' فرد · مردوش ' + (c.wait || 0) + ' · ' + st + (x.price ? " · " + esc(x.price) : "") + '</small>'
+        + '<small>' + askText(x) + ' · هيحضروا ' + (c.persons || 0) + ' فرد · مردوش ' + (c.wait || 0) + ' · ' + st + (x.price ? " · " + esc(x.price) : "") + '</small>'
         + '<div style="display:flex;gap:6px;margin-top:6px">'
         + '<input class="inv-link" style="padding:6px;font-size:12px" id="pr_' + esc(x.id) + '" value="' + esc(x.price || "") + '" placeholder="السعر">'
         + '<button class="inv-mini" type="button" onclick="ATIOwner.setPrice(\'' + esc(x.id) + '\', document.getElementById(\'pr_' + esc(x.id) + '\').value, \'priced\')">حفظ</button>'
@@ -3007,8 +3107,9 @@ var ATIOwner = (function () {
     var t = await piToken();
     if (!t) return false;
     try {
-      var r = await fetch("/api/invite?admin=1", { headers: { Authorization: "Bearer " + t }, cache: "no-store" });
-      return r.ok;
+      var r = await fetch("/api/invite?whoami=1", { headers: { Authorization: "Bearer " + t }, cache: "no-store" });
+      var j = await r.json();
+      return !!(j && j.owner === true);
     } catch (e) { return false; }
   }
   async function setPrice(id, price, state) {
