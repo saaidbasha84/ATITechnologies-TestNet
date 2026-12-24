@@ -265,11 +265,13 @@ module.exports = async function handler(req, res) {
         v: 3, id: id, data: data, mk: sha(mk).slice(0, 32),
         o: ownerKey ? sha(ownerKey).slice(0, 24) : "",
         at: Date.now(), paid: null, pub: 1,
+        by: U.str(body.by, 40), price: null, state: "new",
         mode: mode, capG: mode === "split" ? capG : 0, capB: mode === "split" ? capB : 0
       };
       await blobPut("v3/" + id + "/m.json", JSON.stringify(meta));
       await blobPut("v3/_all/" + id + ".json", JSON.stringify({
-        id: id, n: data.n, t: data.t, d: data.d, o: meta.o, at: meta.at, paid: null
+        id: id, n: data.n, t: data.t, d: data.d, o: meta.o, at: meta.at, paid: null,
+        by: meta.by, price: null, state: "new", mode: mode
       }));
       const b = base(req);
       const links = mode === "split"
@@ -279,6 +281,24 @@ module.exports = async function handler(req, res) {
         ok: true, build: BUILD, id: id, mk: mk, cap: freeCap(),
         mode: mode, capG: meta.capG, capB: meta.capB, links: links
       });
+    }
+
+    if (action === "admin-set") {
+      const auth = String((req.headers && (req.headers.authorization || req.headers.Authorization)) || "");
+      const bearer = auth.replace(/^Bearer\s+/i, "").trim();
+      const me = bearer ? await piMe(bearer) : null;
+      if (!me) return U.send(res, 401, { ok: false, error: "bad_token", build: BUILD });
+      if (String(me.username || "").toLowerCase() !== ownerUser()) return U.send(res, 403, { ok: false, error: "not_owner", build: BUILD });
+      const aid = U.str(body.id, 40);
+      if (!/^[a-z0-9]{4,40}$/.test(aid)) return U.send(res, 400, { ok: false, error: "bad_id", build: BUILD });
+      const m = await blobGet("v3/" + aid + "/m.json");
+      if (!m) return U.send(res, 404, { ok: false, error: "not_found", build: BUILD });
+      if (body.price !== undefined) m.price = U.str(body.price, 20) || null;
+      if (body.state) m.state = U.str(body.state, 16);
+      await blobPut("v3/" + aid + "/m.json", JSON.stringify(m));
+      const ix = await blobGet("v3/_all/" + aid + ".json");
+      if (ix) { ix.price = m.price; ix.state = m.state; await blobPut("v3/_all/" + aid + ".json", JSON.stringify(ix)); }
+      return U.send(res, 200, { ok: true, build: BUILD, id: aid, price: m.price, state: m.state });
     }
 
     const id = U.str(body.id, 40);
