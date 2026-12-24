@@ -1066,6 +1066,7 @@ html[dir="rtl"] .go svg{transform:scaleX(-1)}
       <div class="card hide" id="stPoints">
         <h3>أهم النقاط</h3>
         <div id="stPts"></div>
+        <button class="btn btn-line" style="width:100%;margin-top:12px" onclick="ATIStudy.pdf()">نزّل PDF</button>
       </div>
     </section>
 
@@ -3199,6 +3200,7 @@ try {
     parts.forEach(function (q) { total.set(q, o); o += q.length; });
     return new Blob([total], { type: "application/pdf" });
   }
+  window.atiPdf = atiPdf;
 
   /* ==================== 1) صور المنتجات ==================== */
   var PH = { img: null, bg: 1, size: 1000, boost: 35 };
@@ -3396,6 +3398,83 @@ try {
       G("stPts").innerHTML = ranked.map(function (s, i) {
         return '<div class="st-pt"><b>' + (i + 1) + '.</b> ' + esc(s) + "</div>";
       }).join("");
+    },
+    pdf: function () {
+      if (!ST.cards.length) { say("stMsg", "اعمل البطاقات الأول.", "err"); return; }
+      if (!window.atiPdf) { say("stMsg", "مولّد الـ PDF مش جاهز.", "err"); return; }
+      var pts = Array.prototype.map.call(document.querySelectorAll("#stPts .st-pt"), function (e) {
+        return String(e.textContent || "").replace(/^\s*\d+\.\s*/, "").trim();
+      });
+      var lesson = (G("stIn").value || "").trim();
+      var W = 1240, H = 1754, M = 90;
+      var pages = [], cv = null, ctx = null, y = 0;
+      function wrap(t, maxW) {
+        var ws = String(t).split(/\s+/), out = [], cur = "";
+        for (var i = 0; i < ws.length; i++) {
+          var nx = cur ? cur + " " + ws[i] : ws[i];
+          if (cur && ctx.measureText(nx).width > maxW) { out.push(cur); cur = ws[i]; }
+          else cur = nx;
+        }
+        if (cur) out.push(cur);
+        return out;
+      }
+      function newPage() {
+        cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+        ctx = cv.getContext("2d");
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+        ctx.direction = "rtl"; ctx.textAlign = "right"; ctx.textBaseline = "top";
+        ctx.fillStyle = "#111111";
+        y = M;
+        pages.push(cv);
+      }
+      function text(t, size, bold, gap) {
+        ctx.font = (bold ? "700 " : "400 ") + size + "px 'Noto Naskh Arabic','Amiri',system-ui,'Segoe UI',sans-serif";
+        var lines = wrap(t, W - M * 2), lh = Math.round(size * 1.8);
+        lines.forEach(function (ln) {
+          if (y + lh > H - M) newPage();
+          ctx.fillText(ln, W - M, y);
+          y += lh;
+        });
+        y += (gap || 0);
+      }
+      function rule() {
+        if (y + 24 > H - M) newPage();
+        ctx.fillStyle = "#d9d3c7"; ctx.fillRect(M, y + 10, W - M * 2, 2);
+        ctx.fillStyle = "#111111"; y += 30;
+      }
+      newPage();
+      text("مساعد المذاكرة — ATI Technologies", 34, true, 4);
+      text(new Date().toLocaleDateString("ar-EG"), 20, false, 12);
+      rule();
+      text("ملخص الدرس", 28, true, 8);
+      text(lesson.length > 900 ? lesson.slice(0, 900) + "…" : lesson, 22, false, 14);
+      rule();
+      text("أهم النقاط", 28, true, 10);
+      pts.forEach(function (p, i) { text((i + 1) + ". " + p, 22, false, 4); });
+      rule();
+      text("بطاقات المراجعة", 28, true, 10);
+      ST.cards.forEach(function (c, i) {
+        text((i + 1) + ". " + c.q, 22, false, 2);
+        text("الإجابة: " + c.a, 21, false, 10);
+      });
+      var out = pages.map(function (c) {
+        var durl = c.toDataURL("image/jpeg", 0.86);
+        var b = atob(durl.split(",")[1]);
+        var u = new Uint8Array(b.length);
+        for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+        return { w: 595, h: 842, x: 0, y: 0, iw: W, ih: H, bytes: u };
+      });
+      try {
+        var blob = window.atiPdf(out, 595, 842);
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "ati-study.pdf";
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+        say("stMsg", "الملف نزل: " + pages.length + " صفحة فيها الملخص وأهم النقاط و" + ST.cards.length + " بطاقة.", "ok");
+      } catch (e) {
+        say("stMsg", "الملف ما نزلش. جرّب تاني.", "err");
+      }
     },
     flip: function () { G("stA").classList.toggle("hide"); },
     next: function () { if (!ST.cards.length) return; ST.i = (ST.i + 1) % ST.cards.length; paintCard(); },
