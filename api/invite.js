@@ -227,7 +227,7 @@ module.exports = async function handler(req, res) {
         const guests = await loadGuests(id);
         return U.send(res, 200, {
           ok: true, build: BUILD, cap: freeCap(),
-          inv: { id: meta.id, data: meta.data, at: meta.at, pub: meta.pub },
+          inv: { id: meta.id, data: meta.data, at: meta.at, pub: meta.pub, mode: meta.mode || "all", capG: meta.capG || 0, capB: meta.capB || 0 },
           guests: guests.map(function (g) { return { gid: g.gid, n: g.n, ph: g.ph || "", side: g.side || "", rsvp: g.rsvp, pax: g.pax || 1, at: g.at, upd: g.upd || g.at }; }),
           counts: counts(guests, await countOpens(id))
         });
@@ -255,19 +255,29 @@ module.exports = async function handler(req, res) {
       const id = rid(10);
       const mk = rid(20);
       const ownerKey = U.str(body.owner, 80);
+      const mode = body.mode === "split" ? "split" : "all";
+      const capG = Math.max(0, Math.min(freeCap(), Number(body.capG) || 0));
+      const capB = Math.max(0, Math.min(freeCap(), Number(body.capB) || 0));
+      if (mode === "split" && (capG + capB) < 1) {
+        return U.send(res, 400, { ok: false, error: "missing_split", build: BUILD });
+      }
       const meta = {
         v: 3, id: id, data: data, mk: sha(mk).slice(0, 32),
         o: ownerKey ? sha(ownerKey).slice(0, 24) : "",
-        at: Date.now(), paid: null, pub: 1
+        at: Date.now(), paid: null, pub: 1,
+        mode: mode, capG: mode === "split" ? capG : 0, capB: mode === "split" ? capB : 0
       };
       await blobPut("v3/" + id + "/m.json", JSON.stringify(meta));
       await blobPut("v3/_all/" + id + ".json", JSON.stringify({
         id: id, n: data.n, t: data.t, d: data.d, o: meta.o, at: meta.at, paid: null
       }));
       const b = base(req);
+      const links = mode === "split"
+        ? { g: b + "/#i/" + id + "/g", b: b + "/#i/" + id + "/b" }
+        : { all: b + "/#i/" + id };
       return U.send(res, 200, {
         ok: true, build: BUILD, id: id, mk: mk, cap: freeCap(),
-        links: { all: b + "/#i/" + id, g: b + "/#i/" + id + "/g", b: b + "/#i/" + id + "/b" }
+        mode: mode, capG: meta.capG, capB: meta.capB, links: links
       });
     }
 
@@ -323,6 +333,17 @@ module.exports = async function handler(req, res) {
       const pax = Math.max(1, Math.min(20, Number(body.pax) || 1));
       const gid = guestId(id, name);
       const prev = await blobGet("v3/" + id + "/g/" + gid + ".json");
+      if (!prev && meta.mode === "split" && coming === 1 && side) {
+        const all0 = await loadGuests(id);
+        let used = 0;
+        all0.forEach(function (x) {
+          if ((x.side || "") === side && x.rsvp === 1) used += Math.max(1, Math.min(20, Number(x.pax) || 1));
+        });
+        const limit = side === "g" ? (meta.capG || 0) : (meta.capB || 0);
+        if (limit && used + pax > limit) {
+          return U.send(res, 409, { ok: false, error: "side_full", side: side, limit: limit, used: used, build: BUILD });
+        }
+      }
       if (!prev) {
         const existing = await loadGuests(id);
         if (existing.length >= freeCap()) {
