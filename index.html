@@ -2249,10 +2249,10 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
 .s1{background:linear-gradient(160deg,var(--ic1),var(--ic2));color:#fff}
 /* ٢ ملكي */
 .s2{background:linear-gradient(170deg,#0d2038,#060f1c);color:#f4e4bc;border:1px solid rgba(212,175,55,.45)}
-.s2::before{content:"";position:absolute;inset:9px;border:1px solid rgba(212,175,55,.45);border-radius:14px;pointer-events:none}
+.s2::before{content:"";position:absolute;inset:9px;border:1px solid var(--ic1);opacity:.55;border-radius:14px;pointer-events:none}
 .s2 .nm{font-family:"Amiri","Times New Roman",serif;font-size:31px;color:#f6e7c1}
-.s2 .rule{background:#d4af37;opacity:.9}
-.s2 .kick{color:#d4af37;opacity:1}
+.s2 .rule{background:var(--ic1);opacity:.95}
+.s2 .kick{color:var(--ic1);opacity:1}
 /* ٣ وردي */
 .s3{background:linear-gradient(165deg,#fff7f6,#ffe6e9);color:#7f1d3a;border:1px solid #f3cfd6}
 .s3 .nm{font-size:26px;color:#9d174d}
@@ -2279,6 +2279,33 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
 .s6 .rule{background:#c9a961;width:1px;height:26px;opacity:.9}
 .s6 .kick{letter-spacing:6px;color:#c9a961;opacity:1}
 .s6 .ft{letter-spacing:4px;opacity:.5}
+/* ٧ أرابيسك */
+.s7{background:#fbf6ea;color:#123f38;border:1px solid #d9c9a3}
+.s7::before{content:"";position:absolute;inset:0;opacity:.5;background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23b99a54' stroke-width='1.2'%3E%3Cpath d='M60 6l54 54-54 54L6 60z'/%3E%3Cpath d='M60 22l38 38-38 38-38-38z'/%3E%3Ccircle cx='60' cy='60' r='14'/%3E%3Cpath d='M6 6h24M90 6h24M6 114h24M90 114h24'/%3E%3C/g%3E%3C/svg%3E")}
+.s7 .nm{color:#123f38;font-size:28px}
+.s7 .rule{background:var(--ic1);opacity:.85}
+.s7 .kick{color:var(--ic1);opacity:1;letter-spacing:5px}
+.s7 .ft{color:#7c6a3f;opacity:.9}
+/* ٨ إطار ذهبي مطبوع */
+.s8{background:linear-gradient(160deg,#101010,#000);color:#f0e2bb;border:2px solid var(--ic1)}
+.s8::before{content:"";position:absolute;inset:10px;border:1px solid var(--ic1);opacity:.55;border-radius:12px;pointer-events:none}
+.s8::after{content:"";position:absolute;inset:16px;pointer-events:none;opacity:.9;
+ background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cg fill='none' stroke='%23d9c188' stroke-width='1.4'%3E%3Cpath d='M6 6h26c0 14-12 26-26 26zM194 6h-26c0 14 12 26 26 26zM6 194h26c0-14-12-26-26-26zM194 194h-26c0-14 12-26 26-26z'/%3E%3C/g%3E%3C/svg%3E");
+ background-repeat:no-repeat;background-size:100% 100%}
+.s8 .nm{font-family:"Amiri","Times New Roman",serif;font-size:32px;color:#f6e8c4;letter-spacing:.5px}
+.s8 .rule{background:var(--ic1);opacity:1}
+.s8 .kick{color:var(--ic1);opacity:1;letter-spacing:6px}
+.s8 .ft{color:var(--ic1);opacity:.8}
+/* ٩ قوس وزهور */
+.s9{background:linear-gradient(180deg,#fffdf8,#f3e9d7);color:#3d2c1a;border-top-left-radius:150px;border-top-right-radius:150px;border:1px solid #e0cfae}
+.s9 .nm{font-family:"Amiri","Times New Roman",serif;font-size:29px;color:#5a3d1c}
+.s9 .rule{background:var(--ic1);opacity:.8;width:40px}
+.s9 .kick{color:var(--ic1);opacity:1}
+.s9 .bloom2{position:absolute;width:86px;height:86px;opacity:.5}
+.s9 .bloom2.tl{top:-10px;inset-inline-start:-10px}
+.s9 .bloom2.br{bottom:-10px;inset-inline-end:-10px;transform:rotate(180deg)}
+.s9 .ft{color:#8a6f45}
+
 
 /* ===== شاشة الدعوة نفسها ===== */
 .inv-view{position:fixed;inset:0;z-index:95;overflow:auto;background:#0b1413;padding:22px 14px 40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
@@ -2358,8 +2385,11 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
       <button class="inv-chip" type="button" data-st="s4">زمردي</button>
       <button class="inv-chip" type="button" data-st="s5">بسيط</button>
       <button class="inv-chip" type="button" data-st="s6">ليلي</button>
+      <button class="inv-chip" type="button" data-st="s7">أرابيسك</button>
+      <button class="inv-chip" type="button" data-st="s8">إطار ذهبي</button>
+      <button class="inv-chip" type="button" data-st="s9">قوس</button>
     </div>
-    <label class="inv-lbl">اللون</label>
+    <label class="inv-lbl">لون الزخرفة والإطار — بيغيّر شكل التصميم اللي فوق</label>
     <div class="inv-swatches" id="invColor">
       <button class="inv-sw on" type="button" data-c="teal" style="background:linear-gradient(160deg,#0f766e,#134e4a)" aria-label="أخضر"></button>
       <button class="inv-sw" type="button" data-c="gold" style="background:linear-gradient(160deg,#8a6a1f,#4a3510)" aria-label="ذهبي"></button>
@@ -2456,14 +2486,16 @@ var ATIInv = (function () {
     teal: ["#0f766e", "#134e4a"], gold: ["#8a6a1f", "#4a3510"],
     rose: ["#9d174d", "#4c0519"], navy: ["#1e3a8a", "#0b1f3a"]
   };
+  function FLOWER(c) { return '<svg class="bloom2" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="' + c + '" stroke-width="1.8"><path d="M10 30c14 0 22-8 24-22M10 48c20 0 32-12 36-34M10 66c26 0 42-16 48-46"/><circle cx="16" cy="16" r="4"/></g></svg>'; }
   var BLOOM = '<svg class="bloom" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#c2708a" stroke-width="1.6">'
     + '<path d="M2 40c18 0 30-12 34-30M2 58c24 0 40-16 44-42M2 76c30 0 52-22 58-58"/></g></svg>';
 
   function cardHtml(d) {
-    var st = /^s[1-6]$/.test(d.s || "") ? d.s : "s1";
+    var st = /^s[1-9]$/.test(d.s || "") ? d.s : "s1";
     var c = COLORS[d.c] || COLORS.teal;
     var when = [niceDate(d.d), niceTime(d.h)].filter(Boolean).join(" — ");
-    var orn = st === "s3" ? '<span class="bloom tl">' + BLOOM + '</span><span class="bloom br">' + BLOOM + '</span>' : "";
+    var orn = st === "s3" ? '<span class="bloom tl">' + BLOOM + '</span><span class="bloom br">' + BLOOM + '</span>'
+      : (st === "s9" ? '<span class="bloom2 tl">' + FLOWER('#c69a5e') + '</span><span class="bloom2 br">' + FLOWER('#c69a5e') + '</span>' : "");
     return '<div class="icard ' + st + '" style="--ic1:' + c[0] + ';--ic2:' + c[1] + '">' + orn
       + '<div class="kick">دعوة</div>'
       + '<div class="nm">' + esc(d.n || "الاسم هنا") + '</div>'
@@ -2599,7 +2631,13 @@ var ATIInv = (function () {
       var t = e.target.closest ? e.target.closest("[data-occ]") : null;
       if (t) { state.occ = t.getAttribute("data-occ"); Array.prototype.forEach.call(document.querySelectorAll("[data-occ]"), function (b) { b.classList.toggle("on", b === t); }); render(); return; }
       var s = e.target.closest ? e.target.closest("[data-st]") : null;
-      if (s) { state.style = s.getAttribute("data-st"); Array.prototype.forEach.call(document.querySelectorAll("[data-st]"), function (b) { b.classList.toggle("on", b === s); }); render(); return; }
+      if (s) {
+        state.style = s.getAttribute("data-st");
+        var dflt = { s2: "gold", s7: "teal", s8: "gold", s9: "gold" }[state.style];
+        if (dflt) {
+          state.color = dflt;
+          Array.prototype.forEach.call(document.querySelectorAll("[data-c]"), function (b) { b.classList.toggle("on", b.getAttribute("data-c") === dflt); });
+        } Array.prototype.forEach.call(document.querySelectorAll("[data-st]"), function (b) { b.classList.toggle("on", b === s); }); render(); return; }
       var c = e.target.closest ? e.target.closest("[data-c]") : null;
       if (c) { state.color = c.getAttribute("data-c"); Array.prototype.forEach.call(document.querySelectorAll("[data-c]"), function (b) { b.classList.toggle("on", b === c); }); render(); return; }
       var op = e.target.closest ? e.target.closest("[data-open]") : null;
