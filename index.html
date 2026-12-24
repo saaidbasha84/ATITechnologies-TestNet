@@ -2028,6 +2028,7 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
 .inv-btn-line{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .inv-msg{font-size:12.5px;margin:10px 0 0;line-height:1.6}
 .inv-msg.err{color:var(--err)}
+.inv-note{font-size:12.5px;margin:9px 0 0;line-height:1.7;color:var(--muted);text-align:center}
 .inv-msg.ok{color:var(--ok)}
 .inv-prev{border-radius:18px;padding:26px 18px;text-align:center;color:#fff;background:linear-gradient(160deg,#0f766e,#134e4a)}
 .inv-prev.c-gold{background:linear-gradient(160deg,#8a6a1f,#4a3510)}
@@ -2102,7 +2103,8 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
   <div class="inv-card">
     <h3>شكل الدعوة</h3>
     <div id="invPreview"></div>
-    <button class="inv-btn" type="button" id="invPay">ادفع 1 Pi وانشر الدعوة</button>
+    <button class="inv-btn" type="button" id="invPay">انشر الدعوة</button>
+    <p class="inv-note" id="invPriceNote">الخدمة غير مجانية. التكلفة هتتحدد لما المحافظ تشغّل.</p>
     <p class="inv-msg" id="invMsgLine"></p>
     <div id="invResult"></div>
   </div>
@@ -2118,7 +2120,7 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
 <script>
 /* ATI — دعوات إلكترونية: النموذج، الدفع، واللينك اللي هو الدعوة نفسها. */
 var ATIInv = (function () {
-  var PRICE = 1;
+  var PRICE = null;   /* السعر لسه مش متحدد — التكلفة هتتحدد لما المحافظ تشتغل */
   var state = { occ: "زفاف", color: "teal", link: "", token: "", busy: false, done: false };
   var LS = "ati.invites.v1";
 
@@ -2164,7 +2166,7 @@ var ATIInv = (function () {
     $("invPreview").innerHTML = cardHtml(d);
     var ok = d.n && d.p;
     $("invPay").disabled = !ok || state.busy || state.done;
-    $("invPay").textContent = state.done ? "تم الدفع ✓" : (state.busy ? "جاري الدفع…" : ("ادفع " + PRICE + " Pi وانشر الدعوة"));
+    $("invPay").textContent = state.done ? "تم الدفع ✓" : (state.busy ? "جاري الدفع…" : (PRICE ? ("ادفع " + PRICE + " Pi وانشر الدعوة") : "انشر الدعوة"));
   }
 
   function list() { try { return JSON.parse(localStorage.getItem(LS) || "[]"); } catch (e) { return []; } }
@@ -2194,6 +2196,7 @@ var ATIInv = (function () {
   }
 
   async function pay() {
+    if (PRICE == null) { msg($("invPriceNote").textContent); return; }
     if (state.busy) return;
     var d = data();
     if (!d.n || !d.p) { msg("اكتب الأسماء والمكان الأول.", "err"); return; }
