@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <!-- ATI Technologies — v3 · 2026-12-25 -->
+<!-- ATI Technologies — v3 · 2026-12-25 -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -776,6 +777,7 @@ html[dir="rtl"] .go svg{transform:scaleX(-1)}
     <h4 id="accTitle">—</h4>
     <p id="accUser" dir="auto">—</p>
     <p id="accBuild" style="font-size:11px;opacity:.6;margin-bottom:12px">—</p>
+    <p id="accBuild" style="font-size:11px;opacity:.6;margin-bottom:12px">—</p>
     <button class="btn btn-line" style="width:100%;margin-bottom:8px" onclick="closeAcc()" data-i18n="accCancel">إلغاء</button>
     <button class="btn btn-teal" style="width:100%;background:#b91c1c;color:#fff" onclick="logout()" data-i18n="logout">تسجيل الخروج</button>
   </div>
@@ -1231,6 +1233,7 @@ needLbl:"Needs",verified:"Checked",report:"Report a broken link",remTitle:"Meter
 remDay:"around day",remNow:"Meter reading is near",noGovCos:"No companies listed for this governorate. Try “All companies”.",
 remHint:"Reminders stay on your device.",convEmptyState:"The result will appear here",accGuest:"Pi",errNoPi:"This page has to be opened inside Pi Browser to sign in with Pi. Open it from the Pi Browser app and try again.",errPi:"Pi sign-in did not complete. Try again.",indep:"ATI Technologies is an independent app, not affiliated with or endorsed by Pi Network.",tmNote:"Pi ™ is a trademark of Pi Community Company.",privacy:"Privacy Policy",terms:"Terms of Use",extTitle:"You are opening the company's official site",extBody:"Bill inquiry and meter reading can only be done on the company's own system with your subscriber number. This app never asks for your meter number, never reads your bill and never stores anything; it only opens the official site in a new tab.",extOpen:"Open the official site",extCancel:"Cancel",extBadge:"Official company site · opens in a new tab",extHttp:"Note: this site runs on HTTP and is not secure.",billsNoticeT:"Before you open a link",billsNotice:"This screen only takes you to the official websites of the electricity, water and gas companies, because bill inquiry and meter reading exist only on the company's own system. The app never asks for your meter number, never reads your bill and stores no data. There is no payment here."}};
 const ATI_BUILD = "v3";   /* علامة النسخة — لازم تتغيّر مع كل إصدار */
+const ATI_BUILD = "v3";   /* علامة النسخة — لازم تتغيّر مع كل إصدار */
 const state={gov:(function(){try{return localStorage.getItem('ati_gov')||'';}catch(e){return '';}})(),showAll:false,lang:'ar',mode:'f2a',file:null};
 const t=k=>(I18N[state.lang][k]||k);
 function setUName(v){document.querySelectorAll('.uname').forEach(e=>{e.textContent=v;});}
@@ -1273,6 +1276,7 @@ async function signIn(){
     await guard(Pi.init({version:"2.0", sandbox:SANDBOX}),15000);
     const auth=await guard(Pi.authenticate(['username'],function(p){console.log('incomplete payment',p);}),120000);
     if(!auth||!auth.user){ done(); setGateMsg(inPi?'errPi':'errNoPi','err'); return; }
+    try{ if(auth.accessToken) sessionStorage.setItem('ati.pitoken',auth.accessToken); }catch(e){}
     try{ if(auth.accessToken) sessionStorage.setItem('ati.pitoken',auth.accessToken); }catch(e){}
     done(); enter(auth.user.username||t('guestName'),false);
   }catch(e){ done(); setGateMsg(inPi?'errPi':'errNoPi','err'); }
@@ -2286,6 +2290,21 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
 .own-row .who small{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}
 .own-empty{color:var(--muted);font-size:13px;padding:14px 0;line-height:1.9}
 </style>
+<style>
+.rsvp{margin-top:6px;width:100%;max-width:420px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px}
+.rsvp h4{margin:0 0 10px;font-size:15px;color:#fff}
+.rsvp .side-lbl{font-size:11.5px;color:#9fd8cf;margin:-4px 0 10px}
+.rsvp .field{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff}
+.rsvp .inv-lbl{color:#cfe9e4}
+.rsvp-done{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;color:#dff5f0}
+.rsvp-done b{font-size:15px}
+.rsvp-done span{font-size:12.5px;opacity:.85}
+.rsvp .inv-msg.ok{color:#7ee0c8}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}
+.stat{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:center}
+.stat b{display:block;font-size:20px;line-height:1.3}
+.stat span{font-size:11px;color:var(--muted);line-height:1.5}
+</style>
 <div class="inv-overlay hide" id="invOverlay">
   <div class="inv-top">
     <h2>دعوة إلكترونية</h2>
@@ -2343,9 +2362,20 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
     </div>
     <div style="margin-top:14px" id="invPreview"></div>
     <button class="inv-btn" type="button" id="invPay">انشر الدعوة</button>
-    <p class="inv-note" id="invPriceNote">الخدمة غير مجانية. التكلفة هتتحدد لما المحافظ تشغّل.</p>
+    <p class="inv-note" id="invPriceNote">الخدمة غير مجانية. التكلفة هتتحدد لما المحافظ تشغّل. مجانًا لحد ٥٠ ضيف دلوقتي.</p>
     <p class="inv-msg" id="invMsgLine"></p>
     <div id="invResult"></div>
+  </div>
+
+  <div class="inv-card" id="invListCard">
+    <h3>قايمة المدعوين (اختياري)</h3>
+    <p class="inv-msg" style="margin-top:0;color:var(--muted)">اكتب الأسماء اللي متوقع تدعوها، كل اسم في سطر. لو معاك رقم الموبايل حطه جنب الاسم بفاصلة. القايمة دي هي اللي تخليك تعرف مين لسه مردّش وتفتكره على واتساب.</p>
+    <textarea class="field" id="invGuestList" rows="4" placeholder="أحمد محمد, 01012345678&#10;سارة علي"></textarea>
+    <div class="inv-row2">
+      <button class="inv-btn inv-btn-line" type="button" id="invAddGuests">ضيفهم للدعوة</button>
+      <button class="inv-btn" type="button" id="invOpenDash">لوحة الدعوة</button>
+    </div>
+    <p class="inv-msg" id="invGuestMsg"></p>
   </div>
 
   <div class="inv-card" id="invMineCard">
@@ -2355,6 +2385,14 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
 </div>
 
 <div class="inv-view hide" id="invView"></div>
+
+<div class="dash-page hide" id="dashPage">
+  <div class="inv-top">
+    <h2>لوحة الدعوة</h2>
+    <button class="inv-x" type="button" onclick="ATIDash.close()">✕</button>
+  </div>
+  <div id="dashBody"></div>
+</div>
 
 <div class="own-page hide" id="ownPage">
   <div class="inv-top">
@@ -2366,9 +2404,9 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
   </div>
 </div>
 <script>
-/* ATI v3 — دعوات إلكترونية: النشر من غير دفع، التخزين على السيرفر، ولوحة المالك. */
+/* ATI v3 — دعوات إلكترونية: النشر من غير دفع، التخزين على السيرفر، وقايمة المدعوين. */
 var ATIInv = (function () {
-  var state = { occ: "زفاف", style: "s1", color: "teal", busy: false, last: null };
+  var state = { occ: "زفاف", style: "s1", color: "teal", busy: false, cur: null };
   var LS = "ati.invites.v3";      /* فهرس محلي بس: id + مفتاح الإدارة */
   var KEY = "ati.invite.key";     /* مفتاح الجهاز اللي بيجمع دعوات صاحبه */
 
@@ -2435,19 +2473,22 @@ var ATIInv = (function () {
   function data() {
     return { t: state.occ, n: val("invNames"), d: val("invDate"), h: val("invTime"), p: val("invPlace"), m: val("invMsg"), c: state.color, s: state.style };
   }
-
   function msg(text, cls) {
     var e = $("invMsgLine");
     if (!e) return;
     e.className = "inv-msg" + (cls ? " " + cls : "");
     e.textContent = text || "";
   }
-
+  function gmsg(text, cls) {
+    var e = $("invGuestMsg");
+    if (!e) return;
+    e.className = "inv-msg" + (cls ? " " + cls : "");
+    e.textContent = text || "";
+  }
   function render() {
     var d = data();
     $("invPreview").innerHTML = cardHtml(d);
-    var ok = d.n && d.p;
-    $("invPay").disabled = !ok || state.busy;
+    $("invPay").disabled = (!(d.n && d.p)) || state.busy;
     $("invPay").textContent = state.busy ? "بننشر…" : "انشر الدعوة";
   }
 
@@ -2466,12 +2507,12 @@ var ATIInv = (function () {
     try {
       var j = await post("/api/invite", { action: "create", data: d, owner: ownerKey() });
       var arr = mine();
-      arr.unshift({ id: j.id, mk: j.mk, n: d.n, t: d.t, at: Date.now(), url: j.url });
+      arr.unshift({ id: j.id, mk: j.mk, n: d.n, t: d.t, at: Date.now(), links: j.links });
       saveMine(arr);
-      state.last = j;
-      showLink(j.url, j.id, j.mk);
+      state.cur = { id: j.id, mk: j.mk, links: j.links };
+      showLinks(j.links);
       renderMine();
-      msg("الدعوة اتعملت. اللينك تحت هو الدعوة نفسها — ابعته لأي حد على واتساب أو تليجرام، واللي يفتحه يشوفها من غير حساب.", "ok");
+      msg("الدعوة اتعملت. اللينك تحت هو الدعوة نفسها — ابعته على واتساب أو تليجرام، واللي يفتحه يشوفها ويرد من غير حساب.", "ok");
     } catch (e) {
       var code = (e && e.error) || "fail";
       var text = code === "storage_not_configured" ? "التخزين مش متظبط على السيرفر. جرّب تاني بعد شوية."
@@ -2483,20 +2524,54 @@ var ATIInv = (function () {
     }
   }
 
-  function showLink(url, id, mk) {
-    $("invResult").innerHTML = '<input class="inv-link" id="invLinkBox" readonly value="' + esc(url) + '">'
-      + '<div class="inv-row2"><button class="inv-btn inv-btn-line" type="button" onclick="ATIInv.copy()">انسخ اللينك</button>'
-      + '<button class="inv-btn" type="button" onclick="ATIInv.preview(\'' + esc(id) + '\')">اعرض الدعوة</button></div>';
+  function linkRow(label, url, idx) {
+    return '<label class="inv-lbl">' + esc(label) + '</label>'
+      + '<input class="inv-link" id="lk' + idx + '" readonly value="' + esc(url) + '">'
+      + '<button class="inv-mini" type="button" style="margin-top:6px" onclick="ATIInv.copy(\'lk' + idx + '\')">انسخ</button>';
   }
 
-  function copy() {
-    var b = $("invLinkBox"); if (!b) return;
+  function showLinks(L) {
+    $("invResult").innerHTML = linkRow("لينك الدعوة (ابعته للكل)", L.all, 0)
+      + linkRow("لينك جانب العريس", L.g, 1)
+      + linkRow("لينك جانب العروسة", L.b, 2)
+      + '<div class="inv-row2"><button class="inv-btn inv-btn-line" type="button" onclick="ATIInv.preview()">اعرض الدعوة</button>'
+      + '<button class="inv-btn" type="button" onclick="ATIInv.dash()">لوحة الدعوة</button></div>';
+  }
+
+  function copy(id) {
+    var b = $(id || "lk0"); if (!b) return;
     b.select(); b.setSelectionRange(0, 9999);
     try { document.execCommand("copy"); msg("اتنسخ.", "ok"); } catch (e) {}
     if (navigator.clipboard) navigator.clipboard.writeText(b.value).catch(function () {});
   }
+  function preview() { if (state.cur) location.hash = "i/" + state.cur.id; }
+  function dash() { if (state.cur) location.hash = "dash/" + state.cur.id + "/" + state.cur.mk; }
 
-  function preview(id) { if (id) location.hash = "i/" + id; }
+  function cur() {
+    if (state.cur) return state.cur;
+    var arr = mine();
+    return arr.length ? { id: arr[0].id, mk: arr[0].mk, links: arr[0].links } : null;
+  }
+
+  async function addGuests() {
+    var c = cur();
+    if (!c) { gmsg("اعمل الدعوة الأول.", "err"); return; }
+    var raw = val("invGuestList");
+    if (!raw) { gmsg("اكتب اسم واحد على الأقل.", "err"); return; }
+    var list = raw.split(/\n/).map(function (line) {
+      var parts = line.split(/[,،\t]/);
+      return { n: (parts[0] || "").trim(), ph: (parts[1] || "").trim() };
+    }).filter(function (x) { return x.n; });
+    if (!list.length) { gmsg("مفيش أسماء مقروءة.", "err"); return; }
+    gmsg("بنضيف…");
+    try {
+      var j = await post("/api/invite", { action: "guests", id: c.id, mk: c.mk, list: list });
+      gmsg("اتضاف " + j.added + " اسم. عندك " + j.count + " من " + j.cap + " في النسخة المجانية.", "ok");
+      $("invGuestList").value = "";
+    } catch (e) {
+      gmsg(e && e.error === "bad_key" ? "مفتاح الدعوة مش صح على الجهاز ده." : "الإضافة ما تمتش. جرّب تاني.", "err");
+    }
+  }
 
   function renderMine() {
     var arr = mine();
@@ -2508,7 +2583,8 @@ var ATIInv = (function () {
     box.innerHTML = arr.map(function (x, i) {
       return '<div class="inv-item"><b>' + esc(x.n || x.t) + '</b>'
         + '<span class="inv-tag">منشورة</span>'
-        + '<button class="inv-mini" type="button" data-open="' + i + '">فتح</button></div>';
+        + '<button class="inv-mini" type="button" data-open="' + i + '">فتح</button>'
+        + '<button class="inv-mini" type="button" data-dash="' + i + '">اللوحة</button></div>';
     }).join("") + own;
   }
 
@@ -2522,11 +2598,15 @@ var ATIInv = (function () {
       if (c) { state.color = c.getAttribute("data-c"); Array.prototype.forEach.call(document.querySelectorAll("[data-c]"), function (b) { b.classList.toggle("on", b === c); }); render(); return; }
       var op = e.target.closest ? e.target.closest("[data-open]") : null;
       if (op) { var a2 = mine(), k = Number(op.getAttribute("data-open")); if (a2[k]) location.hash = "i/" + a2[k].id; return; }
+      var db = e.target.closest ? e.target.closest("[data-dash]") : null;
+      if (db) { var a3 = mine(), k2 = Number(db.getAttribute("data-dash")); if (a3[k2]) location.hash = "dash/" + a3[k2].id + "/" + a3[k2].mk; return; }
     });
     ["invNames", "invDate", "invTime", "invPlace", "invMsg"].forEach(function (id) {
       var e = $(id); if (e) e.addEventListener("input", render);
     });
     $("invPay").addEventListener("click", publish);
+    $("invAddGuests").addEventListener("click", addGuests);
+    $("invOpenDash").addEventListener("click", function () { var c = cur(); if (c) location.hash = "dash/" + c.id + "/" + c.mk; else gmsg("اعمل الدعوة الأول.", "err"); });
     render(); renderMine();
   }
 
@@ -2541,10 +2621,311 @@ var ATIInv = (function () {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 
-  return { open: open, close: close, copy: copy, preview: preview, render: render, show: show, hide: hide, cardHtml: cardHtml, ownerKey: ownerKey };
+  return { open: open, close: close, copy: copy, preview: preview, dash: dash, render: render, show: show, hide: hide, cardHtml: cardHtml, ownerKey: ownerKey, niceDate: niceDate, niceTime: niceTime };
 })();
 function openInvite() { ATIInv.open(); }
 </script>
+<script>
+/* ATI v3 — رد الضيف، لوحة الدعوة (أعداد بالأفراد + تصدير CSV + تذكير واتساب)، ولوحة المالك. */
+var ATIGuest = (function () {
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function sideName(s) { return s === "g" ? "جانب العريس" : (s === "b" ? "جانب العروسة" : ""); }
+  function remember(id, v) { try { localStorage.setItem("ati.rsvp." + id, JSON.stringify(v)); } catch (e) {} }
+  function recall(id) { try { return JSON.parse(localStorage.getItem("ati.rsvp." + id) || "null"); } catch (e) { return null; } }
+
+  function show() {
+    var g = document.getElementById("gate"); if (g) g.classList.add("hide");
+    var sh = document.getElementById("shell"); if (sh) sh.classList.add("hide");
+    var ts = document.getElementById("toolScreen"); if (ts) ts.classList.remove("open");
+    document.getElementById("invView").classList.remove("hide");
+  }
+  function hide() { var v = $("invView"); if (v) { v.classList.add("hide"); v.innerHTML = ""; } }
+
+  function rsvpBox(id, side, counts) {
+    var prev = recall(id);
+    var head = '<div class="rsvp"><h4>هتحضر؟</h4>'
+      + (side ? '<div class="side-lbl">' + esc(sideName(side)) + '</div>' : '');
+    if (prev && prev.name) {
+      var txt = prev.coming ? ("قولت إنك جاي" + (prev.pax > 1 ? " ومعاك " + (prev.pax - 1) : "")) : "قولت إنك مش هتقدر";
+      return head + '<div class="rsvp-done"><b>' + esc(prev.name) + '</b><span>' + esc(txt) + '</span></div>'
+        + '<button class="inv-mini" type="button" onclick="ATIGuest.again()">غيّر ردك</button></div>';
+    }
+    var opts = "";
+    for (var i = 0; i <= 10; i++) opts += '<option value="' + i + '">' + (i === 0 ? "لوحدي" : i + " معايا") + '</option>';
+    return head
+      + '<input class="field" id="rsvpName" maxlength="60" placeholder="اسمك (زي ما هو في الدعوة)">'
+      + '<label class="inv-lbl">معاك كام فرد؟</label>'
+      + '<select class="field" id="rsvpPax">' + opts + '</select>'
+      + '<div class="inv-row2">'
+      + '<button class="inv-btn" type="button" onclick="ATIGuest.send(true)">هحضر</button>'
+      + '<button class="inv-btn inv-btn-line" type="button" onclick="ATIGuest.send(false)">مش هقدر</button>'
+      + '</div><p class="inv-msg" id="rsvpMsg"></p></div>';
+  }
+
+  async function load(id, side) {
+    show();
+    var box = $("invView");
+    box.innerHTML = '<div class="icard s1"><div class="kick">دعوة</div><div class="nm">…</div></div>';
+    try {
+      fetch("/api/invite", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "open", id: id, side: side || "" }) }).catch(function () {});
+      var r = await fetch("/api/invite?d=" + encodeURIComponent(id), { cache: "no-store" });
+      var j = await r.json();
+      if (!r.ok || j.ok === false) throw j;
+      box.dataset.id = id; box.dataset.side = side || "";
+      box.innerHTML = ATIInv.cardHtml(j.inv.data) + rsvpBox(id, side, j.counts);
+      document.title = (j.inv.data.n || "دعوة") + " — ATI";
+    } catch (e) {
+      var gone = e && e.error === "unpublished";
+      box.innerHTML = '<div class="icard s5"><div class="kick">دعوة</div><div class="nm">' + (gone ? "الدعوة متوقفة" : "اللينك مش صح") + '</div>'
+        + '<div class="ms">' + (gone ? "صاحب الدعوة وقف نشرها." : "مقدرناش نفتح الدعوة دي.") + '</div></div>'
+        + '<div class="bad">اتأكد من اللينك إنه كامل، أو اطلبه من صاحب الدعوة تاني.</div>';
+    }
+  }
+
+  async function send(coming) {
+    var box = $("invView");
+    var id = box.dataset.id, side = box.dataset.side || "";
+    var nameEl = $("rsvpName"), paxEl = $("rsvpPax"), m = $("rsvpMsg");
+    var name = nameEl ? nameEl.value.trim() : "";
+    if (!name) { if (m) { m.className = "inv-msg err"; m.textContent = "اكتب اسمك الأول."; } return; }
+    var pax = coming ? (Number(paxEl && paxEl.value) || 0) + 1 : 1;
+    if (m) { m.className = "inv-msg"; m.textContent = "بنبعت ردك…"; }
+    try {
+      var r = await fetch("/api/invite", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "rsvp", id: id, side: side, name: name, coming: coming, pax: pax })
+      });
+      var j = await r.json();
+      if (!r.ok || j.ok === false) throw j;
+      remember(id, { name: name, coming: coming, pax: pax });
+      await load(id, side);
+      var note = document.createElement("p");
+      note.className = "inv-msg ok";
+      note.textContent = coming ? "تم، فرحتنا بيك. ردك وصل لأصحاب الدعوة." : "تم، شكرًا إنك قولت. ردك وصل لأصحاب الدعوة.";
+      var box2 = $("invView");
+      if (box2) box2.appendChild(note);
+    } catch (e) {
+      if (m) { m.className = "inv-msg err"; m.textContent = e && e.error === "cap_reached" ? "الدعوة وصلت للحد المجاني دلوقتي." : "الرد ما وصلش. جرّب تاني."; }
+    }
+  }
+  function again() {
+    var box = $("invView");
+    try { localStorage.removeItem("ati.rsvp." + box.dataset.id); } catch (e) {}
+    load(box.dataset.id, box.dataset.side || "");
+  }
+  return { load: load, hide: hide, send: send, again: again };
+})();
+
+var ATIDash = (function () {
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  var data = null;
+  function show() {
+    var g = document.getElementById("gate"); if (g) g.classList.add("hide");
+    var sh = document.getElementById("shell"); if (sh) sh.classList.add("hide");
+    var ts = document.getElementById("toolScreen"); if (ts) ts.classList.remove("open");
+    document.getElementById("dashPage").classList.remove("hide");
+  }
+  function hide() { document.getElementById("dashPage").classList.add("hide"); }
+  function body(html) { $("dashBody").innerHTML = html; }
+
+  async function load(id, mk) {
+    show();
+    body('<div class="inv-card"><p class="own-empty">بنجيب الأرقام…</p></div>');
+    try {
+      var r = await fetch("/api/invite?manage=" + encodeURIComponent(id) + "&k=" + encodeURIComponent(mk), { cache: "no-store" });
+      var j = await r.json();
+      if (!r.ok || j.ok === false) throw j;
+      data = j; data.__mk = mk;
+      render();
+    } catch (e) {
+      body('<div class="inv-card"><p class="own-empty">مقدرناش نفتح اللوحة. المفتاح مش صح أو الدعوة مش موجودة.</p></div>');
+    }
+  }
+
+  function render() {
+    var c = data.counts || {}, g = data.guests || [], cap = data.cap || 50;
+    var sideG = (c.sides && c.sides.g) || { yes: 0, persons: 0 }, sideB = (c.sides && c.sides.b) || { yes: 0, persons: 0 };
+    var html = '<div class="inv-card"><h3>' + esc(data.inv.data.n || "دعوة") + '</h3>'
+      + '<div class="stat-grid">'
+      + '<div class="stat"><b>' + (c.persons || 0) + '</b><span>هيحضروا (أفراد)</span></div>'
+      + '<div class="stat"><b>' + (c.yes || 0) + '</b><span>ردوا بحضور</span></div>'
+      + '<div class="stat"><b>' + (c.no || 0) + '</b><span>اعتذروا</span></div>'
+      + '<div class="stat"><b>' + (c.wait || 0) + '</b><span>لسه مردوش</span></div>'
+      + '</div>'
+      + '<div class="stat-grid">'
+      + '<div class="stat"><b>' + sideG.persons + '</b><span>جانب العريس (أفراد)</span></div>'
+      + '<div class="stat"><b>' + sideB.persons + '</b><span>جانب العروسة (أفراد)</span></div>'
+      + '<div class="stat"><b>' + (c.opens || 0) + '</b><span>فتحوا الدعوة</span></div>'
+      + '<div class="stat"><b>' + (c.total || 0) + '/' + cap + '</b><span>في الحد المجاني</span></div>'
+      + '</div>'
+      + '<div class="inv-row2"><button class="inv-btn inv-btn-line" type="button" onclick="ATIDash.csv()">نزّل CSV للإكسل</button>'
+      + '<button class="inv-btn" type="button" onclick="ATIDash.reload()">حدّث</button></div></div>';
+
+    html += '<div class="inv-card"><h3>المدعوين</h3>';
+    if (!g.length) html += '<p class="own-empty">مفيش أسماء لسه. الضيوف بيسجلوا نفسهم لما يفتحوا اللينك، أو ضيف قايمة متوقعة من الاستوديو.</p>';
+    else html += g.map(function (x) {
+      var tag = x.rsvp === 1 ? '<span class="inv-tag">هيحضر' + (x.pax > 1 ? " +" + (x.pax - 1) : "") + '</span>'
+        : (x.rsvp === -1 ? '<span class="inv-tag off">معتذر</span>' : '<span class="inv-tag off">مردّش</span>');
+      var rem = (x.rsvp === 0 && x.ph) ? '<button class="inv-mini" type="button" onclick="ATIDash.remind(\'' + esc(x.gid) + '\')">واتساب</button>' : '';
+      return '<div class="inv-item"><b>' + esc(x.n) + '</b>' + tag + rem + '</div>';
+    }).join("");
+    html += '</div>';
+    body(html);
+  }
+
+  function reload() { if (data) load(data.inv.id, data.__mk || (location.hash.split("/")[2] || "")); }
+  function close() { if (String(location.hash).indexOf("#dash/") === 0) { try { history.back(); } catch (e) { location.hash = ""; } } else location.hash = ""; }
+
+  function phoneIntl(ph) {
+    var d = String(ph || "").replace(/[^\d+]/g, "");
+    if (d.indexOf("+") === 0) return d.slice(1);
+    if (d.indexOf("00") === 0) return d.slice(2);
+    if (d.indexOf("20") === 0) return d;
+    if (d.indexOf("0") === 0) return "20" + d.slice(1);
+    return d;
+  }
+  function remind(gid) {
+    if (!data) return;
+    var g = (data.guests || []).filter(function (x) { return x.gid === gid; })[0];
+    if (!g || !g.ph) return;
+    var d = data.inv.data;
+    var when = [ATIInv.niceDate(d.d), ATIInv.niceTime(d.h)].filter(Boolean).join(" — ");
+    var txt = "إزيك يا " + g.n + "، بنفكرك بدعوة " + (d.n || "") + (when ? " يوم " + when : "") + (d.p ? " في " + d.p : "") + ". لو هتحضر قولنا، ولو مش هتقدر برضه قولنا عشان نجهز. — ATI Technologies";
+    window.open("https://wa.me/" + phoneIntl(g.ph) + "?text=" + encodeURIComponent(txt), "_blank");
+  }
+
+  function csv() { if (data) download(data); }
+  function download(data) {
+    if (!data) return;
+    var rows = [["الاسم", "الموبايل", "الجانب", "الرد", "عدد الأفراد", "آخر تحديث"]];
+    (data.guests || []).forEach(function (x) {
+      rows.push([
+        x.n, x.ph || "", x.side === "g" ? "العريس" : (x.side === "b" ? "العروسة" : ""),
+        x.rsvp === 1 ? "هيحضر" : (x.rsvp === -1 ? "معتذر" : "مردّش"),
+        x.rsvp === 1 ? x.pax : "", x.upd ? new Date(x.upd).toISOString().slice(0, 16).replace("T", " ") : ""
+      ]);
+    });
+    var c = data.counts || {};
+    rows.push([]);
+    rows.push(["إجمالي الأفراد الحاضرين", c.persons || 0]);
+    rows.push(["اعتذروا", c.no || 0]);
+    rows.push(["لسه مردوش", c.wait || 0]);
+    var out = rows.map(function (r) { return r.map(function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }).join(","); }).join("\r\n");
+    var blob = new Blob(["\ufeff" + out], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ati-guests-" + (data.inv.id || "inv") + ".csv";
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 3000);
+  }
+
+  return { load: load, hide: hide, close: close, csv: csv, download: download, remind: remind, reload: reload };
+})();
+
+var ATIOwner = (function () {
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function show() {
+    var g = document.getElementById("gate"); if (g) g.classList.add("hide");
+    var sh = document.getElementById("shell"); if (sh) sh.classList.add("hide");
+    var ts = document.getElementById("toolScreen"); if (ts) ts.classList.remove("open");
+    document.getElementById("ownPage").classList.remove("hide");
+  }
+  function hide() { document.getElementById("ownPage").classList.add("hide"); }
+  function note(html) { $("ownBody").innerHTML = html; }
+
+  async function piToken() {
+    try {
+      var t = sessionStorage.getItem("ati.pitoken") || "";
+      if (t) return t;
+      if (!(window.Pi && typeof window.Pi.authenticate === "function")) return "";
+      var SANDBOX = (typeof ATI_CONFIG !== "undefined") && !!ATI_CONFIG.sandbox;
+      await Pi.init({ version: "2.0", sandbox: SANDBOX });
+      var a = await Pi.authenticate(["username"], function () {});
+      if (a && a.accessToken) { try { sessionStorage.setItem("ati.pitoken", a.accessToken); } catch (e) {} return a.accessToken; }
+      return "";
+    } catch (e) { return ""; }
+  }
+
+  async function load() {
+    show();
+    note('<p class="own-empty">بنجهّز القايمة…</p>');
+    var t = await piToken();
+    if (!t) { note('<p class="own-empty">الصفحة دي لصاحب التطبيق. لازم تتفتح من جوه Pi Browser بحساب saaid1984، وبعدها هتطلب تسجيل دخول Pi.</p>'); return; }
+    try {
+      var r = await fetch("/api/invite?admin=1", { headers: { Authorization: "Bearer " + t }, cache: "no-store" });
+      var j = await r.json();
+      if (r.status === 401) { try { sessionStorage.removeItem("ati.pitoken"); } catch (e) {} note('<p class="own-empty">تسجيل الدخول بالـ Pi مش مكتمل. اقفل الصفحة وافتحها تاني.</p>'); return; }
+      if (r.status === 403) { note('<p class="own-empty">الحساب اللي داخل مش saaid1984، فالصفحة دي مش ليه.</p>'); return; }
+      if (!r.ok || j.ok === false) throw j;
+      render(j.list || []);
+    } catch (e) { note('<p class="own-empty">مقدرناش نجيب القايمة دلوقتي. جرّب تاني.</p>'); }
+  }
+
+  function render(list) {
+    if (!list.length) { note('<p class="own-empty">مفيش دعوات متعملة لسه.</p>'); return; }
+    var html = '<div class="own-empty" style="padding:0 0 10px">' + list.length + ' دعوة</div>';
+    html += list.map(function (x) {
+      var c = x.counts || {};
+      return '<div class="own-row"><div class="who"><b>' + esc(x.n || "—") + '</b>'
+        + '<small>' + esc(x.t || "مناسبة") + ' · ' + esc(x.d || "من غير تاريخ") + ' · ' + (x.paid ? "مدفوعة" : "مجاني") + '</small>'
+        + '<small>هيحضروا ' + (c.persons || 0) + ' فرد · اعتذروا ' + (c.no || 0) + ' · مردوش ' + (c.wait || 0) + '</small></div>'
+        + '<button class="inv-mini" type="button" onclick="ATIOwner.exportCsv(\'' + esc(x.id) + '\')">CSV</button>'
+        + '<button class="inv-mini" type="button" onclick="location.hash=\'i/' + esc(x.id) + '\'">فتح</button></div>';
+    }).join("");
+    note(html);
+  }
+  async function exportCsv(id) {
+    var t = await piToken();
+    if (!t) return;
+    try {
+      var r = await fetch("/api/invite?manage=" + encodeURIComponent(id) + "&admin=1", { headers: { Authorization: "Bearer " + t }, cache: "no-store" });
+      var j = await r.json();
+      if (!r.ok || j.ok === false) throw j;
+      ATIDash.download(j);
+    } catch (e) { note('<p class="own-empty">التصدير ما تمش. جرّب تاني.</p>'); }
+  }
+  function open() { location.hash = "owner"; }
+  function close() { if (location.hash === "#owner") { try { history.back(); } catch (e) { location.hash = ""; } } else location.hash = ""; }
+  return { open: open, close: close, load: load, hide: hide, exportCsv: exportCsv };
+})();
+
+/* ===== التوجيه: #invite و #i/<id>[/g|b] و #dash/<id>/<mk> و #owner ===== */
+var ATIRouter = (function () {
+  function parts() {
+    var h = String(location.hash || "").replace(/^#\/?/, "");
+    return h ? h.split("/") : [];
+  }
+  function owns(k) { return k === "invite" || k === "i" || k === "dash" || k === "owner"; }
+  function show() {
+    var p = parts(), k = p[0] || "";
+    var ts = document.getElementById("toolScreen");
+    if (k === "invite") {
+      ATIGuest.hide(); ATIDash.hide(); ATIOwner.hide();
+      if (ts) ts.classList.remove("open");
+      ATIInv.show(); return;
+    }
+    ATIInv.hide();
+    if (k === "i" && p[1]) { ATIDash.hide(); ATIOwner.hide(); ATIGuest.load(p[1], p[2] || ""); return; }
+    if (k === "dash" && p[1] && p[2]) { ATIGuest.hide(); ATIOwner.hide(); ATIDash.load(p[1], p[2]); return; }
+    if (k === "owner") { ATIGuest.hide(); ATIDash.hide(); ATIOwner.load(); return; }
+    ATIGuest.hide(); ATIDash.hide(); ATIOwner.hide();
+  }
+  return { owns: owns, show: show, parts: parts };
+})();
+window.addEventListener("hashchange", function () { try { renderRoute(); } catch (e) {} });
+</script>
+<script>
+/* أول تحميل مباشر على لينك دعوة أو لوحة: من غير hashchange */
+(function () {
+  function go() { try { renderRoute(); } catch (e) {} }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
+  else setTimeout(go, 0);
+})();
+</script>
+
 <script>
 /* ATI v3 — عرض الدعوة من اللينك، ولوحة المالك، وتوجيه الصفحات. */
 var ATIGuest = (function () {
