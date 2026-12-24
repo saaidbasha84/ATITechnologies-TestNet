@@ -251,6 +251,7 @@ padding:18px 16px calc(18px + env(safe-area-inset-bottom));border-top:1px solid 
 color:var(--ink-2);font-size:12.5px;font-weight:600;text-align:center}
 .govbtn.on{border-color:rgba(23,163,152,.45);background:var(--accent-tint);color:#a9f0e6}
 
+.owner-free .pay-badge{display:none}
 </style>
 <!-- Pi Network SDK: لازم يتحمّل قبل أي Pi.init. التطبيق بيشتغل من غيره كمان. -->
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
@@ -1277,6 +1278,14 @@ async function signIn(){
     done(); enter(auth.user.username||t('guestName'),false);
   }catch(e){ done(); setGateMsg(inPi?'errPi':'errNoPi','err'); }
 }
+function applyOwnerFree(){
+  var isOwner = String((typeof state!=='undefined' && state.user) || '').toLowerCase() === 'saaid1984';
+  document.documentElement.classList.toggle('owner-free', isOwner);
+  if(!isOwner) return;
+  document.querySelectorAll('.paid-note').forEach(function(n){
+    n.innerHTML = '<b>مجاني لحساب المالك.</b> كل الخدمات مفتوحة ليك من غير حد ولا سعر.';
+  });
+}
 function enter(name,guest){
   state.user=name;state.guest=false;
   saveSession(name,false);
@@ -1284,6 +1293,7 @@ function enter(name,guest){
   document.getElementById('shell').classList.remove('hide');
   setUName(name);
   renderBills(); renderPrayer(); renderReminders();
+  try{applyOwnerFree();}catch(e){}
 }
 
 /* ================= navigation ================= */
@@ -3365,7 +3375,7 @@ try {
       var cards = [];
       var used = {};
       sentences.forEach(function (s) {
-        if (cards.length >= 16 || used[s]) return;
+        if (cards.length >= 40 || used[s]) return;
         var term = topSentenceTerm(s, f);
         if (!term) return;
         used[s] = 1;
@@ -3373,7 +3383,7 @@ try {
       });
       if (cards.length < 6) {
         sentences.forEach(function (s) {
-          if (cards.length >= 12 || used[s]) return;
+          if (cards.length >= 40 || used[s]) return;
           var ws = words(s).filter(function (w) { return !isStop(w); });
           if (!ws.length) return;
           used[s] = 1;
