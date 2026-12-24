@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+<!-- ATI Technologies — v3 · 2026-12-25 -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -774,6 +775,7 @@ html[dir="rtl"] .go svg{transform:scaleX(-1)}
   <div class="sheet">
     <h4 id="accTitle">—</h4>
     <p id="accUser" dir="auto">—</p>
+    <p id="accBuild" style="font-size:11px;opacity:.6;margin-bottom:12px">—</p>
     <button class="btn btn-line" style="width:100%;margin-bottom:8px" onclick="closeAcc()" data-i18n="accCancel">إلغاء</button>
     <button class="btn btn-teal" style="width:100%;background:#b91c1c;color:#fff" onclick="logout()" data-i18n="logout">تسجيل الخروج</button>
   </div>
@@ -1228,6 +1230,7 @@ govSkip:"All governorates",allGovs:"All governorates",allCos:"All companies",onl
 needLbl:"Needs",verified:"Checked",report:"Report a broken link",remTitle:"Meter reading reminder",
 remDay:"around day",remNow:"Meter reading is near",noGovCos:"No companies listed for this governorate. Try “All companies”.",
 remHint:"Reminders stay on your device.",convEmptyState:"The result will appear here",accGuest:"Pi",errNoPi:"This page has to be opened inside Pi Browser to sign in with Pi. Open it from the Pi Browser app and try again.",errPi:"Pi sign-in did not complete. Try again.",indep:"ATI Technologies is an independent app, not affiliated with or endorsed by Pi Network.",tmNote:"Pi ™ is a trademark of Pi Community Company.",privacy:"Privacy Policy",terms:"Terms of Use",extTitle:"You are opening the company's official site",extBody:"Bill inquiry and meter reading can only be done on the company's own system with your subscriber number. This app never asks for your meter number, never reads your bill and never stores anything; it only opens the official site in a new tab.",extOpen:"Open the official site",extCancel:"Cancel",extBadge:"Official company site · opens in a new tab",extHttp:"Note: this site runs on HTTP and is not secure.",billsNoticeT:"Before you open a link",billsNotice:"This screen only takes you to the official websites of the electricity, water and gas companies, because bill inquiry and meter reading exist only on the company's own system. The app never asks for your meter number, never reads your bill and stores no data. There is no payment here."}};
+const ATI_BUILD = "v3";   /* علامة النسخة — لازم تتغيّر مع كل إصدار */
 const state={gov:(function(){try{return localStorage.getItem('ati_gov')||'';}catch(e){return '';}})(),showAll:false,lang:'ar',mode:'f2a',file:null};
 const t=k=>(I18N[state.lang][k]||k);
 function setUName(v){document.querySelectorAll('.uname').forEach(e=>{e.textContent=v;});}
@@ -1270,6 +1273,7 @@ async function signIn(){
     await guard(Pi.init({version:"2.0", sandbox:SANDBOX}),15000);
     const auth=await guard(Pi.authenticate(['username'],function(p){console.log('incomplete payment',p);}),120000);
     if(!auth||!auth.user){ done(); setGateMsg(inPi?'errPi':'errNoPi','err'); return; }
+    try{ if(auth.accessToken) sessionStorage.setItem('ati.pitoken',auth.accessToken); }catch(e){}
     done(); enter(auth.user.username||t('guestName'),false);
   }catch(e){ done(); setGateMsg(inPi?'errPi':'errNoPi','err'); }
 }
@@ -1764,8 +1768,14 @@ function openGov(){
   const g=document.getElementById('govGrid');
   g.innerHTML=GOVLIST.map(x=>'<button class="govbtn'+(state.gov===x[0]?' on':'')+'" onclick="pickGov(\''+x[0]+'\')">'+(state.lang==='ar'?x[1]:x[2])+'</button>').join('');
   document.getElementById('govSheet').classList.remove('hide');
+  _pushSheet();
 }
-function closeGov(){document.getElementById('govSheet').classList.add('hide');}
+function closeGov(){
+  var e=document.getElementById('govSheet');
+  var was=e && !e.classList.contains('hide');
+  if(e) e.classList.add('hide');
+  if(was && _sheetOpen){_sheetOpen=false;try{history.back();}catch(_){}} 
+}
 function clearGov(){state.gov=null;try{localStorage.removeItem('ati_gov');}catch(e){}closeGov();renderBills();}
 function pickGov(id){
   state.gov=id; try{localStorage.setItem('ati_gov',id);}catch(e){}
@@ -1803,6 +1813,7 @@ function showCompany(id){
 function currentRoute(){const h=decodeURIComponent(location.hash.replace(/^#\/?/,''));if(!h)return{k:'home'};const p=h.split('/');return{k:p[0],id:p[1]};}
 function renderRoute(){
   const r=currentRoute();
+  if(window.ATIRouter&&ATIRouter.owns(r.k)){ATIRouter.show();return;}
   if(r.k==='tool'&&SCREENS[r.id]){showTool(r.id);return;}
   if(r.k==='company'&&COMPANIES.find(c=>c.id===r.id)){showCompany(r.id);return;}
   Object.values(SCREENS).forEach(c=>document.getElementById(c[0]).classList.add('hide'));
@@ -1824,13 +1835,36 @@ function saveSession(name,guest){try{localStorage.setItem('ati_session',JSON.str
 function readSession(){try{const raw=localStorage.getItem('ati_session');if(!raw)return null;const o=JSON.parse(raw);
   if(!o||typeof o.n!=='string'||!o.n)return null;return o;}catch(e){try{localStorage.removeItem('ati_session');}catch(_){}return null;}}
 function clearSession(){try{localStorage.removeItem('ati_session');}catch(e){}}
+/* الشاشات اللي بتتفتح بكلاس (الحساب، المحافظة، تأكيد اللينك): بنسجّل حالة في الهيستوري
+   عشان زرار الرجوع بتاع الموبايل يقفلها ويرجعك للرئيسية بدل ما يخرجك من الموقع. */
+var _sheetOpen=false;
+function _pushSheet(){
+  if(_sheetOpen) return;
+  try{history.pushState({atiSheet:1},'',location.href);_sheetOpen=true;}catch(e){_sheetOpen=false;}
+}
+function _popSheet(){
+  if(!_sheetOpen) return;
+  _sheetOpen=false;
+  var acc=document.getElementById('accMenu'); if(acc) acc.classList.add('hide');
+  var gov=document.getElementById('govSheet'); if(gov) gov.classList.add('hide');
+  var ext=document.getElementById('extSheet');
+  if(ext && !ext.classList.contains('hide')){var no=document.getElementById('extNo'); if(no) no.click();}
+}
+window.addEventListener('popstate',_popSheet);
 function openAcc(){
   document.getElementById('accTitle').textContent=t('accTitle');
   document.getElementById('accUser').textContent=state.guest?t('guestName'):(state.user||'—');
+  var b=document.getElementById('accBuild'); if(b) b.textContent='النسخة '+ATI_BUILD;
   document.getElementById('accMenu').classList.remove('hide');
+  _pushSheet();
 }
-function closeAcc(){document.getElementById('accMenu').classList.add('hide');}
-function logout(){clearSession();closeAcc();location.reload();}
+function closeAcc(){
+  var e=document.getElementById('accMenu');
+  var was=e && !e.classList.contains('hide');
+  if(e) e.classList.add('hide');
+  if(was && _sheetOpen){_sheetOpen=false;try{history.back();}catch(_){}}
+}
+function logout(){clearSession();var e=document.getElementById('accMenu');if(e)e.classList.add('hide');location.reload();}
 
 /* ================= pdf to text ================= */
 let _pdfLib=null,_pdfLibP=null,_pdfText='',_pdfName='ati-document';
@@ -2049,8 +2083,9 @@ function extAsk(u){
     document.getElementById('extHost').textContent=extHostOf(u);
     document.getElementById('extWarn').classList.toggle('hide',!/^http:/i.test(u||''));
     sh.classList.remove('hide');
+    _pushSheet();
     const go=document.getElementById('extGo'), no=document.getElementById('extNo');
-    const close=function(v){sh.classList.add('hide');go.onclick=null;no.onclick=null;res(v);};
+    const close=function(v){sh.classList.add('hide');go.onclick=null;no.onclick=null;if(_sheetOpen){_sheetOpen=false;}res(v);};
     go.onclick=function(){close(true);};
     no.onclick=function(){close(false);};
   });
@@ -2154,7 +2189,7 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
 #gate .legal-links,#gate .legal-links a{color:var(--cream-muted)}
 #gate .lang{background:var(--cream-chip);border-color:var(--cream-line);color:var(--cream-ink)}
 </style>
-<!-- ============ ATI — دعوات إلكترونية ============ -->
+<!-- ============ ATI v3 — دعوات إلكترونية: استوديو + دعوة + لوحة المالك ============ -->
 <style>
 .inv-overlay{position:fixed;inset:0;z-index:80;background:var(--bg);overflow:auto;padding:14px 14px 40px}
 .inv-overlay.hide{display:none}
@@ -2172,70 +2207,85 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
 .inv-btn{width:100%;border:0;border-radius:14px;padding:14px;font-size:15px;font-weight:800;font-family:inherit;background:var(--accent);color:#fff;margin-top:12px}
 .inv-btn[disabled]{opacity:.6}
 .inv-btn-line{background:var(--card);color:var(--ink);border:1px solid var(--line)}
-.inv-msg{font-size:12.5px;margin:10px 0 0;line-height:1.6}
+.inv-msg{font-size:12.5px;margin:10px 0 0;line-height:1.7}
 .inv-msg.err{color:var(--err)}
-.inv-note{font-size:12.5px;margin:9px 0 0;line-height:1.7;color:var(--muted);text-align:center}
 .inv-msg.ok{color:var(--ok)}
-.inv-prev{border-radius:18px;padding:26px 18px;text-align:center;color:#fff;background:linear-gradient(160deg,#0f766e,#134e4a)}
-.inv-prev.c-gold{background:linear-gradient(160deg,#8a6a1f,#4a3510)}
-.inv-prev.c-rose{background:linear-gradient(160deg,#9d174d,#4c0519)}
-.inv-prev.c-teal{background:linear-gradient(160deg,#0f766e,#134e4a)}
-.inv-prev .k{font-size:11px;letter-spacing:3px;opacity:.85;text-transform:uppercase}
-.inv-prev .nm{font-size:26px;font-weight:800;margin:12px 0 6px;line-height:1.35}
-.inv-prev .occ{font-size:13px;opacity:.9;margin-bottom:14px}
-.inv-prev .ln{width:56px;height:2px;background:rgba(255,255,255,.6);margin:14px auto}
-.inv-prev .dt{font-size:14px;font-weight:700}
-.inv-prev .pl{font-size:13px;opacity:.9;margin-top:6px}
-.inv-prev .ms{font-size:13px;opacity:.92;margin-top:14px;line-height:1.7}
-.inv-prev .ft{margin-top:18px;font-size:10px;opacity:.65;letter-spacing:1px}
+.inv-note{font-size:12.5px;margin:9px 0 0;line-height:1.7;color:var(--muted);text-align:center}
 .inv-link{width:100%;font-size:12px;padding:10px;border:1px dashed var(--line);border-radius:12px;background:var(--bg);color:var(--ink);direction:ltr;text-align:left;word-break:break-all;font-family:inherit}
 .inv-row2{display:flex;gap:8px;margin-top:10px}
 .inv-row2 .inv-btn{margin-top:0}
 .inv-item{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
 .inv-item b{flex:1;font-weight:700}
-.inv-tag{font-size:10.5px;padding:3px 8px;border-radius:999px;background:var(--teal-50);color:var(--teal-700);border:1px solid var(--line)}
+.inv-tag{font-size:10.5px;padding:3px 8px;border-radius:999px;background:rgba(var(--accent-soft-rgb),.12);color:var(--ink);border:1px solid var(--line)}
 .inv-tag.off{background:#fff7ed;color:#9a3412;border-color:#fed7aa}
 .inv-mini{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 10px;font-size:12px;font-family:inherit}
-.inv-view{position:fixed;inset:0;z-index:90;overflow:auto;background:#0b1a19;padding:22px 16px 40px;display:flex;align-items:center;justify-content:center}
-.inv-view .inv-prev{max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.45)}
-.inv-view .bad{margin-top:14px;color:#fca5a5;font-size:12px;text-align:center}
-/* ===== ATI — الخدمات المدفوعة ===== */
-.paid-note{margin:0 0 12px;padding:11px 13px;border-radius:14px;border:1px solid rgba(var(--accent-soft-rgb),.38);
-  background:rgba(var(--accent-soft-rgb),.10);color:var(--ink);font-size:13.5px;line-height:1.85}
-.paid-note b{color:var(--accent-soft)}
-.tool.paid{position:relative}
-.pay-badge{position:absolute;top:10px;inset-inline-end:10px;font-size:10.5px;font-weight:700;padding:3px 9px;
-  border-radius:999px;background:rgba(var(--accent-soft-rgb),.16);border:1px solid rgba(var(--accent-soft-rgb),.5);
-  color:var(--accent-soft);letter-spacing:.2px}
-.ph-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}
-.ph-cap{font-size:11.5px;color:var(--muted);margin-bottom:6px;text-align:center}
-.ph-img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#fff;border-radius:12px;border:1px solid var(--line)}
-.ph-range{width:100%;margin:4px 0 2px;accent-color:var(--accent)}
-.st-top{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:10px}
-.st-card{background:var(--field);border:1px solid var(--line);border-radius:16px;padding:18px 15px;min-height:120px;
-  display:flex;flex-direction:column;gap:10px;justify-content:center;margin-bottom:12px}
-.st-q{font-size:16px;line-height:1.9;color:var(--ink)}
-.st-a{font-size:19px;font-weight:800;line-height:1.7;color:var(--accent-soft);border-top:1px dashed var(--line);padding-top:10px}
-.st-a.hide{display:none}
-.st-pt{font-size:13.5px;line-height:1.9;color:var(--ink);padding:8px 0;border-bottom:1px dashed var(--line)}
-.st-pt:last-child{border-bottom:0}
-.st-pt b{color:var(--accent-soft)}
-.dc-list{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.dc-item{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:6px;text-align:center}
-.dc-item img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block}
-.dc-cap{font-size:10.5px;color:var(--muted);margin:6px 0 4px}
-.dc-acts{display:flex;gap:4px;justify-content:center}
-.dc-btn{flex:1;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;
-  padding:4px 0;font-size:12px;font-family:inherit;line-height:1.4}
-.dc-del{color:#fca5a5;border-color:rgba(248,113,113,.4)}
-.tr-top{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink);margin-bottom:10px}
-.tr-dot{width:10px;height:10px;border-radius:50%;background:var(--muted);opacity:.5}
-.tr-dot.on{background:#ef4444;opacity:1;box-shadow:0 0 0 4px rgba(239,68,68,.18)}
-.tr-kw{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.tr-tag{font-size:11.5px;padding:4px 9px;border-radius:999px;background:rgba(var(--accent-soft-rgb),.12);
-  border:1px solid rgba(var(--accent-soft-rgb),.35);color:var(--ink)}
-</style>
+.inv-swatches{display:flex;gap:10px;flex-wrap:wrap;margin-top:2px}
+.inv-sw{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);padding:0}
+.inv-sw.on{outline:3px solid var(--accent);outline-offset:2px}
 
+/* ===== الكارت: ٦ ستايلات مختلفة ===== */
+.icard{--ic1:#0f766e;--ic2:#134e4a;position:relative;overflow:hidden;border-radius:20px;padding:30px 20px 24px;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.16)}
+.icard .kick{font-size:11px;letter-spacing:4px;opacity:.8;text-transform:uppercase}
+.icard .nm{font-size:27px;font-weight:800;margin:14px 0 6px;line-height:1.4}
+.icard .occ{font-size:13.5px;opacity:.88}
+.icard .rule{width:54px;height:2px;background:currentColor;opacity:.55;margin:16px auto}
+.icard .dt{font-size:14.5px;font-weight:700}
+.icard .pl{font-size:13px;opacity:.9;margin-top:7px;line-height:1.7}
+.icard .ms{font-size:13px;opacity:.92;margin-top:15px;line-height:1.9}
+.icard .ft{margin-top:22px;font-size:9.5px;opacity:.6;letter-spacing:2.4px}
+.icard .orn{position:absolute;inset:0;pointer-events:none}
+
+/* ١ كلاسيك */
+.s1{background:linear-gradient(160deg,var(--ic1),var(--ic2));color:#fff}
+/* ٢ ملكي */
+.s2{background:linear-gradient(170deg,#0d2038,#060f1c);color:#f4e4bc;border:1px solid rgba(212,175,55,.45)}
+.s2::before{content:"";position:absolute;inset:9px;border:1px solid rgba(212,175,55,.45);border-radius:14px;pointer-events:none}
+.s2 .nm{font-family:"Amiri","Times New Roman",serif;font-size:31px;color:#f6e7c1}
+.s2 .rule{background:#d4af37;opacity:.9}
+.s2 .kick{color:#d4af37;opacity:1}
+/* ٣ وردي */
+.s3{background:linear-gradient(165deg,#fff7f6,#ffe6e9);color:#7f1d3a;border:1px solid #f3cfd6}
+.s3 .nm{font-size:26px;color:#9d174d}
+.s3 .rule{background:#c2708a;opacity:.8}
+.s3 .ft{color:#a8637a;opacity:.8}
+.s3 .bloom{position:absolute;width:96px;height:96px;opacity:.32}
+.s3 .bloom.tl{top:-16px;inset-inline-start:-16px}
+.s3 .bloom.br{bottom:-16px;inset-inline-end:-16px;transform:rotate(180deg)}
+/* ٤ زمردي */
+.s4{background:#06251f;color:#e9dcc0;border-top-left-radius:120px;border-top-right-radius:120px;border-bottom-left-radius:20px;border-bottom-right-radius:20px}
+.s4::before{content:"";position:absolute;inset:0;opacity:.16;background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%23d9c89a' stroke-width='1'%3E%3Cpath d='M20 0l20 20-20 20L0 20z'/%3E%3Cpath d='M20 8l12 12-12 12-12-12z'/%3E%3C/g%3E%3C/svg%3E")}
+.s4 .nm{color:#f3e6c6;font-size:26px}
+.s4 .rule{background:#d9c89a}
+.s4 .kick{color:#d9c89a;opacity:1}
+/* ٥ بسيط */
+.s5{background:#fbf9f5;color:#171412;border:1px solid #e3ddd2;box-shadow:none}
+.s5 .nm{font-size:25px;letter-spacing:.5px}
+.s5 .rule{background:#171412;opacity:.35;width:34px}
+.s5 .kick{letter-spacing:5px;opacity:.5}
+.s5 .ft{opacity:.45}
+/* ٦ ليلي */
+.s6{background:#0a0a0a;color:#e8d8a8;border:1px solid rgba(232,216,168,.35)}
+.s6 .nm{font-size:26px;letter-spacing:1.5px;color:#f2e6c4}
+.s6 .rule{background:#c9a961;width:1px;height:26px;opacity:.9}
+.s6 .kick{letter-spacing:6px;color:#c9a961;opacity:1}
+.s6 .ft{letter-spacing:4px;opacity:.5}
+
+/* ===== شاشة الدعوة نفسها ===== */
+.inv-view{position:fixed;inset:0;z-index:95;overflow:auto;background:#0b1413;padding:22px 14px 40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.inv-view.hide{display:none}
+.inv-view .icard{width:100%;max-width:420px}
+.inv-view .bad{color:#fca5a5;font-size:12.5px;text-align:center;line-height:1.8}
+.inv-view .vdone{border:1px solid rgba(255,255,255,.16);color:#cfe9e4;background:rgba(255,255,255,.05);border-radius:14px;padding:11px 14px;font-size:12px;text-align:center;line-height:1.8;max-width:420px}
+
+/* ===== لوحة المالك ===== */
+.own-page{position:fixed;inset:0;z-index:90;background:var(--bg);overflow:auto;padding:14px 14px 40px}
+.own-page.hide{display:none}
+.own-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.own-row .who{flex:1;min-width:0}
+.own-row .who b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.own-row .who small{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}
+.own-empty{color:var(--muted);font-size:13px;padding:14px 0;line-height:1.9}
+</style>
 <div class="inv-overlay hide" id="invOverlay">
   <div class="inv-top">
     <h2>دعوة إلكترونية</h2>
@@ -2272,18 +2322,26 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
 
     <label class="inv-lbl" for="invMsg">رسالة قصيرة (اختياري)</label>
     <textarea class="field" id="invMsg" rows="3" maxlength="220" placeholder="مثال: يشرفنا حضوركم لمشاركتنا فرحتنا"></textarea>
-
-    <label class="inv-lbl">اللون</label>
-    <div class="inv-chips" id="invColor">
-      <button class="inv-chip on" type="button" data-c="teal">أخضر</button>
-      <button class="inv-chip" type="button" data-c="gold">ذهبي</button>
-      <button class="inv-chip" type="button" data-c="rose">وردي</button>
-    </div>
   </div>
 
   <div class="inv-card">
     <h3>شكل الدعوة</h3>
-    <div id="invPreview"></div>
+    <div class="inv-chips" id="invStyle">
+      <button class="inv-chip on" type="button" data-st="s1">كلاسيك</button>
+      <button class="inv-chip" type="button" data-st="s2">ملكي</button>
+      <button class="inv-chip" type="button" data-st="s3">وردي</button>
+      <button class="inv-chip" type="button" data-st="s4">زمردي</button>
+      <button class="inv-chip" type="button" data-st="s5">بسيط</button>
+      <button class="inv-chip" type="button" data-st="s6">ليلي</button>
+    </div>
+    <label class="inv-lbl">اللون</label>
+    <div class="inv-swatches" id="invColor">
+      <button class="inv-sw on" type="button" data-c="teal" style="background:linear-gradient(160deg,#0f766e,#134e4a)" aria-label="أخضر"></button>
+      <button class="inv-sw" type="button" data-c="gold" style="background:linear-gradient(160deg,#8a6a1f,#4a3510)" aria-label="ذهبي"></button>
+      <button class="inv-sw" type="button" data-c="rose" style="background:linear-gradient(160deg,#9d174d,#4c0519)" aria-label="وردي"></button>
+      <button class="inv-sw" type="button" data-c="navy" style="background:linear-gradient(160deg,#1e3a8a,#0b1f3a)" aria-label="كحلي"></button>
+    </div>
+    <div style="margin-top:14px" id="invPreview"></div>
     <button class="inv-btn" type="button" id="invPay">انشر الدعوة</button>
     <p class="inv-note" id="invPriceNote">الخدمة غير مجانية. التكلفة هتتحدد لما المحافظ تشغّل.</p>
     <p class="inv-msg" id="invMsgLine"></p>
@@ -2298,20 +2356,41 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
 
 <div class="inv-view hide" id="invView"></div>
 
+<div class="own-page hide" id="ownPage">
+  <div class="inv-top">
+    <h2>لوحة المالك</h2>
+    <button class="inv-x" type="button" onclick="ATIOwner.close()">✕</button>
+  </div>
+  <div class="inv-card">
+    <div id="ownBody"><p class="own-empty">بنجهّز القايمة…</p></div>
+  </div>
+</div>
 <script>
-/* ATI — دعوات إلكترونية: النموذج، الدفع، واللينك اللي هو الدعوة نفسها. */
+/* ATI v3 — دعوات إلكترونية: النشر من غير دفع، التخزين على السيرفر، ولوحة المالك. */
 var ATIInv = (function () {
-  var PRICE = null;   /* السعر لسه مش متحدد — التكلفة هتتحدد لما المحافظ تشتغل */
-  var state = { occ: "زفاف", color: "teal", link: "", token: "", busy: false, done: false };
-  var LS = "ati.invites.v1";
+  var state = { occ: "زفاف", style: "s1", color: "teal", busy: false, last: null };
+  var LS = "ati.invites.v3";      /* فهرس محلي بس: id + مفتاح الإدارة */
+  var KEY = "ati.invite.key";     /* مفتاح الجهاز اللي بيجمع دعوات صاحبه */
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function val(id) { var e = $(id); return e ? String(e.value || "").trim() : ""; }
-
-  function data() {
-    return { t: state.occ, n: val("invNames"), d: val("invDate"), h: val("invTime"), p: val("invPlace"), m: val("invMsg"), c: state.color };
+  function rnd(n) {
+    var abc = "abcdefghijkmnpqrstuvwxyz23456789", out = "";
+    var b = new Uint8Array(n);
+    (window.crypto || window.msCrypto).getRandomValues(b);
+    for (var i = 0; i < n; i++) out += abc[b[i] % abc.length];
+    return out;
   }
+  function ownerKey() {
+    var k = "";
+    try { k = localStorage.getItem(KEY) || ""; } catch (e) {}
+    if (!k) { k = rnd(24); try { localStorage.setItem(KEY, k); } catch (e) {} }
+    return k;
+  }
+  function mine() { try { return JSON.parse(localStorage.getItem(LS) || "[]"); } catch (e) { return []; } }
+  function saveMine(arr) { try { localStorage.setItem(LS, JSON.stringify(arr.slice(0, 100))); } catch (e) {} }
+
   function niceDate(d) {
     if (!d) return "";
     try {
@@ -2329,44 +2408,47 @@ var ATIInv = (function () {
     var h12 = hh % 12; if (h12 === 0) h12 = 12;
     return h12 + ":" + mm + " " + ap;
   }
+  var COLORS = {
+    teal: ["#0f766e", "#134e4a"], gold: ["#8a6a1f", "#4a3510"],
+    rose: ["#9d174d", "#4c0519"], navy: ["#1e3a8a", "#0b1f3a"]
+  };
+  var BLOOM = '<svg class="bloom" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#c2708a" stroke-width="1.6">'
+    + '<path d="M2 40c18 0 30-12 34-30M2 58c24 0 40-16 44-42M2 76c30 0 52-22 58-58"/></g></svg>';
+
   function cardHtml(d) {
+    var st = /^s[1-6]$/.test(d.s || "") ? d.s : "s1";
+    var c = COLORS[d.c] || COLORS.teal;
     var when = [niceDate(d.d), niceTime(d.h)].filter(Boolean).join(" — ");
-    return '<div class="inv-prev c-' + esc(d.c || "teal") + '">'
-      + '<div class="k">دعوة</div>'
+    var orn = st === "s3" ? '<span class="bloom tl">' + BLOOM + '</span><span class="bloom br">' + BLOOM + '</span>' : "";
+    return '<div class="icard ' + st + '" style="--ic1:' + c[0] + ';--ic2:' + c[1] + '">' + orn
+      + '<div class="kick">دعوة</div>'
       + '<div class="nm">' + esc(d.n || "الاسم هنا") + '</div>'
       + '<div class="occ">' + esc(d.t || "مناسبة") + '</div>'
-      + '<div class="ln"></div>'
+      + '<div class="rule"></div>'
       + (when ? '<div class="dt">' + esc(when) + '</div>' : '')
       + (d.p ? '<div class="pl">' + esc(d.p) + '</div>' : '')
       + (d.m ? '<div class="ms">' + esc(d.m) + '</div>' : '')
       + '<div class="ft">ATI TECHNOLOGIES</div>'
       + '</div>';
   }
-  function render() {
-    var d = data();
-    $("invPreview").innerHTML = cardHtml(d);
-    var ok = d.n && d.p;
-    $("invPay").disabled = !ok || state.busy || state.done;
-    $("invPay").textContent = state.done ? "تم الدفع ✓" : (state.busy ? "جاري الدفع…" : (PRICE ? ("ادفع " + PRICE + " Pi وانشر الدعوة") : "انشر الدعوة"));
-  }
 
-  function list() { try { return JSON.parse(localStorage.getItem(LS) || "[]"); } catch (e) { return []; } }
-  function save(arr) { try { localStorage.setItem(LS, JSON.stringify(arr)); } catch (e) {} }
-  function renderMine() {
-    var arr = list();
-    if (!arr.length) { $("invMine").innerHTML = '<p class="inv-msg">مفيش دعوات لسه.</p>'; return; }
-    $("invMine").innerHTML = arr.map(function (x, i) {
-      return '<div class="inv-item"><b>' + esc(x.n || x.t) + '</b>'
-        + '<span class="inv-tag' + (x.published ? '' : ' off') + '">' + (x.published ? "منشورة" : "موقوفة") + '</span>'
-        + '<button class="inv-mini" type="button" data-toggle="' + i + '">' + (x.published ? "إلغاء نشر" : "نشر") + '</button>'
-        + '<button class="inv-mini" type="button" data-open="' + i + '">فتح</button></div>';
-    }).join("");
+  function data() {
+    return { t: state.occ, n: val("invNames"), d: val("invDate"), h: val("invTime"), p: val("invPlace"), m: val("invMsg"), c: state.color, s: state.style };
   }
 
   function msg(text, cls) {
     var e = $("invMsgLine");
+    if (!e) return;
     e.className = "inv-msg" + (cls ? " " + cls : "");
     e.textContent = text || "";
+  }
+
+  function render() {
+    var d = data();
+    $("invPreview").innerHTML = cardHtml(d);
+    var ok = d.n && d.p;
+    $("invPay").disabled = !ok || state.busy;
+    $("invPay").textContent = state.busy ? "بننشر…" : "انشر الدعوة";
   }
 
   async function post(url, body) {
@@ -2376,63 +2458,35 @@ var ATIInv = (function () {
     return j;
   }
 
-  async function pay() {
-    if (PRICE == null) { msg($("invPriceNote").textContent); return; }
+  async function publish() {
     if (state.busy) return;
     var d = data();
     if (!d.n || !d.p) { msg("اكتب الأسماء والمكان الأول.", "err"); return; }
-    state.busy = true; render(); msg("بنجهّز الدفع…");
+    state.busy = true; render(); msg("بنعمل الدعوة…");
     try {
-      if (!(window.Pi && typeof window.Pi.createPayment === "function")) throw { error: "pi_unavailable" };
-      var sandbox = (typeof ATI_CONFIG !== "undefined") ? !!ATI_CONFIG.sandbox : true;
-      await Pi.init({ version: "2.0", sandbox: sandbox });
-      await Pi.authenticate(["username", "payments"], function (p) { console.log("incomplete", p); });
-      var paymentId = "";
-      await new Promise(function (resolve, reject) {
-        Pi.createPayment({
-          amount: PRICE,
-          memo: "ATI invitation",
-          metadata: { kind: "invite", occ: d.t }
-        }, {
-          onReadyForServerApproval: async function (pid) {
-            paymentId = pid;
-            try { await post("/api/pi/approve", { paymentId: pid }); msg("اتوافق على الدفعة…"); }
-            catch (e) { reject(e); }
-          },
-          onReadyForServerCompletion: async function (pid, txid) {
-            paymentId = pid;
-            try {
-              await post("/api/pi/complete", { paymentId: pid, txid: txid });
-              msg("الدفعة تمت، بنجهّز اللينك…");
-              var j = await post("/api/invite", { data: d, paymentId: pid });
-              var arr = list();
-              arr.unshift({ n: d.n, t: d.t, token: j.token, url: j.url, published: true, at: Date.now() });
-              save(arr);
-              state.token = j.token; state.link = j.url;
-              showLink(j.url);
-              renderMine();
-              resolve();
-            } catch (e) { reject(e); }
-          },
-          onCancel: function () { reject({ error: "cancelled" }); },
-          onError: function (e) { reject(e || { error: "payment_error" }); }
-        });
-      });
+      var j = await post("/api/invite", { action: "create", data: d, owner: ownerKey() });
+      var arr = mine();
+      arr.unshift({ id: j.id, mk: j.mk, n: d.n, t: d.t, at: Date.now(), url: j.url });
+      saveMine(arr);
+      state.last = j;
+      showLink(j.url, j.id, j.mk);
+      renderMine();
+      msg("الدعوة اتعملت. اللينك تحت هو الدعوة نفسها — ابعته لأي حد على واتساب أو تليجرام، واللي يفتحه يشوفها من غير حساب.", "ok");
     } catch (e) {
-      var code = (e && (e.error || e.message)) || "fail";
-      var text = code === "cancelled" ? "اتلغى الدفع." : (code === "pi_unavailable" ? "الدفع بالـ Pi شغال جوه Pi Browser بس." : "الدفع ما تمش. جرّب تاني.");
+      var code = (e && e.error) || "fail";
+      var text = code === "storage_not_configured" ? "التخزين مش متظبط على السيرفر. جرّب تاني بعد شوية."
+        : (code === "missing_names" || code === "missing_place") ? "الأسماء والمكان مطلوبين."
+        : "الدعوة ما اتعملتش. جرّب تاني.";
       msg(text, "err");
     } finally {
       state.busy = false; render();
     }
   }
 
-  function showLink(url) {
-    state.done = true; render();
-    msg("الدعوة جاهزة. اللينك ده هو الدعوة نفسها — ابعته لأي حد.", "ok");
+  function showLink(url, id, mk) {
     $("invResult").innerHTML = '<input class="inv-link" id="invLinkBox" readonly value="' + esc(url) + '">'
       + '<div class="inv-row2"><button class="inv-btn inv-btn-line" type="button" onclick="ATIInv.copy()">انسخ اللينك</button>'
-      + '<button class="inv-btn" type="button" onclick="ATIInv.preview()">اعرض الدعوة</button></div>';
+      + '<button class="inv-btn" type="button" onclick="ATIInv.preview(\'' + esc(id) + '\')">اعرض الدعوة</button></div>';
   }
 
   function copy() {
@@ -2442,82 +2496,176 @@ var ATIInv = (function () {
     if (navigator.clipboard) navigator.clipboard.writeText(b.value).catch(function () {});
   }
 
-  function preview() { if (state.link) location.hash = "i=" + state.token; }
+  function preview(id) { if (id) location.hash = "i/" + id; }
 
-  /* زرار الرجوع بتاع الموبايل: بنحط حالة في الهيستوري بنفس العنوان وقت الفتح،
-     فالرجوع بيقفل الشاشة وبس ومش بيخرج من الموقع. */
-  var invPushed = false;
-  function close() {
-    var o = $("invOverlay");
-    if (!o || o.classList.contains("hide")) return;
-    o.classList.add("hide");
-    if (invPushed) { invPushed = false; try { history.back(); } catch (e) {} }
-  }
-
-  function open() {
-    var o = $("invOverlay");
-    o.classList.remove("hide");
-    if (!invPushed) {
-      try { history.pushState({ atiInvite: 1 }, "", location.href); invPushed = true; } catch (e) { invPushed = false; }
-    }
-    render(); renderMine();
-  }
-
-  window.addEventListener("popstate", function () {
-    var o = document.getElementById("invOverlay");
-    if (o && !o.classList.contains("hide")) { o.classList.add("hide"); invPushed = false; }
-  });
-
-  /* عرض الدعوة من اللينك */
-  async function viewToken(token) {
-    var box = $("invView");
-    /* الدعوة بتتفتح لأي حد من غير تسجيل دخول، فبنشيل شاشة الدخول والصفحة الرئيسية من ورا */
-    var g = document.getElementById("gate"); if (g) g.classList.add("hide");
-    var sh = document.getElementById("shell"); if (sh) sh.classList.add("hide");
-    box.classList.remove("hide");
-    box.innerHTML = '<div class="inv-prev c-teal"><div class="k">دعوة</div><div class="nm">…</div></div>';
-    try {
-      var r = await fetch("/api/invite?d=" + encodeURIComponent(token));
-      var j = await r.json();
-      if (!r.ok || j.ok === false) throw j;
-      box.innerHTML = cardHtml(j.data);
-      document.title = (j.data.n || "دعوة") + " — ATI";
-    } catch (e) {
-      box.innerHTML = '<div><div class="inv-prev c-teal"><div class="k">دعوة</div><div class="nm">اللينك مش صحيح</div><div class="ms">مقدرناش نفتح الدعوة دي.</div></div><div class="bad">اللينك ناقص أو مش متوقّع من ATI.</div></div>';
-    }
+  function renderMine() {
+    var arr = mine();
+    var box = $("invMine");
+    if (!box) return;
+    var own = (String((typeof state !== "undefined" && state.user) || "").toLowerCase() === "saaid1984")
+      ? '<button class="inv-mini" type="button" style="margin-top:10px" onclick="location.hash=\'owner\'">لوحة المالك</button>' : '';
+    if (!arr.length) { box.innerHTML = '<p class="inv-msg">مفيش دعوات لسه. اعمل واحدة فوق وبتتحفظ هنا وفي السيرفر.</p>' + own; return; }
+    box.innerHTML = arr.map(function (x, i) {
+      return '<div class="inv-item"><b>' + esc(x.n || x.t) + '</b>'
+        + '<span class="inv-tag">منشورة</span>'
+        + '<button class="inv-mini" type="button" data-open="' + i + '">فتح</button></div>';
+    }).join("") + own;
   }
 
   function boot() {
-    var h = String(location.hash || "");
-    if (h.indexOf("#i=") === 0) { viewToken(h.slice(3)); return; }
     document.addEventListener("click", function (e) {
       var t = e.target.closest ? e.target.closest("[data-occ]") : null;
       if (t) { state.occ = t.getAttribute("data-occ"); Array.prototype.forEach.call(document.querySelectorAll("[data-occ]"), function (b) { b.classList.toggle("on", b === t); }); render(); return; }
+      var s = e.target.closest ? e.target.closest("[data-st]") : null;
+      if (s) { state.style = s.getAttribute("data-st"); Array.prototype.forEach.call(document.querySelectorAll("[data-st]"), function (b) { b.classList.toggle("on", b === s); }); render(); return; }
       var c = e.target.closest ? e.target.closest("[data-c]") : null;
       if (c) { state.color = c.getAttribute("data-c"); Array.prototype.forEach.call(document.querySelectorAll("[data-c]"), function (b) { b.classList.toggle("on", b === c); }); render(); return; }
-      var tg = e.target.closest ? e.target.closest("[data-toggle]") : null;
-      if (tg) {
-        var arr = list(), i = Number(tg.getAttribute("data-toggle"));
-        if (arr[i]) { arr[i].published = !arr[i].published; save(arr); renderMine(); }
-        return;
-      }
       var op = e.target.closest ? e.target.closest("[data-open]") : null;
-      if (op) { var a2 = list(), k = Number(op.getAttribute("data-open")); if (a2[k]) { close(); location.hash = "i=" + a2[k].token; } }
+      if (op) { var a2 = mine(), k = Number(op.getAttribute("data-open")); if (a2[k]) location.hash = "i/" + a2[k].id; return; }
     });
     ["invNames", "invDate", "invTime", "invPlace", "invMsg"].forEach(function (id) {
-      var e = $(id); if (e) e.addEventListener("input", function () { state.done = false; render(); });
+      var e = $(id); if (e) e.addEventListener("input", render);
     });
-    $("invPay").addEventListener("click", pay);
+    $("invPay").addEventListener("click", publish);
     render(); renderMine();
   }
+
+  function open() { location.hash = "invite"; }
+  function close() {
+    if (location.hash === "#invite") { try { history.back(); } catch (e) { location.hash = ""; } }
+    else location.hash = "";
+  }
+  function show() { $("invOverlay").classList.remove("hide"); render(); renderMine(); }
+  function hide() { $("invOverlay").classList.add("hide"); }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 
-  return { open: open, close: close, copy: copy, preview: preview, render: render };
+  return { open: open, close: close, copy: copy, preview: preview, render: render, show: show, hide: hide, cardHtml: cardHtml, ownerKey: ownerKey };
 })();
 function openInvite() { ATIInv.open(); }
 </script>
+<script>
+/* ATI v3 — عرض الدعوة من اللينك، ولوحة المالك، وتوجيه الصفحات. */
+var ATIGuest = (function () {
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function show() {
+    var g = document.getElementById("gate"); if (g) g.classList.add("hide");
+    var sh = document.getElementById("shell"); if (sh) sh.classList.add("hide");
+    var ts = document.getElementById("toolScreen"); if (ts) ts.classList.remove("open");
+    document.getElementById("invView").classList.remove("hide");
+  }
+  function hide() {
+    var v = $("invView"); if (v) { v.classList.add("hide"); v.innerHTML = ""; }
+  }
+  async function load(id) {
+    show();
+    var box = $("invView");
+    box.innerHTML = '<div class="icard s1"><div class="kick">دعوة</div><div class="nm">…</div></div>';
+    try {
+      var r = await fetch("/api/invite?d=" + encodeURIComponent(id), { cache: "no-store" });
+      var j = await r.json();
+      if (!r.ok || j.ok === false) throw j;
+      box.innerHTML = ATIInv.cardHtml(j.inv.data)
+        + '<div class="vdone">الدعوة من ATI Technologies. مفيش حساب ولا تسجيل دخول — اللينك نفسه هو الدعوة.</div>';
+      document.title = (j.inv.data.n || "دعوة") + " — ATI";
+    } catch (e) {
+      var gone = e && e.error === "unpublished";
+      box.innerHTML = '<div class="icard s5"><div class="kick">دعوة</div><div class="nm">' + (gone ? "الدعوة متوقفة" : "اللينك مش صحيح") + '</div>'
+        + '<div class="ms">' + (gone ? "صاحب الدعوة وقف نشرها." : "مقدرناش نفتح الدعوة دي.") + '</div></div>'
+        + '<div class="bad">اتأكد من اللينك إنه كامل، أو اطلبه من صاحب الدعوة تاني.</div>';
+    }
+  }
+  return { load: load, hide: hide };
+})();
+
+var ATIOwner = (function () {
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function show() {
+    var g = document.getElementById("gate"); if (g) g.classList.add("hide");
+    var sh = document.getElementById("shell"); if (sh) sh.classList.add("hide");
+    var ts = document.getElementById("toolScreen"); if (ts) ts.classList.remove("open");
+    document.getElementById("ownPage").classList.remove("hide");
+  }
+  function hide() { document.getElementById("ownPage").classList.add("hide"); }
+  function note(html) { $("ownBody").innerHTML = html; }
+
+  async function piToken() {
+    try {
+      var t = sessionStorage.getItem("ati.pitoken") || "";
+      if (t) return t;
+      if (!(window.Pi && typeof window.Pi.authenticate === "function")) return "";
+      var SANDBOX = (typeof ATI_CONFIG !== "undefined") && !!ATI_CONFIG.sandbox;
+      await Pi.init({ version: "2.0", sandbox: SANDBOX });
+      var a = await Pi.authenticate(["username"], function () {});
+      if (a && a.accessToken) { try { sessionStorage.setItem("ati.pitoken", a.accessToken); } catch (e) {} return a.accessToken; }
+      return "";
+    } catch (e) { return ""; }
+  }
+
+  async function load() {
+    show();
+    note('<p class="own-empty">بنجهّز القايمة…</p>');
+    var t = await piToken();
+    if (!t) {
+      note('<p class="own-empty">الصفحة دي لصاحب التطبيق. لازم تتفتح من جوه Pi Browser بحساب saaid1984، وبعدها هتطلب تسجيل دخول Pi.</p>');
+      return;
+    }
+    try {
+      var r = await fetch("/api/invite?admin=1", { headers: { Authorization: "Bearer " + t }, cache: "no-store" });
+      var j = await r.json();
+      if (r.status === 401) { try { sessionStorage.removeItem("ati.pitoken"); } catch (e) {} note('<p class="own-empty">تسجيل الدخول بالـ Pi مش مكتمل. اقفل الصفحة وافتحها تاني.</p>'); return; }
+      if (r.status === 403) { note('<p class="own-empty">الحساب اللي داخل مش saaid1984، فالصفحة دي مش ليه.</p>'); return; }
+      if (!r.ok || j.ok === false) throw j;
+      render(j.list || []);
+    } catch (e) {
+      note('<p class="own-empty">مقدرناش نجيب القايمة دلوقتي. جرّب تاني.</p>');
+    }
+  }
+
+  function render(list) {
+    if (!list.length) { note('<p class="own-empty">مفيش دعوات متعملة لسه.</p>'); return; }
+    var html = '<div class="own-empty" style="padding:0 0 10px">' + list.length + ' دعوة</div>';
+    html += list.map(function (x) {
+      var when = x.d ? x.d : "من غير تاريخ";
+      return '<div class="own-row"><div class="who"><b>' + esc(x.n || "—") + '</b>'
+        + '<small>' + esc(x.t || "مناسبة") + ' · ' + esc(when) + ' · ' + (x.paid ? "مدفوعة" : "مجاني — الدفع لسه مش متشغّل") + '</small></div>'
+        + '<button class="inv-mini" type="button" onclick="location.hash=\'i/' + esc(x.id) + '\'">فتح</button></div>';
+    }).join("");
+    note(html);
+  }
+  function open() { location.hash = "owner"; }
+  function close() { if (location.hash === "#owner") { try { history.back(); } catch (e) { location.hash = ""; } } else location.hash = ""; }
+  return { open: open, close: close, load: load, hide: hide };
+})();
+
+/* ===== التوجيه: #invite و #i/<id> و #owner ===== */
+var ATIRouter = (function () {
+  function parts() {
+    var h = String(location.hash || "").replace(/^#\/?/, "");
+    return h ? h.split("/") : [];
+  }
+  function owns(k) { return k === "invite" || k === "i" || k === "owner"; }
+  function show() {
+    var p = parts(), k = p[0] || "";
+    var overlay = document.getElementById("invOverlay");
+    if (k === "invite") {
+      ATIGuest.hide(); ATIOwner.hide();
+      var ts = document.getElementById("toolScreen"); if (ts) ts.classList.remove("open");
+      ATIInv.show(); return;
+    }
+    ATIInv.hide();
+    if (k === "i") { ATIOwner.hide(); if (p[1]) { ATIGuest.load(p[1]); return; } }
+    if (k === "owner") { ATIGuest.hide(); ATIOwner.load(); return; }
+    ATIGuest.hide(); ATIOwner.hide();
+  }
+  return { owns: owns, show: show, parts: parts };
+})();
+window.addEventListener("hashchange", function () { try { renderRoute(); } catch (e) {} });
+</script>
+
 
 
 <!-- ===== استلم باي تست (تيست نت بس) ===== -->
