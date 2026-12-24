@@ -2360,7 +2360,26 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
 
     <div class="inv-grid2">
       <div>
-        <label class="inv-lbl" for="invDate">التاريخ</label>
+        <label class="inv-lbl">طريقة التوزيع</label>
+    <div class="inv-chips" id="invMode">
+      <button class="inv-chip on" type="button" data-md="all">الكل مع بعض</button>
+      <button class="inv-chip" type="button" data-md="split">قسّم على جانبين</button>
+    </div>
+    <div id="invSplitBox" class="hide">
+      <div class="inv-grid2">
+        <div>
+          <label class="inv-lbl" for="invCapG">عدد جانب العريس</label>
+          <input class="field" id="invCapG" type="number" min="0" max="50" inputmode="numeric" placeholder="70">
+        </div>
+        <div>
+          <label class="inv-lbl" for="invCapB">عدد جانب العروسة</label>
+          <input class="field" id="invCapB" type="number" min="0" max="50" inputmode="numeric" placeholder="130">
+        </div>
+      </div>
+      <p class="inv-note" style="text-align:start;margin-top:6px">لينك لكل جانب، وكل لينك بيتقفل على عدده. مفيش لينك عام في الحالة دي.</p>
+    </div>
+
+    <label class="inv-lbl" for="invDate">التاريخ</label>
         <input class="field" id="invDate" type="date">
       </div>
       <div>
@@ -2445,7 +2464,7 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
 <script>
 /* ATI v3 — دعوات إلكترونية: النشر من غير دفع، التخزين على السيرفر، وقايمة المدعوين. */
 var ATIInv = (function () {
-  var state = { occ: "زفاف", style: "s1", color: "teal", busy: false, cur: null };
+  var state = { occ: "زفاف", style: "s1", color: "teal", mode: "all", busy: false, cur: null };
   var LS = "ati.invites.v3";      /* فهرس محلي بس: id + مفتاح الإدارة */
   var KEY = "ati.invite.key";     /* مفتاح الجهاز اللي بيجمع دعوات صاحبه */
 
@@ -2546,7 +2565,11 @@ var ATIInv = (function () {
     if (!d.n || !d.p) { msg("اكتب الأسماء والمكان الأول.", "err"); return; }
     state.busy = true; render(); msg("بنعمل الدعوة…");
     try {
-      var j = await post("/api/invite", { action: "create", data: d, owner: ownerKey() });
+      var mode = state.mode === "split" ? "split" : "all";
+      var capG = Math.max(0, Number(val("invCapG")) || 0);
+      var capB = Math.max(0, Number(val("invCapB")) || 0);
+      if (mode === "split" && (capG + capB) < 1) { msg("اكتب عدد كل جانب الأول.", "err"); state.busy = false; render(); return; }
+      var j = await post("/api/invite", { action: "create", data: d, owner: ownerKey(), mode: mode, capG: capG, capB: capB });
       var arr = mine();
       arr.unshift({ id: j.id, mk: j.mk, n: d.n, t: d.t, at: Date.now(), links: j.links });
       saveMine(arr);
@@ -2572,10 +2595,12 @@ var ATIInv = (function () {
   }
 
   function showLinks(L) {
-    $("invResult").innerHTML = linkRow("لينك الدعوة (ابعته للكل)", L.all, 0)
-      + linkRow("لينك جانب العريس", L.g, 1)
-      + linkRow("لينك جانب العروسة", L.b, 2)
-      + '<p class="inv-note" style="text-align:start">اللينك الأول للكل: ابعته لأي حد والعدد كله بيتجمع مع بعض. لينك العريس ولينك العروسة مش لازم تبعتهم — استخدمهم بس لو عايز تعرف كل جانب لوحده، والعدد بيتقسم بينهم.</p>'
+    var head = L.all
+      ? linkRow("لينك الدعوة — ابعته للكل", L.all, 0)
+        + '<p class="inv-note" style="text-align:start">لينك واحد للكل. أي حد يفتحه يرد، والعدد كله بيتجمع مع بعض في اللوحة.</p>'
+      : linkRow("لينك جانب العريس", L.g, 1) + linkRow("لينك جانب العروسة", L.b, 2)
+        + '<p class="inv-note" style="text-align:start">لينك لكل جانب، وكل لينك بيتقفل على عدده. مفيش لينك عام. اللوحة بتوريك كل جانب لوحده والمجموع.</p>';
+    $("invResult").innerHTML = head
       + '<div class="inv-row2"><button class="inv-btn inv-btn-line" type="button" onclick="ATIInv.preview()">اعرض الدعوة</button>'
       + '<button class="inv-btn" type="button" onclick="ATIInv.dash()">لوحة الدعوة</button></div>';
   }
@@ -2643,6 +2668,13 @@ var ATIInv = (function () {
         } Array.prototype.forEach.call(document.querySelectorAll("[data-st]"), function (b) { b.classList.toggle("on", b === s); }); render(); return; }
       var c = e.target.closest ? e.target.closest("[data-c]") : null;
       if (c) { state.color = c.getAttribute("data-c"); Array.prototype.forEach.call(document.querySelectorAll("[data-c]"), function (b) { b.classList.toggle("on", b === c); }); render(); return; }
+      var md = e.target.closest ? e.target.closest("[data-md]") : null;
+      if (md) {
+        state.mode = md.getAttribute("data-md");
+        Array.prototype.forEach.call(document.querySelectorAll("[data-md]"), function (b) { b.classList.toggle("on", b === md); });
+        var sb = $("invSplitBox"); if (sb) sb.classList.toggle("hide", state.mode !== "split");
+        render(); return;
+      }
       var ph = e.target.closest ? e.target.closest("[data-ph]") : null;
       if (ph) {
         var box = $("invMsg"); if (box) box.value = ph.getAttribute("data-ph");
@@ -2813,10 +2845,8 @@ var ATIDash = (function () {
       + '<div class="stat"><b>' + (c.opens || 0) + '</b><span>فتحوا الدعوة</span></div>'
       + '<div class="stat"><b>' + (c.total || 0) + '/' + cap + '</b><span>في الحد المجاني</span></div>'
       + '</div>'
-      + '<div class="inv-row2"><button class="inv-btn inv-btn-line" type="button" onclick="ATIDash.csv()">CSV الكل</button>'
-      + '<button class="inv-btn inv-btn-line" type="button" onclick="ATIDash.csv(\'g\')">CSV العريس</button>'
-      + '<button class="inv-btn inv-btn-line" type="button" onclick="ATIDash.csv(\'b\')">CSV العروسة</button></div>'
-      + '<div class="inv-row2"><button class="inv-btn" type="button" onclick="ATIDash.reload()">حدّث الأرقام</button></div></div>';
+      + '<div class="inv-row2"><button class="inv-btn inv-btn-line" type="button" onclick="ATIDash.csv()">نزّل CSV للإكسل</button>'
+      + '<button class="inv-btn" type="button" onclick="ATIDash.reload()">حدّث الأرقام</button></div></div>';
 
     html += '<div class="inv-card"><h3>المدعوين</h3>';
     if (!g.length) html += '<p class="own-empty">مفيش أسماء لسه. الضيوف بيسجلوا نفسهم لما يفتحوا اللينك، أو ضيف قايمة متوقعة من الاستوديو.</p>';
@@ -2865,12 +2895,18 @@ var ATIDash = (function () {
         x.rsvp === 1 ? x.pax : "", x.upd ? new Date(x.upd).toISOString().slice(0, 16).replace("T", " ") : ""
       ]);
     });
-    var c = { persons: 0, no: 0, wait: 0 };
-    src.forEach(function (x) { if (x.rsvp === 1) c.persons += (x.pax || 1); else if (x.rsvp === -1) c.no++; else c.wait++; });
+    function sum(list) {
+      var o = { persons: 0, no: 0, wait: 0 };
+      list.forEach(function (x) { if (x.rsvp === 1) o.persons += (x.pax || 1); else if (x.rsvp === -1) o.no++; else o.wait++; });
+      return o;
+    }
+    var cAll = sum(src);
+    var cG = sum(src.filter(function (x) { return (x.side || "") === "g"; }));
+    var cB = sum(src.filter(function (x) { return (x.side || "") === "b"; }));
     rows.push([]);
-    rows.push(["إجمالي الأفراد الحاضرين", c.persons || 0]);
-    rows.push(["اعتذروا", c.no || 0]);
-    rows.push(["لسه مردوش", c.wait || 0]);
+    rows.push(["جانب العريس — أفراد", cG.persons, "اعتذروا", cG.no, "مردوش", cG.wait]);
+    rows.push(["جانب العروسة — أفراد", cB.persons, "اعتذروا", cB.no, "مردوش", cB.wait]);
+    rows.push(["الإجمالي — أفراد", cAll.persons, "اعتذروا", cAll.no, "مردوش", cAll.wait]);
     var out = rows.map(function (r) { return r.map(function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }).join(","); }).join("\r\n");
     var blob = new Blob(["\ufeff" + out], { type: "text/csv;charset=utf-8" });
     var a = document.createElement("a");
