@@ -1847,6 +1847,10 @@ function renderRoute(){
   Object.values(SCREENS).forEach(c=>document.getElementById(c[0]).classList.add('hide'));
   document.getElementById('scr-company').classList.add('hide');
   document.getElementById('toolScreen').classList.remove('open');
+  try{ if(window.ATIGuest) ATIGuest.hide(); }catch(e){}
+  try{ if(window.ATIDash) ATIDash.hide(); }catch(e){}
+  try{ if(window.ATIOwner) ATIOwner.hide(); }catch(e){}
+  try{ if(window.ATIInv) ATIInv.hide(); }catch(e){}
 }
 window.addEventListener('hashchange',renderRoute);
 
