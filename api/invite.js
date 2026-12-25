@@ -1,7 +1,9 @@
 /* ATI v3 — الدعوات: التخزين على Vercel Blob (متجر خاص) من غير أي قاعدة بيانات.
 
-   كل دعوة ليها مجلد: v3/<id>/m.json فيه بياناتها، و v3/<id>/g/<gid>.json لكل مدعو.
-   وملف فهرس صغير: v3/_all/<id>.json عشان صفحة المالك تسرد كل الدعوات من غير ما تفتح كل ملف.
+   كل دعوة ليها مجلد: v3/<net>/<id>/m.json فيه بياناتها، و v3/<net>/<id>/g/<gid>.json لكل مدعو.
+   وملف فهرس صغير: v3/<net>/_all/<id>.json عشان صفحة المالك تسرد كل الدعوات من غير ما تفتح كل ملف.
+   <net> = main أو test: الشبكة بتتحدد من إعداد المشروع نفسه، فبيانات المين نت والتيست
+   ما بيتلاقوش حتى لو الاتنين على نفس متجر الـ Blob.
 
    POST {action:"create", data, owner}                     -> {ok,id,mk,links:{all,g,b},cap}
    POST {action:"guests", id, mk, list:[{n,ph}]}           -> {ok,added,count}
@@ -33,6 +35,24 @@ function freeCap() {
   const n = Number(String(process.env.FREE_CAP || "50").trim());
   return isFinite(n) && n > 0 ? Math.floor(n) : 50;
 }
+
+/* ---------- الشبكة: main ولا test ----------
+   الأولوية: ATI_NETWORK (main|test) لو متسجل في المشروع، وبعده اسم مشروع Vercel
+   نفسه (التيست فيه testnet)، وبعده PI_NETWORK، ولو مفيش أي حاجة بنفترض test
+   عشان أي بيئة مجهولة ما تكتبش في بيانات المين نت. */
+function netTag() {
+  const explicit = String(process.env.ATI_NETWORK || "").trim().toLowerCase();
+  if (explicit === "main" || explicit === "mainnet" || explicit === "production") return "main";
+  if (explicit === "test" || explicit === "testnet" || explicit === "sandbox") return "test";
+  const hosts = [process.env.VERCEL_PROJECT_PRODUCTION_URL, process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]
+    .map(function (v) { return String(v || "").toLowerCase(); }).join(" ");
+  if (hosts.trim()) return /testnet|-test\.|test-/.test(hosts) ? "test" : "main";
+  const pn = String(process.env.PI_NETWORK || "").trim().toLowerCase();
+  if (pn === "mainnet" || pn === "main" || pn === "production") return "main";
+  return "test";
+}
+const NET = netTag();
+const ROOT = "v3/" + NET + "/";
 
 function sha(s) { return crypto.createHash("sha256").update(String(s)).digest("hex"); }
 function rid(n) {
@@ -131,7 +151,7 @@ async function piMe(bearer) {
 }
 
 async function loadGuests(id) {
-  const paths = await blobList("v3/" + id + "/g/");
+  const paths = await blobList(ROOT + id + "/g/");
   const list = paths.filter(function (p) { return /\/[a-z0-9]+\.json$/.test(p); }).slice(0, MAX_GUESTS);
   const out = [];
   for (let i = 0; i < list.length; i += 25) {
@@ -157,12 +177,12 @@ function counts(guests, opens) {
 }
 
 async function countOpens(id) {
-  const paths = await blobList("v3/" + id + "/o/");
+  const paths = await blobList(ROOT + id + "/o/");
   return paths.filter(function (p) { return /\/[a-z0-9]+\.json$/.test(p); }).length;
 }
 
 async function listAll() {
-  const paths = await blobList("v3/_all/");
+  const paths = await blobList(ROOT + "_all/");
   const ids = paths.filter(function (p) { return /\/[a-z0-9]+\.json$/.test(p); }).slice(0, 500);
   const rows = [];
   for (let i = 0; i < ids.length; i += 20) {
@@ -185,7 +205,7 @@ module.exports = async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
   if (req.method === "OPTIONS") return U.send(res, 204, {});
 
-  if (!configured()) return U.send(res, 500, { ok: false, error: "storage_not_configured", build: BUILD });
+  if (!configured()) return U.send(res, 500, { ok: false, error: "storage_not_configured", build: BUILD, net: NET });
 
   try {
     if (req.method === "GET") {
@@ -198,7 +218,8 @@ module.exports = async function handler(req, res) {
         return U.send(res, 200, {
           ok: true, build: BUILD, step: me.step, status: me.status,
           username: me.username || "", expected: ownerUser(), detail: me.detail || "",
-          token_len: bearer.length, owner: !!(me.ok && String(me.username || "").toLowerCase() === ownerUser())
+          token_len: bearer.length, owner: !!(me.ok && String(me.username || "").toLowerCase() === ownerUser()),
+          net: NET
         });
       }
 
@@ -219,7 +240,7 @@ module.exports = async function handler(req, res) {
           try { c = counts(await loadGuests(r.id), 0); } catch (e) { c = null; }
           withCounts.push(Object.assign({}, r, { counts: c }));
         }
-        return U.send(res, 200, { ok: true, build: BUILD, list: withCounts });
+        return U.send(res, 200, { ok: true, build: BUILD, net: NET, list: withCounts });
       }
 
       if (q.mine) {
@@ -252,7 +273,7 @@ module.exports = async function handler(req, res) {
       const id = U.str(q.manage || q.d || q.id, 40);
       if (!id) return U.send(res, 400, { ok: false, error: "missing_id", build: BUILD });
       if (!/^[a-z0-9]{4,40}$/.test(id)) return U.send(res, 400, { ok: false, error: "bad_id", build: BUILD });
-      const meta = await blobGet("v3/" + id + "/m.json");
+      const meta = await blobGet(ROOT + id + "/m.json");
       if (!meta) return U.send(res, 404, { ok: false, error: "not_found", build: BUILD });
 
       if (q.manage) {
@@ -318,8 +339,8 @@ module.exports = async function handler(req, res) {
         mode: mode, capG: mode === "split" ? capG : 0, capB: mode === "split" ? capB : 0,
         want: mode === "split" ? (capG + capB) : (U.str(body.want, 6) || "")
       };
-      await blobPut("v3/" + id + "/m.json", JSON.stringify(meta));
-      await blobPut("v3/_all/" + id + ".json", JSON.stringify({
+      await blobPut(ROOT + id + "/m.json", JSON.stringify(meta));
+      await blobPut(ROOT + "_all/" + id + ".json", JSON.stringify({
         id: id, n: data.n, t: data.t, d: data.d, o: meta.o, at: meta.at, paid: null,
         by: meta.by, price: null, state: "new", mode: mode
       }));
@@ -341,24 +362,24 @@ module.exports = async function handler(req, res) {
       if (String(me.username || "").toLowerCase() !== ownerUser()) return U.send(res, 403, { ok: false, error: "not_owner", step: "username_mismatch", username: me.username, expected: ownerUser(), build: BUILD });
       const aid = U.str(body.id, 40);
       if (!/^[a-z0-9]{4,40}$/.test(aid)) return U.send(res, 400, { ok: false, error: "bad_id", build: BUILD });
-      const m = await blobGet("v3/" + aid + "/m.json");
+      const m = await blobGet(ROOT + aid + "/m.json");
       if (!m) return U.send(res, 404, { ok: false, error: "not_found", build: BUILD });
       if (body.price !== undefined) m.price = U.str(body.price, 20) || null;
       if (body.state) m.state = U.str(body.state, 16);
-      await blobPut("v3/" + aid + "/m.json", JSON.stringify(m));
-      const ix = await blobGet("v3/_all/" + aid + ".json");
-      if (ix) { ix.price = m.price; ix.state = m.state; await blobPut("v3/_all/" + aid + ".json", JSON.stringify(ix)); }
+      await blobPut(ROOT + aid + "/m.json", JSON.stringify(m));
+      const ix = await blobGet(ROOT + "_all/" + aid + ".json");
+      if (ix) { ix.price = m.price; ix.state = m.state; await blobPut(ROOT + "_all/" + aid + ".json", JSON.stringify(ix)); }
       return U.send(res, 200, { ok: true, build: BUILD, id: aid, price: m.price, state: m.state });
     }
 
     const id = U.str(body.id, 40);
     if (!/^[a-z0-9]{4,40}$/.test(id)) return U.send(res, 400, { ok: false, error: "bad_id", build: BUILD });
-    const meta = await blobGet("v3/" + id + "/m.json");
+    const meta = await blobGet(ROOT + id + "/m.json");
     if (!meta) return U.send(res, 404, { ok: false, error: "not_found", build: BUILD });
 
     if (action === "open") {
       const side = (body.side === "g" || body.side === "b") ? body.side : "";
-      await blobPut("v3/" + id + "/o/" + rid(10) + ".json", JSON.stringify({ side: side, at: Date.now() }));
+      await blobPut(ROOT + id + "/o/" + rid(10) + ".json", JSON.stringify({ side: side, at: Date.now() }));
       return U.send(res, 200, { ok: true, build: BUILD });
     }
 
@@ -368,7 +389,7 @@ module.exports = async function handler(req, res) {
     if (action === "set") {
       if (!keyOk) return U.send(res, 403, { ok: false, error: "bad_key", build: BUILD });
       meta.pub = body.published ? 1 : 0;
-      await blobPut("v3/" + id + "/m.json", JSON.stringify(meta));
+      await blobPut(ROOT + id + "/m.json", JSON.stringify(meta));
       return U.send(res, 200, { ok: true, build: BUILD, id: id, published: !!meta.pub });
     }
 
@@ -389,7 +410,7 @@ module.exports = async function handler(req, res) {
           gid: gid, n: n, ph: U.str(list[i] && list[i].ph, 24), side: (list[i] && list[i].side) === "b" ? "b" : (list[i] && list[i].side === "g" ? "g" : ""),
           rsvp: 0, pax: 1, at: Date.now(), upd: Date.now()
         };
-        await blobPut("v3/" + id + "/g/" + gid + ".json", JSON.stringify(rec));
+        await blobPut(ROOT + id + "/g/" + gid + ".json", JSON.stringify(rec));
         have[gid] = true; added++; count++;
       }
       return U.send(res, 200, { ok: true, build: BUILD, added: added, count: count, cap: freeCap() });
@@ -402,7 +423,7 @@ module.exports = async function handler(req, res) {
       const coming = body.coming === false || body.coming === 0 || body.coming === "0" ? -1 : 1;
       const pax = Math.max(1, Math.min(20, Number(body.pax) || 1));
       const gid = guestId(id, name);
-      const prev = await blobGet("v3/" + id + "/g/" + gid + ".json");
+      const prev = await blobGet(ROOT + id + "/g/" + gid + ".json");
       if (!prev && meta.mode === "split" && coming === 1 && side) {
         const all0 = await loadGuests(id);
         let used = 0;
@@ -428,7 +449,7 @@ module.exports = async function handler(req, res) {
         meal: U.str(body.meal, 20) || (prev && prev.meal) || "",
         at: (prev && prev.at) || Date.now(), upd: Date.now()
       };
-      await blobPut("v3/" + id + "/g/" + gid + ".json", JSON.stringify(rec));
+      await blobPut(ROOT + id + "/g/" + gid + ".json", JSON.stringify(rec));
       const all = await loadGuests(id);
       return U.send(res, 200, { ok: true, build: BUILD, guest: { gid: gid, n: rec.n, rsvp: rec.rsvp, pax: rec.pax }, counts: counts(all, 0), cap: freeCap(), left: Math.max(0, freeCap() - all.length) });
     }
