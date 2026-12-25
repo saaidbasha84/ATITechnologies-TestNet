@@ -250,7 +250,7 @@ module.exports = async function handler(req, res) {
         const guests = await loadGuests(id);
         return U.send(res, 200, {
           ok: true, build: BUILD, cap: freeCap(),
-          inv: { id: meta.id, data: meta.data, at: meta.at, pub: meta.pub, mode: meta.mode || "all", capG: meta.capG || 0, capB: meta.capB || 0, want: meta.want || "" },
+          inv: { id: meta.id, data: meta.data, at: meta.at, pub: meta.pub, mode: meta.mode || "all", capG: meta.capG || 0, capB: meta.capB || 0, want: meta.want || "", price: meta.price || "", state: meta.state || "" },
           guests: guests.map(function (g) { return { gid: g.gid, n: g.n, ph: g.ph || "", side: g.side || "", rsvp: g.rsvp, pax: g.pax || 1, meal: g.meal || "", at: g.at, upd: g.upd || g.at }; }),
           counts: counts(guests, await countOpens(id))
         });
