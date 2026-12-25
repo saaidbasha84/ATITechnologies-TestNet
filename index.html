@@ -2739,9 +2739,12 @@ var ATIInv = (function () {
     if (light) names = names.replace(/\s+و\s+/, ' <span class="amp">و</span> ');
     var orn = st === "s3" ? '<span class="bloom tl">' + BLOOM + '</span><span class="bloom br">' + BLOOM + '</span>'
       : (st === "s9" ? '<span class="bloom2 tl">' + FLOWER('#c69a5e') + '</span><span class="bloom2 br">' + FLOWER('#c69a5e') + '</span>'
-      : (st === "s10" || st === "s14" ? '<span class="orn-c tl">' + sprig(st === "s10" ? "#b9a06a" : "#8fa585") + '</span><span class="orn-c br">' + sprig(st === "s10" ? "#b9a06a" : "#8fa585") + '</span>'
-      : (st === "s13" ? '<span class="orn-c tl">' + sprig("#93aec6") + '</span><span class="orn-c br">' + sprig("#93aec6") + '</span>'
-      : (st === "s15" ? '<span class="bloom2 tl">' + FLOWER('#e0a9a9') + '</span><span class="bloom2 br">' + FLOWER('#e0a9a9') + '</span>' : ""))));
+      : (st === "s10" || st === "s14" || st === "s13"
+        ? (function (col) {
+            return '<span class="orn-c tl">' + sprig(col) + '</span><span class="orn-c tr">' + sprig(col) + '</span>'
+              + '<span class="orn-c bl">' + sprig(col) + '</span><span class="orn-c br">' + sprig(col) + '</span>';
+          })(st === "s10" ? "#b9a06a" : (st === "s14" ? "#8fa585" : "#93aec6"))
+        : (st === "s15" ? '<span class="bloom2 tl">' + FLOWER('#e0a9a9') + '</span><span class="bloom2 br">' + FLOWER('#e0a9a9') + '</span>' : "")));
     var mono = st === "s11" ? '<div class="mono">' + FLOWER('#c98a92').replace('class="bloom2"', 'width="44" height="44"') + '</div>' : "";
     var motif = MOTIF[st] ? ('<div class="motif">' + MOTIF[st] + '</div>') : "";
     var crest = st === "s19" ? '<div class="crest">CLASS OF ' + esc(String((d.d || "").slice(0, 4) || new Date().getFullYear())) + '</div>' : "";
