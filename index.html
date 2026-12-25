@@ -827,7 +827,7 @@ html[dir="rtl"] .go svg{transform:scaleX(-1)}
     <div id="remBanner" class="hide"></div>
     <div class="section-t" data-i18n="secTools">الأدوات</div>
     <div class="grid">
-      <button class="tool" onclick="openClaim()">
+      <button class="tool" data-net="testnet" onclick="openClaim()">
         <div class="well w-c"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 16V8h3.2a2.6 2.6 0 0 1 0 5.2H9.5"/></svg></div>
         <b>استلم باي تست</b>
         <small>١ باي تجريبي على التيست نتوورك على حسابك</small>
@@ -1153,7 +1153,21 @@ html[dir="rtl"] .go svg{transform:scaleX(-1)}
 
 <script>
 /* Pi SDK network switch: false = Production (Mainnet). Must stay false in the Mainnet build. */
-const ATI_CONFIG = { sandbox: true };
+/* الشبكة بتتحدد من الدومين اللي الصفحة شغالة عليه، مش من قيمة واحدة في الكود.
+   التيست نت بس هو اللي بيبقى sandbox. المين نت (فيرسل و pinet) بيفضل Production دايمًا. */
+const ATI_HOST = String((window.location && location.hostname) || "").toLowerCase();
+const ATI_TESTNET = /(^|[.\-])testnet([.\-]|$)/.test(ATI_HOST) || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(ATI_HOST);
+const ATI_CONFIG = { sandbox: ATI_TESTNET, net: ATI_TESTNET ? "testnet" : "mainnet" };
+/* أي حاجة للتيست نت بس (زي «استلم باي تست») بتتشال خالص من المين نت. */
+(function () {
+  function sweep() {
+    if (ATI_TESTNET) return;
+    var nodes = document.querySelectorAll('[data-net="testnet"]');
+    for (var i = 0; i < nodes.length; i++) { if (nodes[i].parentNode) nodes[i].parentNode.removeChild(nodes[i]); }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", sweep);
+  else sweep();
+})();
 /* ================= i18n ================= */
 const I18N={
 ar:{gateSub:"صندوق أدوات رقمي: ملفاتك وصورك ومحوّلك ومواقيتك، كله في مكان واحد وبدون رفع لأي سيرفر.",
@@ -1854,6 +1868,7 @@ function renderRoute(){
   try{ if(window.ATIDash) ATIDash.hide(); }catch(e){}
   try{ if(window.ATIOwner) ATIOwner.hide(); }catch(e){}
   try{ if(window.ATIInv) ATIInv.hide(); }catch(e){}
+  try{ ATIHome.ensure(); }catch(e){}
 }
 window.addEventListener('hashchange',renderRoute);
 
@@ -1869,7 +1884,46 @@ function atiClose() {
   try { if (history.state && history.state.atiDeep) { history.back(); return; } } catch (e) {}
   try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { try { location.hash = ""; } catch (_) {} }
   try { renderRoute(); } catch (e) {}
+  try { ATIHome.ensure(); } catch (e) {}
 }
+
+/* ===== الرئيسية: بنسجّل حالتها قبل ما نخفيها لشاشة كاملة، ونرجّعها زي ما كانت لما نقفل.
+   كل شاشة كاملة (الدعوة، اللوحة، إدارة الموقع) بتحفظ وتسترجع، فمفيش صفحة فاضية في أي مسار. ===== */
+var ATIHome = (function () {
+  var saved = null;
+  function el(id) { return document.getElementById(id); }
+  function visible(e) { return !!(e && !e.classList.contains("hide")); }
+  function fullScreenOpen() { return visible(el("invView")) || visible(el("dashPage")) || visible(el("ownPage")); }
+  function snapshot() { return { gate: visible(el("gate")), shell: visible(el("shell")) }; }
+  function hide() {
+    if (fullScreenOpen()) return;
+    if (!saved) saved = snapshot();
+    var g = el("gate"), sh = el("shell");
+    if (g) g.classList.add("hide");
+    if (sh) sh.classList.add("hide");
+  }
+  function restore() {
+    var g = el("gate"), sh = el("shell"), s = saved;
+    saved = null;
+    if (!s) {
+      var sess = null;
+      try { sess = (typeof readSession === "function") ? readSession() : null; } catch (e) {}
+      s = { gate: !sess, shell: !!sess };
+    }
+    if (g) g.classList.toggle("hide", !s.gate);
+    if (sh) sh.classList.toggle("hide", !s.shell);
+    if (g && sh && !visible(g) && !visible(sh)) {
+      if (s.shell) sh.classList.remove("hide"); else g.classList.remove("hide");
+    }
+  }
+  function ensure() {
+    if (fullScreenOpen()) return;
+    var g = el("gate"), sh = el("shell");
+    if (visible(g) || visible(sh)) { saved = null; return; }
+    restore();
+  }
+  return { hide: hide, restore: restore, ensure: ensure };
+})();
 
 
 /* ================= logo ================= */
@@ -3008,12 +3062,15 @@ var ATIGuest = (function () {
   function recall(id) { try { return JSON.parse(localStorage.getItem("ati.rsvp." + id) || "null"); } catch (e) { return null; } }
 
   function show() {
-    var g = document.getElementById("gate"); if (g) g.classList.add("hide");
-    var sh = document.getElementById("shell"); if (sh) sh.classList.add("hide");
+    ATIHome.hide();
     var ts = document.getElementById("toolScreen"); if (ts) ts.classList.remove("open");
     document.getElementById("invView").classList.remove("hide");
   }
-  function hide() { var v = $("invView"); if (v) { v.classList.add("hide"); v.innerHTML = ""; } }
+  function hide() {
+    var v = $("invView"); if (!v || v.classList.contains("hide")) return;
+    v.classList.add("hide"); v.innerHTML = "";
+    ATIHome.restore();
+  }
 
   function rsvpBox(id, side, counts) {
     var prev = recall(id);
@@ -3124,12 +3181,15 @@ var ATIDash = (function () {
   var data = null;
   function toAr(n) { return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
   function show() {
-    var g = document.getElementById("gate"); if (g) g.classList.add("hide");
-    var sh = document.getElementById("shell"); if (sh) sh.classList.add("hide");
+    ATIHome.hide();
     var ts = document.getElementById("toolScreen"); if (ts) ts.classList.remove("open");
     document.getElementById("dashPage").classList.remove("hide");
   }
-  function hide() { document.getElementById("dashPage").classList.add("hide"); }
+  function hide() {
+    var p = document.getElementById("dashPage"); if (!p || p.classList.contains("hide")) return;
+    p.classList.add("hide");
+    ATIHome.restore();
+  }
   function body(html) { $("dashBody").innerHTML = html; }
 
   async function load(id, mk) {
@@ -3273,12 +3333,15 @@ var ATIOwner = (function () {
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function show() {
-    var g = document.getElementById("gate"); if (g) g.classList.add("hide");
-    var sh = document.getElementById("shell"); if (sh) sh.classList.add("hide");
+    ATIHome.hide();
     var ts = document.getElementById("toolScreen"); if (ts) ts.classList.remove("open");
     document.getElementById("ownPage").classList.remove("hide");
   }
-  function hide() { document.getElementById("ownPage").classList.add("hide"); }
+  function hide() {
+    var p = document.getElementById("ownPage"); if (!p || p.classList.contains("hide")) return;
+    p.classList.add("hide");
+    ATIHome.restore();
+  }
   function note(html) { $("ownBody").innerHTML = html; }
 
   async function piToken() {
@@ -3464,7 +3527,7 @@ window.addEventListener("hashchange", function () { try { renderRoute(); } catch
   font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;line-height:1.6;direction:ltr;text-align:left;word-break:break-all;opacity:.95}
 </style>
 
-<div class="clm-overlay hide" id="clmOverlay">
+<div class="clm-overlay hide" id="clmOverlay" data-net="testnet">
   <div class="clm-top">
     <h2>استلم باي تست</h2>
     <button class="clm-x" type="button" onclick="ATIClaim.close()">✕</button>
@@ -3504,7 +3567,7 @@ var ATIClaim = (function () {
     mainnet_blocked: ["الإرسال مقفول على المشروع ده.", "err"],
     sdk_unavailable: ["السيرفر مش جاهز دلوقتي. جرّب تاني بعد شوية.", "warn"],
     payout_failed: ["ما تمّتش. جرّب تاني.", "err"],
-    app_address: ["الصفحة دي لازم تتفتح من عنوان التطبيق: <bdi dir=\"ltr\">atitechnologies-testnet.vercel.app</bdi>", "warn"]
+    app_address: ["الصفحة دي لازم تتفتح من عنوان التطبيق: <bdi dir=\"ltr\">" + String((window.location && location.hostname) || "") + "</bdi>", "warn"]
   };
   function show(text, cls, extra) {
     var m = $("clmMsg");
@@ -3610,7 +3673,7 @@ var ATIClaim = (function () {
   if (b) b.addEventListener("click", claim);
   return { open: open, close: close, claim: claim };
 })();
-function openClaim() { ATIClaim.open(); }
+function openClaim() { if (!ATI_TESTNET) return; ATIClaim.open(); }
 </script>
 <script>
 /* عناوين الخدمات المدفوعة في قاموس الترجمة */
