@@ -2357,7 +2357,7 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
 .icard.lt .nm .amp{display:inline-block;font-size:22px;color:#b08c4a;margin:0 8px;vertical-align:2px}
 .icard.lt .occ{font-size:12.5px;color:#8a7a5c;letter-spacing:1px}
 .icard.lt .rule{width:60px;height:1px;background:#c9b183;opacity:1;margin:14px auto;position:relative}
-.icard.lt .rule::after{content:"❦";position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:inherit;color:#c9b183;font-size:12px;padding:0 6px;background:transparent}
+.icard.lt .rule::after{content:"";position:absolute;top:-4px;left:50%;transform:translateX(-50%) rotate(45deg);width:8px;height:8px;background:#c9b183;opacity:.9}
 .icard.lt .dt,.icard.lt .pl{font-size:12.5px;font-weight:600;color:#4a3f2f;line-height:1.9;display:flex;align-items:center;justify-content:center;gap:6px;direction:rtl}
 .icard.lt .dt::before,.icard.lt .pl::before{content:"";width:13px;height:13px;flex:0 0 13px;background-repeat:no-repeat;background-size:13px 13px;opacity:.75}
 .icard.lt .dt::before{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a7a5c' stroke-width='1.6'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E")}
@@ -2365,102 +2365,108 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
 .icard.lt .cd{font-size:11px;color:#a8894f;opacity:1;letter-spacing:1px;margin-top:2px}
 .icard.lt .ms{font-size:12px;color:#6b5f4b;line-height:2;margin-top:10px}
 .icard.lt .ft{margin-top:16px;color:#b3a184;letter-spacing:3px;opacity:1;font-size:8.5px}
-.icard.lt .info{margin-top:12px;background:rgba(255,255,255,.55);border:1px solid rgba(150,120,60,.18);border-radius:12px;padding:8px 10px}
+.icard.lt .info{margin-top:12px;background:#fff;border:1px solid rgba(150,120,60,.22);border-radius:12px;padding:10px 12px;box-shadow:0 2px 8px rgba(120,95,50,.06)}
 
 /* ١٠ زهور كريمي */
-.s10{background:#fcf7ec}
-.s10 .orn-c{position:absolute;width:104px;height:104px;opacity:.9}
-.s10 .orn-c.tl{top:6px;inset-inline-start:6px}
-.s10 .orn-c.br{bottom:6px;inset-inline-end:6px;transform:rotate(180deg)}
+.icard.s10{background:#fcf7ec}
+.icard.s10 .orn-c{position:absolute;width:104px;height:104px;opacity:.9}
+.icard.s10 .orn-c.tl{top:4px;inset-inline-start:4px}
+.icard.s10 .orn-c.tr{top:4px;inset-inline-end:4px;transform:scaleX(-1)}
+.icard.s10 .orn-c.bl{bottom:4px;inset-inline-start:4px;transform:scaleY(-1)}
+.icard.s10 .orn-c.br{bottom:4px;inset-inline-end:4px;transform:rotate(180deg)}
 /* ١١ بلاش */
-.s11{background:linear-gradient(180deg,#fdf4f2,#fbeae7);border-color:#f0d9d5}
+.icard.s11{background:linear-gradient(180deg,#fdf4f2,#fbeae7);border-color:#f0d9d5}
 .s11::before{border-color:rgba(190,120,130,.35)}
-.s11 .nm{color:#7c3f47}
-.s11 .mono{width:86px;height:86px;margin:2px auto 8px;display:flex;align-items:center;justify-content:center;
+.icard.s11 .nm{color:#7c3f47}
+.icard.s11 .mono{width:86px;height:86px;margin:2px auto 8px;display:flex;align-items:center;justify-content:center;
   clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);
   background:#fff;border:1px solid #e6c2c2;color:#c98a92;font-family:"Amiri",serif;font-size:26px}
 /* ١٢ ذهبي رقيق */
-.s12{background:#fffdf6;border-color:#e8dcc0}
+.icard.s12{background:#fffdf6;border-color:#e8dcc0}
 .s12::before{inset:10px;border-color:rgba(176,140,74,.55)}
-.s12 .nm{font-size:36px}
-.s12 .dt,.s12 .pl{font-size:13px}
+.icard.s12 .nm{font-size:36px}
+.icard.s12 .dt,.s12 .pl{font-size:13px}
 /* ١٣ أزرق مغبر */
-.s13{background:#f3f6f9;border-color:#d5e0e9;color:#33475b}
+.icard.s13{background:#f3f6f9;border-color:#d5e0e9;color:#33475b}
 .s13::before{border-color:rgba(90,120,150,.35)}
-.s13 .nm{color:#33475b}
-.s13 .kick{color:#7d95ad}
-.s13 .rule{background:#a8bccd}
-.s13 .rule::after{color:#a8bccd}
-.s13 .dt::before{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d95ad' stroke-width='1.6'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E")}
-.s13 .pl::before{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d95ad' stroke-width='1.6'%3E%3Cpath d='M12 21s7-6.3 7-11a7 7 0 10-14 0c0 4.7 7 11 7 11z'/%3E%3Ccircle cx='12' cy='10' r='2.4'/%3E%3C/svg%3E")}
-.s13 .orn-c{position:absolute;width:110px;height:110px;opacity:.85}
-.s13 .orn-c.tl{top:5px;inset-inline-start:5px}
-.s13 .orn-c.br{bottom:5px;inset-inline-end:5px;transform:rotate(180deg)}
+.icard.s13 .nm{color:#33475b}
+.icard.s13 .kick{color:#7d95ad}
+.icard.s13 .rule{background:#a8bccd}
+.icard.s13 .rule::after{color:#a8bccd}
+.icard.s13 .dt::before{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d95ad' stroke-width='1.6'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E")}
+.icard.s13 .pl::before{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d95ad' stroke-width='1.6'%3E%3Cpath d='M12 21s7-6.3 7-11a7 7 0 10-14 0c0 4.7 7 11 7 11z'/%3E%3Ccircle cx='12' cy='10' r='2.4'/%3E%3C/svg%3E")}
+.icard.s13 .orn-c{position:absolute;width:110px;height:110px;opacity:.85}
+.icard.s13 .orn-c.tl{top:4px;inset-inline-start:4px}
+.icard.s13 .orn-c.tr{top:4px;inset-inline-end:4px;transform:scaleX(-1)}
+.icard.s13 .orn-c.bl{bottom:4px;inset-inline-start:4px;transform:scaleY(-1)}
+.icard.s13 .orn-c.br{bottom:4px;inset-inline-end:4px;transform:rotate(180deg)}
 /* ١٤ سيدج */
-.s14{background:#f5f8f2;border-color:#dbe5d5;color:#33422f}
+.icard.s14{background:#f5f8f2;border-color:#dbe5d5;color:#33422f}
 .s14::before{border-color:rgba(110,140,100,.40);border-radius:16px}
-.s14 .nm{color:#2f4029}
-.s14 .kick{color:#7f9377}
-.s14 .rule{background:#a9bd9f}
-.s14 .rule::after{color:#a9bd9f}
-.s14 .orn-c{position:absolute;width:96px;height:96px;opacity:.9}
-.s14 .orn-c.tl{top:6px;inset-inline-start:6px}
-.s14 .orn-c.br{bottom:6px;inset-inline-end:6px;transform:rotate(180deg)}
+.icard.s14 .nm{color:#2f4029}
+.icard.s14 .kick{color:#7f9377}
+.icard.s14 .rule{background:#a9bd9f}
+.icard.s14 .rule::after{color:#a9bd9f}
+.icard.s14 .orn-c{position:absolute;width:96px;height:96px;opacity:.9}
+.icard.s14 .orn-c.tl{top:4px;inset-inline-start:4px}
+.icard.s14 .orn-c.tr{top:4px;inset-inline-end:4px;transform:scaleX(-1)}
+.icard.s14 .orn-c.bl{bottom:4px;inset-inline-start:4px;transform:scaleY(-1)}
+.icard.s14 .orn-c.br{bottom:4px;inset-inline-end:4px;transform:rotate(180deg)}
 /* ١٥ قوس وورد */
-.s15{background:#fffaf7;border:1px solid #efdcd6;border-radius:150px 150px 18px 18px;padding-top:46px}
+.icard.s15{background:#fffaf7;border:1px solid #efdcd6;border-radius:150px 150px 18px 18px;padding-top:46px}
 .s15::before{inset:10px;border-color:rgba(200,150,150,.35);border-radius:140px 140px 12px 12px}
-.s15 .nm{font-size:32px;color:#6d3f42}
-.s15 .bloom2{position:absolute;width:78px;height:78px;opacity:.75}
-.s15 .bloom2.tl{top:-8px;inset-inline-start:-8px}
-.s15 .bloom2.br{bottom:-8px;inset-inline-end:-8px;transform:rotate(180deg)}
+.icard.s15 .nm{font-size:32px;color:#6d3f42}
+.icard.s15 .bloom2{position:absolute;width:78px;height:78px;opacity:.75}
+.icard.s15 .bloom2.tl{top:-8px;inset-inline-start:-8px}
+.icard.s15 .bloom2.br{bottom:-8px;inset-inline-end:-8px;transform:rotate(180deg)}
 
 
 /* ===== أنماط حسب المناسبة (نفس عائلة الأرضية الفاتحة) ===== */
 /* ١٦ عقيقة — هلال ونجوم، سيدج هادي */
-.s16{background:#f7f9f4;border-color:#dde7d8}
-.s16 .nm{color:#2f4030}
-.s16 .kick{color:#88a07e}
-.s16 .rule{background:#b8caae}
-.s16 .rule::after{color:#b8caae}
-.s16 .motif{margin:2px auto 6px;width:74px;height:38px;color:#9db493}
+.icard.s16{background:#f7f9f4;border-color:#dde7d8}
+.icard.s16 .nm{color:#2f4030}
+.icard.s16 .kick{color:#88a07e}
+.icard.s16 .rule{background:#b8caae}
+.icard.s16 .rule::after{color:#b8caae}
+.icard.s16 .motif{margin:2px auto 6px;width:74px;height:38px;color:#9db493}
 /* ١٧ حنّة — إطار نقوش أخضر وذهبي */
-.s17{background:#fdf8ee;border-color:#e2d3ae}
+.icard.s17{background:#fdf8ee;border-color:#e2d3ae}
 .s17::before{inset:7px;border:1.5px solid rgba(58,92,72,.45);border-radius:10px}
-.s17 .nm{color:#2f4a3a}
-.s17 .kick{color:#8c6f37}
-.s17 .rule{background:#c2a86a}
-.s17 .rule::after{color:#c2a86a}
-.s17 .motif{margin:0 auto 4px;width:100%;height:26px;color:#3a5c48;opacity:.75}
+.icard.s17 .nm{color:#2f4a3a}
+.icard.s17 .kick{color:#8c6f37}
+.icard.s17 .rule{background:#c2a86a}
+.icard.s17 .rule::after{color:#c2a86a}
+.icard.s17 .motif{margin:0 auto 4px;width:100%;height:26px;color:#3a5c48;opacity:.75}
 /* ١٨ عقد قران — إطار هندسي إسلامي، ذهبي هادي */
-.s18{background:#fffdf7;border-color:#e7dcc2}
+.icard.s18{background:#fffdf7;border-color:#e7dcc2}
 .s18::before{inset:9px;border:1px solid rgba(168,137,79,.55);border-radius:4px}
 .s18::after{content:"";position:absolute;inset:15px;border:1px dotted rgba(168,137,79,.45);border-radius:2px;pointer-events:none}
-.s18 .nm{color:#3a3020;font-size:33px}
-.s18 .kick{color:#a8894f;letter-spacing:7px}
-.s18 .rule{background:#c9b183;width:44px}
-.s18 .motif{margin:4px auto 2px;width:56px;height:56px;color:#b99a54;opacity:.85}
+.icard.s18 .nm{color:#3a3020;font-size:33px}
+.icard.s18 .kick{color:#a8894f;letter-spacing:7px}
+.icard.s18 .rule{background:#c9b183;width:44px}
+.icard.s18 .motif{margin:4px auto 2px;width:56px;height:56px;color:#b99a54;opacity:.85}
 /* ١٩ تخرج — إكليل غار وذهب */
-.s19{background:#fcfaf2;border-color:#e6dcc4}
-.s19 .nm{color:#2f2a1f;font-size:31px}
-.s19 .kick{color:#a8894f;letter-spacing:6px}
-.s19 .motif{margin:0 auto 4px;width:64px;height:64px;color:#b99a54}
-.s19 .crest{display:inline-flex;align-items:center;gap:8px;margin-top:2px;font-size:10.5px;letter-spacing:2px;color:#a8894f}
+.icard.s19{background:#fcfaf2;border-color:#e6dcc4}
+.icard.s19 .nm{color:#2f2a1f;font-size:31px}
+.icard.s19 .kick{color:#a8894f;letter-spacing:6px}
+.icard.s19 .motif{margin:0 auto 4px;width:64px;height:64px;color:#b99a54}
+.icard.s19 .crest{display:inline-flex;align-items:center;gap:8px;margin-top:2px;font-size:10.5px;letter-spacing:2px;color:#a8894f}
 /* ٢٠ خطوبة — خاتمين، بلاش */
-.s20{background:#fdf5f3;border-color:#f0dcd8}
+.icard.s20{background:#fdf5f3;border-color:#f0dcd8}
 .s20::before{inset:8px;border:1px solid rgba(200,140,140,.40);border-radius:14px}
-.s20 .nm{color:#7a4148;font-size:33px}
-.s20 .kick{color:#c08d8d}
-.s20 .rule{background:#d8a8a8;width:38px}
-.s20 .rule::after{color:#d8a8a8}
-.s20 .motif{margin:2px auto 6px;width:66px;height:34px;color:#c98a92}
+.icard.s20 .nm{color:#7a4148;font-size:33px}
+.icard.s20 .kick{color:#c08d8d}
+.icard.s20 .rule{background:#d8a8a8;width:38px}
+.icard.s20 .rule::after{color:#d8a8a8}
+.icard.s20 .motif{margin:2px auto 6px;width:66px;height:34px;color:#c98a92}
 /* ٢١ عيد ميلاد — كونفيتي وذهبي دافي */
-.s21{background:#fffcf5;border-color:#ecdfc8}
+.icard.s21{background:#fffcf5;border-color:#ecdfc8}
 .s21::before{inset:8px;border:1px dashed rgba(176,140,74,.45);border-radius:14px}
-.s21 .nm{color:#4a3a24;font-size:32px}
-.s21 .kick{color:#c09a52}
-.s21 .rule{background:#dcc79a;width:34px}
-.s21 .rule::after{color:#dcc79a}
-.s21 .motif{margin:2px auto 6px;width:70px;height:34px;color:#d3a860}
+.icard.s21 .nm{color:#4a3a24;font-size:32px}
+.icard.s21 .kick{color:#c09a52}
+.icard.s21 .rule{background:#dcc79a;width:34px}
+.icard.s21 .rule::after{color:#dcc79a}
+.icard.s21 .motif{margin:2px auto 6px;width:70px;height:34px;color:#d3a860}
 
 .inv-view{position:fixed;inset:0;z-index:95;overflow:auto;background:#0b1413;padding:22px 14px 40px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px}
 .inv-view>*{flex:0 0 auto}
@@ -2736,7 +2742,7 @@ var ATIInv = (function () {
       : (st === "s10" || st === "s14" ? '<span class="orn-c tl">' + sprig(st === "s10" ? "#b9a06a" : "#8fa585") + '</span><span class="orn-c br">' + sprig(st === "s10" ? "#b9a06a" : "#8fa585") + '</span>'
       : (st === "s13" ? '<span class="orn-c tl">' + sprig("#93aec6") + '</span><span class="orn-c br">' + sprig("#93aec6") + '</span>'
       : (st === "s15" ? '<span class="bloom2 tl">' + FLOWER('#e0a9a9') + '</span><span class="bloom2 br">' + FLOWER('#e0a9a9') + '</span>' : ""))));
-    var mono = st === "s11" ? '<div class="mono">' + esc((String(d.n || "؟").trim().charAt(0) || "؟")) + '</div>' : "";
+    var mono = st === "s11" ? '<div class="mono">' + FLOWER('#c98a92').replace('class="bloom2"', 'width="44" height="44"') + '</div>' : "";
     var motif = MOTIF[st] ? ('<div class="motif">' + MOTIF[st] + '</div>') : "";
     var crest = st === "s19" ? '<div class="crest">CLASS OF ' + esc(String((d.d || "").slice(0, 4) || new Date().getFullYear())) + '</div>' : "";
     var dateRow = (when ? '<div class="dt">' + esc(when) + '</div>' : '')
@@ -2914,7 +2920,19 @@ var ATIInv = (function () {
   function boot() {
     document.addEventListener("click", function (e) {
       var t = e.target.closest ? e.target.closest("[data-occ]") : null;
-      if (t) { state.occ = t.getAttribute("data-occ"); Array.prototype.forEach.call(document.querySelectorAll("[data-occ]"), function (b) { b.classList.toggle("on", b === t); }); render(); return; }
+      if (t) {
+        state.occ = t.getAttribute("data-occ");
+        Array.prototype.forEach.call(document.querySelectorAll("[data-occ]"), function (b) { b.classList.toggle("on", b === t); });
+        var SUG = { "زفاف": "s10", "خطوبة": "s20", "عيد ميلاد": "s21", "عقيقة": "s16", "سبوع": "s16", "افتتاح": "s12", "حنة": "s17", "عقد قران": "s18", "تخرج": "s19", "عزومة": "s12" };
+        var sug = SUG[state.occ];
+        if (sug) {
+          state.style = sug;
+          var dfl = { s10: "gold", s11: "rose", s12: "gold", s13: "blue", s14: "sage", s15: "rose", s16: "sage", s17: "sage", s18: "gold", s19: "gold", s20: "rose", s21: "gold" }[sug];
+          if (dfl) state.color = dfl;
+          Array.prototype.forEach.call(document.querySelectorAll("[data-st]"), function (b) { b.classList.toggle("on", b.getAttribute("data-st") === sug); });
+        }
+        render(); return;
+      }
       var s = e.target.closest ? e.target.closest("[data-st]") : null;
       if (s) {
         state.style = s.getAttribute("data-st");
