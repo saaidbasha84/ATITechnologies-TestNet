@@ -223,7 +223,25 @@ module.exports = async function handler(req, res) {
       }
 
       if (q.mine) {
-        const key = U.str(q.mine, 80);
+        const raw = U.str(q.mine, 80);
+        if (raw === "1") {
+          const auth = String((req.headers && (req.headers.authorization || req.headers.Authorization)) || "");
+          const bearer = auth.replace(/^Bearer\s+/i, "").trim();
+          const me = bearer ? await piMe(bearer) : null;
+          if (!me || !me.ok) return U.send(res, 401, { ok: false, error: "not_signed_in", step: (me && me.step) || "no_token", build: BUILD });
+          const who = String(me.username || "").toLowerCase();
+          const all1 = await listAll();
+          const mine1 = all1.filter(function (x) { return String(x.by || "").toLowerCase() === who; });
+          const out1 = [];
+          for (let i = 0; i < mine1.length; i++) {
+            const r = mine1[i];
+            let c = null;
+            try { c = counts(await loadGuests(r.id), 0); } catch (e) { c = null; }
+            out1.push(Object.assign({}, r, { counts: c }));
+          }
+          return U.send(res, 200, { ok: true, build: BUILD, user: me.username, list: out1 });
+        }
+        const key = U.str(raw, 80);
         if (!key) return U.send(res, 400, { ok: false, error: "missing_key", build: BUILD });
         const h = sha(key).slice(0, 24);
         const all = await listAll();
@@ -240,6 +258,14 @@ module.exports = async function handler(req, res) {
       if (q.manage) {
         const mk = U.str(q.k, 60);
         let allowed = !!(mk && sha(mk).slice(0, 32) === meta.mk);
+        if (!allowed) {
+          const a2 = String((req.headers && (req.headers.authorization || req.headers.Authorization)) || "");
+          const b2 = a2.replace(/^Bearer\s+/i, "").trim();
+          if (b2) {
+            const me2 = await piMe(b2);
+            if (me2 && me2.ok && meta.by && String(meta.by).toLowerCase() === String(me2.username || "").toLowerCase()) allowed = true;
+          }
+        }
         if (!allowed && q.admin) {
           const auth = String((req.headers && (req.headers.authorization || req.headers.Authorization)) || "");
           const bearer = auth.replace(/^Bearer\s+/i, "").trim();
@@ -390,6 +416,7 @@ module.exports = async function handler(req, res) {
       }
       if (!prev) {
         const existing = await loadGuests(id);
+        /* الحد المجاني في مكان واحد: FREE_CAP (٥٠ دلوقتي، ويرتفع لـ ٤٠٠ لما الخدمة تتسعّر). */
         if (existing.length >= freeCap()) {
           return U.send(res, 409, { ok: false, error: "cap_reached", cap: freeCap(), build: BUILD });
         }
@@ -403,7 +430,7 @@ module.exports = async function handler(req, res) {
       };
       await blobPut("v3/" + id + "/g/" + gid + ".json", JSON.stringify(rec));
       const all = await loadGuests(id);
-      return U.send(res, 200, { ok: true, build: BUILD, guest: { gid: gid, n: rec.n, rsvp: rec.rsvp, pax: rec.pax }, counts: counts(all, 0), cap: freeCap() });
+      return U.send(res, 200, { ok: true, build: BUILD, guest: { gid: gid, n: rec.n, rsvp: rec.rsvp, pax: rec.pax }, counts: counts(all, 0), cap: freeCap(), left: Math.max(0, freeCap() - all.length) });
     }
 
     return U.send(res, 400, { ok: false, error: "bad_action", build: BUILD });
