@@ -258,6 +258,7 @@ color:var(--ink-2);font-size:12.5px;font-weight:600;text-align:center}
 .icard .cd{font-size:12px;margin-top:6px;opacity:.75;letter-spacing:.5px}
 .live-note{max-width:420px;color:#9fb8b3;font-size:11.5px;text-align:center;line-height:1.8}
 .own-dbg{margin:10px 0;padding:10px;border:1px dashed #6b7f7a;border-radius:10px;color:#b9cfc9;font-size:11px;line-height:1.7;word-break:break-all;text-align:left;direction:ltr}
+.inv-closebar{width:100%;max-width:420px;display:flex;justify-content:flex-end;margin-bottom:-6px}
 </style>
 <!-- Pi Network SDK: لازم يتحمّل قبل أي Pi.init. التطبيق بيشتغل من غيره كمان. -->
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
@@ -808,7 +809,7 @@ html[dir="rtl"] .go svg{transform:scaleX(-1)}
         <span class="brand-txt"><b>ATI Technologies</b><span>DIGITAL TOOLBOX</span></span>
       </button>
       <div class="top-actions">
-        <button class="user-pill hide" id="ownEntry" type="button" onclick="location.hash='owner'" title="إدارة الموقع">إدارة الموقع</button>
+        <button class="user-pill hide" id="ownEntry" type="button" onclick="atiGo('owner')" title="إدارة الموقع">إدارة الموقع</button>
         <button class="user-pill" id="userPill" onclick="openAcc()"><i></i><span class="uname" id="userName">—</span></button>
         <button class="lang" id="appLang" onclick="toggleLang()">EN</button>
       </div>
@@ -1849,6 +1850,21 @@ function renderRoute(){
 }
 window.addEventListener('hashchange',renderRoute);
 
+/* ===== فتح/قفل الشاشات اللي بتاخد الهيستوري (الدعوة، اللوحة، إدارة الموقع، الاستوديو) =====
+   atiGo بيدخل الشاشة بمدخل في الهيستوري، وatiClose بيرجع للرئيسية سواء دخلها من جوه التطبيق
+   أو فتح اللينك مباشرة من واتساب. */
+function atiGo(h) {
+  try { history.pushState({ atiDeep: 1 }, "", location.pathname + location.search + "#" + h); }
+  catch (e) { try { location.hash = h; } catch (_) {} }
+  try { renderRoute(); } catch (e) {}
+}
+function atiClose() {
+  try { if (history.state && history.state.atiDeep) { history.back(); return; } } catch (e) {}
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { try { location.hash = ""; } catch (_) {} }
+  try { renderRoute(); } catch (e) {}
+}
+
+
 /* ================= logo ================= */
 const MARK='<rect x="10" y="10" width="28" height="7.5" rx="3.4" fill="#1A130F"/>'+
 '<rect x="10" y="20.5" width="28" height="7.5" rx="3.4" fill="#1A130F"/>'+
@@ -2652,8 +2668,8 @@ var ATIInv = (function () {
     try { document.execCommand("copy"); msg("اتنسخ.", "ok"); } catch (e) {}
     if (navigator.clipboard) navigator.clipboard.writeText(b.value).catch(function () {});
   }
-  function preview() { if (state.cur) location.hash = "i/" + state.cur.id; }
-  function dash() { if (state.cur) location.hash = "dash/" + state.cur.id + "/" + state.cur.mk; }
+  function preview() { if (state.cur) atiGo("i/" + state.cur.id); }
+  function dash() { if (state.cur) atiGo("dash/" + state.cur.id + "/" + state.cur.mk); }
 
   function cur() {
     if (state.cur) return state.cur;
@@ -2724,24 +2740,21 @@ var ATIInv = (function () {
         render(); return;
       }
       var op = e.target.closest ? e.target.closest("[data-open]") : null;
-      if (op) { var a2 = mine(), k = Number(op.getAttribute("data-open")); if (a2[k]) location.hash = "i/" + a2[k].id; return; }
+      if (op) { var a2 = mine(), k = Number(op.getAttribute("data-open")); if (a2[k]) atiGo("i/" + a2[k].id); return; }
       var db = e.target.closest ? e.target.closest("[data-dash]") : null;
-      if (db) { var a3 = mine(), k2 = Number(db.getAttribute("data-dash")); if (a3[k2]) location.hash = "dash/" + a3[k2].id + "/" + a3[k2].mk; return; }
+      if (db) { var a3 = mine(), k2 = Number(db.getAttribute("data-dash")); if (a3[k2]) atiGo("dash/" + a3[k2].id + "/" + a3[k2].mk); return; }
     });
     ["invNames", "invDate", "invTime", "invPlace", "invMsg"].forEach(function (id) {
       var e = $(id); if (e) e.addEventListener("input", render);
     });
     $("invPay").addEventListener("click", publish);
     $("invAddGuests").addEventListener("click", addGuests);
-    $("invOpenDash").addEventListener("click", function () { var c = cur(); if (c) location.hash = "dash/" + c.id + "/" + c.mk; else gmsg("اعمل الدعوة الأول.", "err"); });
+    $("invOpenDash").addEventListener("click", function () { var c = cur(); if (c) atiGo("dash/" + c.id + "/" + c.mk); else gmsg("اعمل الدعوة الأول.", "err"); });
     render(); renderMine();
   }
 
-  function open() { location.hash = "invite"; }
-  function close() {
-    if (location.hash === "#invite") { try { history.back(); } catch (e) { location.hash = ""; } }
-    else location.hash = "";
-  }
+  function open() { atiGo("invite"); }
+  function close() { atiClose(); }
   function show() { $("invOverlay").classList.remove("hide"); render(); renderMine(); }
   function hide() { $("invOverlay").classList.add("hide"); }
 
@@ -2819,7 +2832,8 @@ var ATIGuest = (function () {
       var mapQ = encodeURIComponent([d0.p, d0.n].filter(Boolean).join(" "));
       var mapUrl = "https://www.google.com/maps/search/?api=1&query=" + mapQ;
       var ics = icsFor(d0);
-      box.innerHTML = ATIInv.cardHtml(d0)
+      box.innerHTML = '<div class="inv-closebar"><button class="inv-x" type="button" onclick="ATIGuest.close()">✕</button></div>'
+        + ATIInv.cardHtml(d0)
         + '<div class="inv-row2" style="max-width:420px;width:100%">'
         + '<button class="inv-btn inv-btn-line" type="button" onclick="window.open(\'' + mapUrl.replace(/'/g, "%27") + '\',\'_blank\')">الموقع على الخريطة</button>'
         + '<button class="inv-btn inv-btn-line" type="button" onclick="ATIGuest.ics()">أضف للتقويم</button>'
@@ -2880,7 +2894,8 @@ var ATIGuest = (function () {
     document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 3000);
   }
-  return { load: load, hide: hide, send: send, again: again, ics: ics };
+  function close() { atiClose(); }
+  return { load: load, hide: hide, send: send, again: again, ics: ics, close: close };
 })();
 
 var ATIDash = (function () {
@@ -2931,6 +2946,24 @@ var ATIDash = (function () {
       + '<div class="inv-row2"><button class="inv-btn inv-btn-line" type="button" onclick="ATIDash.csv()">نزّل CSV للإكسل</button>'
       + '<button class="inv-btn" type="button" onclick="ATIDash.reload()">حدّث الأرقام</button></div></div>';
 
+    var base = location.origin + location.pathname.replace(/index\.html$/, "");
+    var one = base + "#i/" + data.inv.id;
+    html += '<div class="inv-card"><h3>لينك الدعوة</h3>';
+    if (isSplit) {
+      html += '<p class="inv-note" style="text-align:start">جانب العريس</p><div class="inv-link">' + esc(one + "/g") + '</div>'
+        + '<div class="inv-row2"><button class="inv-btn inv-btn-line" type="button" onclick="ATIDash.copy(\'' + esc(one + "/g") + '\')">انسخ</button>'
+        + '<button class="inv-btn inv-btn-line" type="button" onclick="window.open(\'' + esc(one + "/g") + '\',\'_blank\')">افتح</button></div>'
+        + '<p class="inv-note" style="text-align:start;margin-top:10px">جانب العروسة</p><div class="inv-link">' + esc(one + "/b") + '</div>'
+        + '<div class="inv-row2"><button class="inv-btn inv-btn-line" type="button" onclick="ATIDash.copy(\'' + esc(one + "/b") + '\')">انسخ</button>'
+        + '<button class="inv-btn inv-btn-line" type="button" onclick="window.open(\'' + esc(one + "/b") + '\',\'_blank\')">افتح</button></div>';
+    } else {
+      html += '<div class="inv-link">' + esc(one) + '</div>'
+        + '<div class="inv-row2"><button class="inv-btn inv-btn-line" type="button" onclick="ATIDash.copy(\'' + esc(one) + '\')">انسخ اللينك</button>'
+        + '<button class="inv-btn" type="button" onclick="window.open(\'' + esc(one) + '\',\'_blank\')">افتح الدعوة</button></div>';
+    }
+    html += '<p class="inv-note" style="text-align:start;margin-top:10px">' + (data.inv.price ? ("السعر اللي محدده: " + esc(String(data.inv.price))) : "السعر لسه متحددش من إدارة الموقع.") + '</p>';
+    html += '</div>';
+
     html += '<div class="inv-card"><h3>المدعوين</h3>';
     if (!g.length) html += '<p class="own-empty">مفيش أسماء لسه. الضيوف بيسجلوا نفسهم لما يفتحوا اللينك، أو ضيف قايمة متوقعة من الاستوديو.</p>';
     else html += g.map(function (x) {
@@ -2944,8 +2977,14 @@ var ATIDash = (function () {
     body(html);
   }
 
+  function copy(txt) {
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt); return; } } catch (e) {}
+    try {
+      var a = document.createElement("textarea"); a.value = txt; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove();
+    } catch (e) {}
+  }
   function reload() { if (data) load(data.inv.id, data.__mk || (location.hash.split("/")[2] || "")); }
-  function close() { if (String(location.hash).indexOf("#dash/") === 0) { try { history.back(); } catch (e) { location.hash = ""; } } else location.hash = ""; }
+  function close() { atiClose(); }
 
   function phoneIntl(ph) {
     var d = String(ph || "").replace(/[^\d+]/g, "");
@@ -3000,7 +3039,7 @@ var ATIDash = (function () {
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 3000);
   }
 
-  return { load: load, hide: hide, close: close, csv: csv, download: download, remind: remind, reload: reload };
+  return { load: load, hide: hide, close: close, csv: csv, download: download, remind: remind, reload: reload, copy: copy };
 })();
 
 var ATIOwner = (function () {
@@ -3074,7 +3113,7 @@ var ATIOwner = (function () {
       return "طلب " + arNum(g) + " + " + arNum(b) + " ضيف (جانبين) — " + arNum(g + b) + " ضيف";
     }
     var w = Number(x.want) || 0;
-    return w ? ("طلب " + arNum(w) + " ضيف") : "طلب غير محدد";
+    return w ? ("طلب " + arNum(w) + " ضيف") : "";
   }
   function render(list) {
     if (!list.length) { note('<p class="own-empty">مفيش دعوات متعملة لسه.</p>'); return; }
@@ -3084,7 +3123,7 @@ var ATIOwner = (function () {
       var st = x.state === "approved" ? "معتمدة" : (x.price ? "متسعّرة" : "جديدة");
       return '<div class="own-row"><div class="who"><b>' + esc(x.n || "—") + '</b>'
         + '<small>من: ' + esc(x.by || "من غير حساب") + ' · ' + esc(x.t || "مناسبة") + ' · ' + esc(x.d || "من غير تاريخ") + '</small>'
-        + '<small>' + askText(x) + ' · هيحضروا ' + (c.persons || 0) + ' فرد · مردوش ' + (c.wait || 0) + ' · ' + st + (x.price ? " · " + esc(x.price) : "") + '</small>'
+        + '<small>' + [askText(x), "هيحضروا " + (c.persons || 0) + " فرد", "مردوش " + (c.wait || 0), st, x.price ? esc(x.price) : ""].filter(Boolean).join(" · ") + '</small>'
         + '<div style="display:flex;gap:6px;margin-top:6px">'
         + '<input class="inv-link" style="padding:6px;font-size:12px" id="pr_' + esc(x.id) + '" value="' + esc(x.price || "") + '" placeholder="السعر">'
         + '<button class="inv-mini" type="button" onclick="ATIOwner.setPrice(\'' + esc(x.id) + '\', document.getElementById(\'pr_' + esc(x.id) + '\').value, \'priced\')">حفظ</button>'
@@ -3126,8 +3165,8 @@ var ATIOwner = (function () {
       load();
     } catch (e) {}
   }
-  function open() { location.hash = "owner"; }
-  function close() { if (location.hash === "#owner") { try { history.back(); } catch (e) { location.hash = ""; } } else location.hash = ""; }
+  function open() { atiGo("owner"); }
+  function close() { atiClose(); }
   return { open: open, close: close, load: load, hide: hide, exportCsv: exportCsv, verify: verify, setPrice: setPrice };
 })();
 
@@ -3159,7 +3198,17 @@ window.addEventListener("hashchange", function () { try { renderRoute(); } catch
 <script>
 /* أول تحميل مباشر على لينك دعوة أو لوحة: من غير hashchange */
 (function () {
-  function go() { try { renderRoute(); } catch (e) {} }
+  function seed() {
+    try {
+      var h = String(location.hash || "");
+      if (/^#(invite|i|dash|owner)/.test(h)) {
+        var deep = location.href;
+        history.replaceState(null, "", location.pathname + location.search);
+        history.pushState({ atiDeep: 1 }, "", deep);
+      }
+    } catch (e) {}
+  }
+  function go() { seed(); try { renderRoute(); } catch (e) {} }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
   else setTimeout(go, 0);
 })();
